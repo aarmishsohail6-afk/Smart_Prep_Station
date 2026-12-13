@@ -1,0 +1,88 @@
+/* Checkout + order confirmation, on the bookshop paper (tokens come from shop/bookshop.css) */
+.shop-bookshop .ck { min-height: 70vh; }
+.shop-bookshop .ck-wrap { max-width: 1160px; margin: 0 auto; padding: 28px var(--pad) 80px; }
+.shop-bookshop .ck-center { display: grid; place-items: center; }
+.shop-bookshop .ck-h1 { font-size: clamp(38px, 5vw, 58px); line-height: 1.05; letter-spacing: -0.02em; margin: 14px 0 26px; }
+.shop-bookshop .ck-h2 { font-size: 28px; line-height: 1.15; letter-spacing: -0.01em; }
+.shop-bookshop .ck-lead { color: var(--dim); margin-top: 6px !important; padding-bottom: 6px; }
+
+/* steps: a shelf edge with a ribbon bookmark on the page you're on */
+.shop-bookshop .ck-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 0 0 34px; padding: 0; list-style: none; }
+.shop-bookshop .ck-step { position: relative; display: flex; align-items: center; gap: 10px; padding: 16px 0 6px; border-top: 3px solid var(--i15); color: var(--dim); transition: border-color 0.5s var(--ease), color 0.3s; }
+.shop-bookshop .ck-step.is-done { border-color: var(--ink); color: var(--ink); }
+.shop-bookshop .ck-step.is-now { border-color: var(--accent); color: var(--ink); }
+.shop-bookshop .ck-step.is-now::before { content: ""; position: absolute; top: -3px; right: 14%; width: 14px; height: 30px; background: var(--accent); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 74%, 0 100%); animation: ck-ribbon 0.6s var(--ease) both; }
+@keyframes ck-ribbon { from { height: 0; } }
+.shop-bookshop .ck-step-n { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--i30); font-size: 12.5px; }
+.shop-bookshop .is-done .ck-step-n { background: var(--ink); border-color: var(--ink); color: var(--page); }
+.shop-bookshop .is-now .ck-step-n { border-color: var(--accent); color: var(--accent); }
+.shop-bookshop .ck-step-l { font-size: 19px; }
+@media (max-width: 559px) { .shop-bookshop .ck-step { flex-direction: column; gap: 6px; } .shop-bookshop .ck-step-l { font-size: 15px; } .shop-bookshop .ck-step.is-now::before { right: 0; width: 10px; height: 22px; } }
+
+/* sheets: loose pages with the next leaves showing underneath */
+.shop-bookshop .ck-sheet { background: var(--page); border: 1px solid var(--line); border-radius: 6px 14px 14px 6px; box-shadow: 0 3px 0 -1px #efe6d4, 0 6px 0 -3px #ddd0b8, 0 24px 40px -28px rgba(var(--shadow-warm), 0.55); }
+.shop-bookshop .ck-form { padding: clamp(20px, 4vw, 40px); }
+.shop-bookshop .ck-pad { padding: clamp(20px, 3vw, 30px); }
+.shop-bookshop .ck-sum-title { font-size: 23px; }
+.shop-bookshop .ck-summary .bd-stack { margin: 4px 0 8px; }
+.shop-bookshop .ck-total { font-size: 28px; font-variant-numeric: tabular-nums; }
+
+/* fields */
+.shop-bookshop .ck-label { display: flex; align-items: center; gap: 7px; font-size: 13.5px; font-weight: 500; margin-bottom: 7px; }
+.shop-bookshop .ck-input { display: block; width: 100%; min-height: 50px; padding: 12px 16px; background: var(--paper-bg); border: 1px solid var(--i15); border-radius: 10px; color: var(--ink); transition: border-color 0.25s, background-color 0.25s, box-shadow 0.25s; }
+.shop-bookshop .ck-input::placeholder { color: var(--dim); opacity: 0.75; }
+.shop-bookshop .ck-input:focus { outline: none; background: #fff; border-color: var(--ink); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent); }
+.shop-bookshop .ck-input.is-bad { border-color: #b3261e; }
+.shop-bookshop .ck-input:disabled, .shop-bookshop .ck-input.is-locked { opacity: 0.65; cursor: not-allowed; }
+.shop-bookshop .ck-area { resize: none; }
+.shop-bookshop .ck-coupon { flex: 1; min-width: 0; min-height: 44px; padding: 8px 14px; font-size: 14px; }
+.shop-bookshop .ck-apply { height: 44px; padding: 0 16px; gap: 7px; }
+.shop-bookshop .ck-apply:disabled { opacity: 0.45; pointer-events: none; }
+.shop-bookshop .ck-check { width: 17px; height: 17px; accent-color: var(--accent); }
+.shop-bookshop .ck-err { color: #b3261e; margin-top: 5px; }
+.shop-bookshop .ck-req { color: var(--accent); }
+.shop-bookshop .ck-alert { padding: 12px 16px; border-radius: 10px; border: 1px solid rgba(179, 38, 30, 0.3); background: rgba(179, 38, 30, 0.07); }
+
+/* choices, slips, rows */
+.shop-bookshop .ck-choice { padding: 18px; border-radius: 12px; border: 1px solid var(--i15); background: var(--paper-bg); transition: border-color 0.25s, background-color 0.25s, box-shadow 0.25s; }
+.shop-bookshop .ck-choice:hover { border-color: var(--i70); }
+.shop-bookshop .ck-choice.is-on { border-color: var(--ink); background: var(--page); box-shadow: inset 5px 0 0 var(--accent); }
+.shop-bookshop .ck-ico { flex: none; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: var(--paper-2); color: var(--accent); }
+.shop-bookshop .ck-radio { flex: none; width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--i30); display: grid; place-items: center; }
+.shop-bookshop .ck-radio.is-on { background: var(--ink); border-color: var(--ink); color: var(--page); }
+.shop-bookshop .ck-tag { display: inline-flex; align-items: center; gap: 8px; margin-top: 10px; padding: 8px 14px; border-radius: 999px; background: color-mix(in srgb, var(--accent) 10%, transparent); color: var(--accent); }
+.shop-bookshop .ck-slip { padding: 16px 18px; border-radius: 12px; border: 1px dashed var(--i30); background: var(--paper-bg); }
+.shop-bookshop .ck-row { padding: 16px 18px; border-radius: 12px; border: 1px solid var(--line); background: var(--paper-bg); overflow-wrap: anywhere; }
+
+/* buttons */
+.shop-bookshop .ck-btn { height: 52px; padding: 0 28px; font-size: 14.5px; }
+.shop-bookshop .ck-actions { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding-top: 16px; border-top: 1px solid var(--line); }
+.shop-bookshop .ck-place { min-width: 200px; }
+
+/* confirmation */
+.shop-bookshop .ck-done { text-align: center; max-width: 640px; margin: 0 auto 36px; }
+.shop-bookshop .ck-done .ck-h1 { margin: 20px 0 10px; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 14px; }
+.shop-bookshop .ck-done-tick { width: 0.75em; height: 0.75em; color: var(--accent); }
+.shop-bookshop .ck-done-p { color: var(--dim); font-size: 16px; }
+.shop-bookshop .ck-done-grid { display: grid; gap: 28px; align-items: start; }
+@media (min-width: 900px) { .shop-bookshop .ck-done-grid { grid-template-columns: 1.35fr 1fr; } }
+.shop-bookshop .ck-dim { color: var(--dim); font-size: 13px; }
+.shop-bookshop .ck-line { display: flex; justify-content: space-between; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.shop-bookshop .ck-line-name { font-size: 18px; line-height: 1.25; }
+.shop-bookshop .ck-totals > div { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 5px 0; }
+.shop-bookshop .ck-totals .ck-grand { border-top: 1px solid var(--line); margin-top: 8px; padding-top: 12px; }
+.shop-bookshop .ck-ticket { text-align: center; padding: 22px 18px; background: var(--page); border: 1px dashed var(--i30); border-radius: 12px; }
+.shop-bookshop .ck-ordno { font-size: 30px; color: var(--accent); margin: 4px 0; overflow-wrap: anywhere; user-select: all; }
+
+@media (prefers-reduced-motion: reduce) { .shop-bookshop .ck-step::before { animation: none !important; } }
+
+/* phones: the header's text links would push the logo off screen (the menu button has them) */
+@media (max-width: 767px) { .shop-bookshop:has(.ck) .nav-links { display: none; } }
+@media (max-width: 479px) {
+  .shop-bookshop:has(.ck) .hdr { display: flex; justify-content: space-between; padding-left: 14px; padding-right: 14px; gap: 8px; }
+  .shop-bookshop:has(.ck) .brand { flex: none; }
+  .shop-bookshop:has(.ck) .brand-logo { height: 30px; width: auto; max-width: none; }
+  .shop-bookshop:has(.ck) .hdr-acts { gap: 6px; justify-self: end; }
+  .shop-bookshop:has(.ck) .icon-btn-paper { width: 40px; height: 40px; }
+  .shop-bookshop:has(.ck) .bag-pill { height: 40px; padding: 0 12px; }
+}

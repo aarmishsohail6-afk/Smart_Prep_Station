@@ -138,7 +138,10 @@ export const useCartStore = create<CartStore>()(
                 ?.map((o: any) => o.value)
                 .join(" / ") ?? undefined,
             }));
-            set({ items: merged, isSynced: true });
+            // Keep anything the server couldn't store, so it doesn't vanish from the bag.
+            const skipped: string[] = data.skipped ?? [];
+            const localOnly = items.filter((i) => skipped.includes(i.productId));
+            set({ items: [...merged, ...localOnly], isSynced: true });
           }
         } catch (err) {
           console.error("Cart sync error:", err);

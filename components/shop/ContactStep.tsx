@@ -54,36 +54,32 @@ export default function ContactStep({ onNext }: { onNext: () => void }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
-      <h2 className="text-lg font-bold text-[#C9C6D6] mb-1">Contact Information</h2>
-      <p className="text-[#C9C6D6] text-sm mb-5">
+    <form onSubmit={handleSubmit} className="space-y-5">
+      <h2 className="serif ck-h2">Contact Information</h2>
+      <p className="ck-lead">
         {session?.user
           ? "We've pre-filled your details. Feel free to update them."
           : "Enter your contact details for order updates."}
       </p>
 
       <div>
-        <label className="block text-sm font-medium text-[#C9C6D6] mb-1.5 flex items-center gap-1.5">
+        <label className="ck-label">
           <User className="w-3.5 h-3.5" /> Full Name
         </label>
         <input
           value={formData.fullName}
           onChange={(e) => handleChange("fullName", e.target.value)}
           placeholder="John Doe"
-          className={`w-full bg-[#161A35] border rounded-lg px-4 py-3 text-[#C9C6D6] placeholder-[#9995AD] focus:outline-none transition-colors ${
-            errors.fullName
-              ? "border-red-500"
-              : "border-[rgba(201,198,214,0.14)] focus:border-[#C8FF1F]"
-          }`}
+          className={`ck-input${errors.fullName ? " is-bad" : ""}`}
         />
         {errors.fullName && (
-          <p className="text-red-400 text-xs mt-1">{errors.fullName}</p>
+          <p className="ck-err text-xs mt-1">{errors.fullName}</p>
         )}
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
-          <label className="block text-sm font-medium text-[#C9C6D6] mb-1.5 flex items-center gap-1.5">
+          <label className="ck-label">
             <Mail className="w-3.5 h-3.5" /> Email
           </label>
           <input
@@ -92,33 +88,25 @@ export default function ContactStep({ onNext }: { onNext: () => void }) {
             onChange={(e) => handleChange("email", e.target.value)}
             placeholder="you@example.com"
             disabled={!!session?.user?.email}
-            className={`w-full bg-[#161A35] border rounded-lg px-4 py-3 text-[#C9C6D6] placeholder-[#9995AD] focus:outline-none transition-colors disabled:opacity-60 disabled:cursor-not-allowed ${
-              errors.email
-                ? "border-red-500"
-                : "border-[rgba(201,198,214,0.14)] focus:border-[#C8FF1F]"
-            }`}
+            className={`ck-input${errors.email ? " is-bad" : ""}`}
           />
           {errors.email && (
-            <p className="text-red-400 text-xs mt-1">{errors.email}</p>
+            <p className="ck-err text-xs mt-1">{errors.email}</p>
           )}
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-[#C9C6D6] mb-1.5 flex items-center gap-1.5">
+          <label className="ck-label">
             <Phone className="w-3.5 h-3.5" /> Phone Number
           </label>
           <input
             value={formData.phone}
             onChange={(e) => handleChange("phone", e.target.value)}
             placeholder="03001234567"
-            className={`w-full bg-[#161A35] border rounded-lg px-4 py-3 text-[#C9C6D6] placeholder-[#9995AD] focus:outline-none transition-colors ${
-              errors.phone
-                ? "border-red-500"
-                : "border-[rgba(201,198,214,0.14)] focus:border-[#C8FF1F]"
-            }`}
+            className={`ck-input${errors.phone ? " is-bad" : ""}`}
           />
           {errors.phone && (
-            <p className="text-red-400 text-xs mt-1">{errors.phone}</p>
+            <p className="ck-err text-xs mt-1">{errors.phone}</p>
           )}
         </div>
       </div>
@@ -131,16 +119,16 @@ export default function ContactStep({ onNext }: { onNext: () => void }) {
               type="checkbox"
               checked={formData.createAccount}
               onChange={(e) => handleChange("createAccount", e.target.checked)}
-              className="w-4 h-4 rounded border-[rgba(201,198,214,0.14)] bg-[#161A35] text-[#C8FF1F]"
+              className="ck-check"
             />
-            <span className="text-[#C9C6D6] text-sm">
+            <span className="text-[var(--ink)] text-sm">
               Create an account for faster checkout next time
             </span>
           </label>
 
           {formData.createAccount && (
             <div className="mt-3">
-              <label className="block text-sm font-medium text-[#C9C6D6] mb-1.5 flex items-center gap-1.5">
+              <label className="ck-label">
                 <Lock className="w-3.5 h-3.5" /> Create Password
               </label>
               <input
@@ -148,14 +136,10 @@ export default function ContactStep({ onNext }: { onNext: () => void }) {
                 value={formData.password}
                 onChange={(e) => handleChange("password", e.target.value)}
                 placeholder="Minimum 6 characters"
-                className={`w-full bg-[#161A35] border rounded-lg px-4 py-3 text-[#C9C6D6] placeholder-[#9995AD] focus:outline-none transition-colors ${
-                  errors.password
-                    ? "border-red-500"
-                    : "border-[rgba(201,198,214,0.14)] focus:border-[#C8FF1F]"
-                }`}
+                className={`ck-input${errors.password ? " is-bad" : ""}`}
               />
               {errors.password && (
-                <p className="text-red-400 text-xs mt-1">{errors.password}</p>
+                <p className="ck-err text-xs mt-1">{errors.password}</p>
               )}
             </div>
           )}
@@ -164,7 +148,7 @@ export default function ContactStep({ onNext }: { onNext: () => void }) {
 
       <button
         type="submit"
-        className="bg-[#C8FF1F] hover:bg-[#B4EA10] text-[#161A35] font-bold py-3 px-6 rounded-full text-sm transition-colors mt-4"
+        className="btn-paper ck-btn mt-2"
       >
         Continue to Shipping
       </button>

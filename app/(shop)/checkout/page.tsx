@@ -1,5 +1,6 @@
 "use client";
 
+import "../checkout.css";
 import PaymentStep from "@/components/shop/PaymentStep";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
@@ -59,27 +60,29 @@ export default function CheckoutPage() {
     return () => {};
   }, [mounted, items, session, currentStep]);
 
+  // Each step starts from the top, so a short step never opens on the footer
+  useEffect(() => {
+    window.scrollTo({ top: 0 });
+  }, [currentStep]);
+
   if (!mounted) return null;
   if (items.length === 0) return null;
 
   return (
-    <div className="min-h-screen bg-[#161A35]">
-      <div className="max-w-6xl mx-auto px-4 py-8">
-        <Link
-          href="/cart"
-          className="inline-flex items-center gap-2 text-[#C9C6D6] hover:text-[#C9C6D6] text-sm mb-6 transition-colors"
-        >
+    <div className="ck">
+      <div className="ck-wrap">
+        <Link href="/cart" className="uline inline-flex items-center gap-2">
           <ArrowLeft className="w-4 h-4" />
           Back to Cart
         </Link>
 
-        <h1 className="text-2xl font-bold text-[#C9C6D6] mb-6">Checkout</h1>
+        <h1 className="serif ck-h1">Checkout</h1>
 
         <CheckoutProgress currentStep={currentStep} />
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 md:gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 md:gap-10 items-start">
           <div className="lg:col-span-2">
-            <div className="bg-[#1D2244] border border-[rgba(201,198,214,0.14)] rounded-2xl p-4 md:p-6">
+            <div className="ck-sheet ck-form">
               {currentStep === "contact" && (
                 <ContactStep onNext={() => setStep("shipping")} />
               )}
@@ -107,7 +110,7 @@ export default function CheckoutPage() {
             </div>
           </div>
 
-          <div className="lg:col-span-1">
+          <div className="lg:col-span-1 lg:self-stretch">
             <div className="lg:sticky lg:top-28">
               <OrderSummary />
             </div>

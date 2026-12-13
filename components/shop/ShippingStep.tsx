@@ -344,17 +344,17 @@ export default function ShippingStep({
 
   return (
     <form onSubmit={handleSubmit} className="space-y-5">
-      <h2 className="text-lg font-bold text-[#C9C6D6] mb-1">Shipping Address</h2>
-      <p className="text-[#C9C6D6] text-sm mb-5">
+      <h2 className="serif ck-h2">Shipping Address</h2>
+      <p className="ck-lead">
         Where should we deliver your order?
       </p>
 
      {/* -- AREA SELECTOR -- */}
       {showInputFields && (
       <div>
-        <label className="block text-sm font-medium text-[#C9C6D6] mb-1.5 flex items-center gap-1.5">
-          <MapPin className="w-3.5 h-3.5 text-[#C8FF1F]" /> Delivery Area
-          <span className="text-red-400">*</span>
+        <label className="ck-label">
+          <MapPin className="w-3.5 h-3.5 text-[var(--accent)]" /> Delivery Area
+          <span className="ck-req">*</span>
         </label>
         <div className="relative">
           <input
@@ -370,23 +370,21 @@ export default function ShippingStep({
             }}
             onFocus={() => setShowAreaDropdown(true)}
             placeholder="Search area (e.g. Gulshan, Defence, Clifton...)"
-            className={`w-full bg-[#161A35] border rounded-lg px-4 py-3 text-[#C9C6D6] placeholder-[#9995AD] focus:outline-none transition-colors ${
-              areaError ? "border-red-500" : "border-[rgba(201,198,214,0.14)] focus:border-[#C8FF1F]"
-            }`}
+            className={`ck-input${areaError ? " is-bad" : ""}`}
             autoComplete="off"
           />
 
           {showAreaDropdown && filteredAreas.length > 0 && (
-            <div className="absolute z-50 w-full mt-1 bg-[#161A35] border border-[rgba(201,198,214,0.14)] rounded-xl shadow-2xl max-h-56 overflow-y-auto scrollbar-thin scrollbar-track-[rgba(255,255,255,0.02)] scrollbar-thumb-[#C8FF1F]/20 hover:scrollbar-thumb-[#C8FF1F]/40">
+            <div className="absolute z-50 w-full mt-1 bg-[var(--page)] border border-[var(--i15)] rounded-xl shadow-2xl max-h-56 overflow-y-auto scrollbar-thin ">
               {filteredAreas.map((area) => (
                 <button
                   key={area.name}
                   type="button"
                   onClick={() => selectArea(area)}
-                  className="w-full flex items-center justify-between px-4 py-2.5 hover:bg-[#1D2244] text-left transition-colors"
+                  className="w-full flex items-center justify-between px-4 py-2.5 hover:bg-[var(--paper-2)] text-left transition-colors"
                 >
-                  <span className="text-[#C9C6D6] text-sm">{area.name}</span>
-                  <span className="text-[#C8FF1F] text-xs font-bold">
+                  <span className="text-[var(--ink)] text-sm">{area.name}</span>
+                  <span className="text-[var(--accent)] text-xs font-bold">
                     Rs. {area.fee}
                   </span>
                 </button>
@@ -395,8 +393,8 @@ export default function ShippingStep({
           )}
 
           {showAreaDropdown && areaSearch.length > 0 && filteredAreas.length === 0 && (
-            <div className="absolute z-50 w-full mt-1 bg-[#161A35] border border-[rgba(201,198,214,0.14)] rounded-xl p-4">
-              <p className="text-[#C9C6D6] text-sm text-center">No area found. Try a different search.</p>
+            <div className="absolute z-50 w-full mt-1 bg-[var(--page)] border border-[var(--i15)] rounded-xl p-4">
+              <p className="text-[var(--ink)] text-sm text-center">No area found. Try a different search.</p>
             </div>
           )}
         </div>
@@ -405,12 +403,12 @@ export default function ShippingStep({
           <div className="fixed inset-0 z-40" onClick={() => setShowAreaDropdown(false)} />
         )}
 
-        {areaError && <p className="text-red-400 text-xs mt-1">{areaError}</p>}
+        {areaError && <p className="ck-err text-xs mt-1">{areaError}</p>}
 
         {areaName && deliveryFee > 0 && (
-          <div className="mt-2 inline-flex items-center gap-2 bg-[#C8FF1F]/10 border border-[#C8FF1F]/20 rounded-lg px-3 py-1.5">
-            <Package className="w-3.5 h-3.5 text-[#C8FF1F]" />
-            <span className="text-[#C8FF1F] text-xs font-medium">
+          <div className="ck-tag">
+            <Package className="w-3.5 h-3.5 text-[var(--accent)]" />
+            <span className="text-[var(--accent)] text-xs font-medium">
               Delivery to {areaName}: Rs. {deliveryFee}
             </span>
           </div>
@@ -421,7 +419,7 @@ export default function ShippingStep({
       {/* -- FULL ADDRESS -- */}
       {showInputFields && (
       <div className="space-y-1">
-        <label className="block text-sm font-medium text-[#C9C6D6] mb-1.5 flex items-center gap-1.5">
+        <label className="ck-label">
           <MapPin className="w-3.5 h-3.5" /> Full Address
           
         </label>
@@ -430,36 +428,34 @@ export default function ShippingStep({
           onChange={(e) => handleChange("address", e.target.value)}
           rows={2}
           placeholder="e.g. House 5, Street 3, Block 4, Gulshan-e-Iqbal"
-          className={`w-full bg-[#161A35] border rounded-lg px-4 py-3 text-[#C9C6D6] placeholder-[#9995AD] focus:outline-none transition-colors resize-none ${
-            errors.address ? "border-red-500" : "border-[rgba(201,198,214,0.14)] focus:border-[#C8FF1F]"
-          }`}
+          className={`ck-input ck-area${errors.address ? " is-bad" : ""}`}
         />
-        {errors.address && <p className="text-red-400 text-xs mt-1">{errors.address}</p>}
+        {errors.address && <p className="ck-err text-xs mt-1">{errors.address}</p>}
       </div>
       )}
 
       {/* Selected saved address summary card */}
       {selectedAddressId && !showNewForm && savedAddresses.length > 0 && (
-        <div className="bg-[#C8FF1F]/5 border border-[#C8FF1F]/20 rounded-xl p-4">
+        <div className="ck-slip">
           <div className="flex items-center gap-2 mb-2">
-            <Check className="w-4 h-4 text-[#C8FF1F]" />
-            <p className="text-[#C8FF1F] text-sm font-medium">Using saved address</p>
+            <Check className="w-4 h-4 text-[var(--accent)]" />
+            <p className="text-[var(--accent)] text-sm font-medium">Using saved address</p>
           </div>
-          <p className="text-[#C9C6D6] text-sm">{shipping.fullName}</p>
-          <p className="text-[#C9C6D6] text-sm">
+          <p className="text-[var(--ink)] text-sm">{shipping.fullName}</p>
+          <p className="text-[var(--ink)] text-sm">
             {shipping.address}, {shipping.city}, {shipping.country} - {shipping.postalCode}
           </p>
-          <p className="text-[#9995AD] text-sm mt-1">{shipping.phone}</p>
+          <p className="text-[var(--dim)] text-sm mt-1">{shipping.phone}</p>
           {areaName && deliveryFee > 0 && (
-            <div className="mt-2 inline-flex items-center gap-2 bg-[#C8FF1F]/10 border border-[#C8FF1F]/20 rounded-lg px-3 py-1.5">
-              <Package className="w-3.5 h-3.5 text-[#C8FF1F]" />
-              <span className="text-[#C8FF1F] text-xs font-medium">
+            <div className="ck-tag">
+              <Package className="w-3.5 h-3.5 text-[var(--accent)]" />
+              <span className="text-[var(--accent)] text-xs font-medium">
                 Delivery to {areaName}: Rs. {deliveryFee}
               </span>
             </div>
           )}
           {!areaName && (
-            <p className="text-[#C8FF1F] text-xs mt-2">
+            <p className="text-[var(--accent)] text-xs mt-2">
               We couldn't determine your delivery area for this address — please select it below.
             </p>
           )}
@@ -469,9 +465,9 @@ export default function ShippingStep({
       {/* If a saved address is selected but area couldn't be resolved, let them pick it */}
       {selectedAddressId && !showNewForm && !areaName && (
         <div>
-          <label className="block text-sm font-medium text-[#C9C6D6] mb-1.5 flex items-center gap-1.5">
-            <MapPin className="w-3.5 h-3.5 text-[#C8FF1F]" /> Delivery Area
-            <span className="text-red-400">*</span>
+          <label className="ck-label">
+            <MapPin className="w-3.5 h-3.5 text-[var(--accent)]" /> Delivery Area
+            <span className="ck-req">*</span>
           </label>
           <div className="relative">
             <input
@@ -487,22 +483,20 @@ export default function ShippingStep({
               }}
               onFocus={() => setShowAreaDropdown(true)}
               placeholder="Search area (e.g. Gulshan, Defence, Clifton...)"
-              className={`w-full bg-[#161A35] border rounded-lg px-4 py-3 text-[#C9C6D6] placeholder-[#9995AD] focus:outline-none transition-colors ${
-                areaError ? "border-red-500" : "border-[rgba(201,198,214,0.14)] focus:border-[#C8FF1F]"
-              }`}
+              className={`ck-input${areaError ? " is-bad" : ""}`}
               autoComplete="off"
             />
             {showAreaDropdown && filteredAreas.length > 0 && (
-              <div className="absolute z-50 w-full mt-1 bg-[#161A35] border border-[rgba(201,198,214,0.14)] rounded-xl shadow-2xl max-h-56 overflow-y-auto scrollbar-thin scrollbar-track-[rgba(255,255,255,0.02)] scrollbar-thumb-[#C8FF1F]/20 hover:scrollbar-thumb-[#C8FF1F]/40">
+              <div className="absolute z-50 w-full mt-1 bg-[var(--page)] border border-[var(--i15)] rounded-xl shadow-2xl max-h-56 overflow-y-auto scrollbar-thin ">
                 {filteredAreas.map((area) => (
                   <button
                     key={area.name}
                     type="button"
                     onClick={() => selectArea(area)}
-                    className="w-full flex items-center justify-between px-4 py-2.5 hover:bg-[#1D2244] text-left transition-colors"
+                    className="w-full flex items-center justify-between px-4 py-2.5 hover:bg-[var(--paper-2)] text-left transition-colors"
                   >
-                    <span className="text-[#C9C6D6] text-sm">{area.name}</span>
-                    <span className="text-[#C8FF1F] text-xs font-bold">Rs. {area.fee}</span>
+                    <span className="text-[var(--ink)] text-sm">{area.name}</span>
+                    <span className="text-[var(--accent)] text-xs font-bold">Rs. {area.fee}</span>
                   </button>
                 ))}
               </div>
@@ -511,7 +505,7 @@ export default function ShippingStep({
               <div className="fixed inset-0 z-40" onClick={() => setShowAreaDropdown(false)} />
             )}
           </div>
-          {areaError && <p className="text-red-400 text-xs mt-1">{areaError}</p>}
+          {areaError && <p className="ck-err text-xs mt-1">{areaError}</p>}
         </div>
       )}
 
@@ -520,33 +514,29 @@ export default function ShippingStep({
         <>
           {isLoadingAddresses ? (
             <div className="flex justify-center py-6">
-              <Loader2 className="w-6 h-6 text-[#C8FF1F] animate-spin" />
+              <Loader2 className="w-6 h-6 text-[var(--accent)] animate-spin" />
             </div>
           ) : savedAddresses.length > 0 && (
             <div className="space-y-3">
-              <p className="text-sm text-[#C9C6D6] font-medium">Saved Addresses</p>
+              <p className="text-sm text-[var(--ink)] font-medium">Saved Addresses</p>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                 {savedAddresses.map((addr) => (
                   <button
                     type="button"
                     key={addr.id}
                     onClick={() => selectAddress(addr)}
-                    className={`text-left p-4 rounded-xl border transition-colors ${
-                      selectedAddressId === addr.id
-                        ? "border-[#C8FF1F] bg-[#C8FF1F]/5"
-                        : "border-[rgba(201,198,214,0.14)] bg-[#161A35] hover:border-[rgba(201,198,214,0.14)]"
-                    }`}
+                    className={`ck-choice block text-left ${selectedAddressId === addr.id ? "is-on" : ""}`}
                   >
                     <div className="flex items-center justify-between mb-1">
-                      <p className="text-[#C9C6D6] font-medium text-sm">{addr.fullName}</p>
+                      <p className="text-[var(--ink)] font-medium text-sm">{addr.fullName}</p>
                       {selectedAddressId === addr.id && (
-                        <Check className="w-4 h-4 text-[#C8FF1F]" />
+                        <Check className="w-4 h-4 text-[var(--accent)]" />
                       )}
                     </div>
-                    <p className="text-[#C9C6D6] text-xs leading-relaxed">
+                    <p className="text-[var(--ink)] text-xs leading-relaxed">
                       {addr.address}, {addr.city}, {addr.country} - {addr.postalCode}
                     </p>
-                    <p className="text-[#9995AD] text-xs mt-1">{addr.phone}</p>
+                    <p className="text-[var(--dim)] text-xs mt-1">{addr.phone}</p>
                   </button>
                 ))}
               </div>
@@ -557,7 +547,7 @@ export default function ShippingStep({
                   setShowNewForm(!showNewForm);
                   if (!showNewForm) setSelectedAddressId(null);
                 }}
-                className="flex items-center gap-1.5 text-[#C8FF1F] text-sm font-medium hover:text-[#B4EA10] transition-colors"
+                className="flex items-center gap-1.5 text-[var(--accent)] text-sm font-medium hover:text-[var(--ink)] transition-colors"
               >
                 <Plus className="w-4 h-4" />
                 {showNewForm ? "Hide new address form" : "Add a new address"}
@@ -571,42 +561,38 @@ export default function ShippingStep({
       {showNewForm && (
         <div className="space-y-4 pt-2">
           <div>
-            <label className="block text-sm font-medium text-[#C9C6D6] mb-1.5 flex items-center gap-1.5">
+            <label className="ck-label">
               <User className="w-3.5 h-3.5" /> Full Name
             </label>
             <input
               value={formData.fullName}
               onChange={(e) => handleChange("fullName", e.target.value)}
               placeholder="John Doe"
-              className={`w-full bg-[#161A35] border rounded-lg px-4 py-3 text-[#C9C6D6] placeholder-[#9995AD] focus:outline-none transition-colors ${
-                errors.fullName ? "border-red-500" : "border-[rgba(201,198,214,0.14)] focus:border-[#C8FF1F]"
-              }`}
+              className={`ck-input${errors.fullName ? " is-bad" : ""}`}
             />
-            {errors.fullName && <p className="text-red-400 text-xs mt-1">{errors.fullName}</p>}
+            {errors.fullName && <p className="ck-err text-xs mt-1">{errors.fullName}</p>}
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-[#C9C6D6] mb-1.5 flex items-center gap-1.5">
+            <label className="ck-label">
               <Phone className="w-3.5 h-3.5" /> Phone Number
             </label>
             <input
               value={formData.phone}
               onChange={(e) => handleChange("phone", e.target.value)}
               placeholder="03001234567"
-              className={`w-full bg-[#161A35] border rounded-lg px-4 py-3 text-[#C9C6D6] placeholder-[#9995AD] focus:outline-none transition-colors ${
-                errors.phone ? "border-red-500" : "border-[rgba(201,198,214,0.14)] focus:border-[#C8FF1F]"
-              }`}
+              className={`ck-input${errors.phone ? " is-bad" : ""}`}
             />
-            {errors.phone && <p className="text-red-400 text-xs mt-1">{errors.phone}</p>}
+            {errors.phone && <p className="ck-err text-xs mt-1">{errors.phone}</p>}
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-[#C9C6D6] mb-1.5">Country</label>
+              <label className="ck-label">Country</label>
               <select
                 value={formData.country}
                 onChange={(e) => handleChange("country", e.target.value)}
-                className="w-full bg-[#161A35] border border-[rgba(201,198,214,0.14)] rounded-lg px-4 py-3 text-[#C9C6D6] focus:outline-none focus:border-[#C8FF1F] transition-colors"
+                className="ck-input"
               >
                 {COUNTRIES.map((c) => (
                   <option key={c} value={c}>{c}</option>
@@ -615,29 +601,27 @@ export default function ShippingStep({
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-[#C9C6D6] mb-1.5">City</label>
+              <label className="ck-label">City</label>
               <input
                 value="Karachi"
                 readOnly
-                className="w-full bg-[#1D2244] border border-[rgba(201,198,214,0.14)] rounded-lg px-4 py-3 text-[#C9C6D6] focus:outline-none cursor-not-allowed"
+                className="ck-input is-locked"
               />
-              <p className="text-[#C9C6D6] text-xs mt-1">Currently delivering to Karachi only</p>
+              <p className="text-[var(--ink)] text-xs mt-1">Currently delivering to Karachi only</p>
             </div>
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-[#C9C6D6] mb-1.5 flex items-center gap-1.5">
+            <label className="ck-label">
               <Hash className="w-3.5 h-3.5" /> Postal Code
             </label>
             <input
               value={formData.postalCode}
               onChange={(e) => handleChange("postalCode", e.target.value)}
               placeholder="75500"
-              className={`w-full md:w-1/2 bg-[#161A35] border rounded-lg px-4 py-3 text-[#C9C6D6] placeholder-[#9995AD] focus:outline-none transition-colors ${
-                errors.postalCode ? "border-red-500" : "border-[rgba(201,198,214,0.14)] focus:border-[#C8FF1F]"
-              }`}
+              className={`ck-input md:!w-1/2${errors.postalCode ? " is-bad" : ""}`}
             />
-            {errors.postalCode && <p className="text-red-400 text-xs mt-1">{errors.postalCode}</p>}
+            {errors.postalCode && <p className="ck-err text-xs mt-1">{errors.postalCode}</p>}
           </div>
 
           {session?.user && (
@@ -646,25 +630,25 @@ export default function ShippingStep({
                 type="checkbox"
                 checked={formData.saveAddress}
                 onChange={(e) => handleChange("saveAddress", e.target.checked)}
-                className="w-4 h-4 rounded border-[rgba(201,198,214,0.14)] bg-[#161A35] text-[#C8FF1F]"
+                className="ck-check"
               />
-              <span className="text-[#C9C6D6] text-sm">Save this address for next time</span>
+              <span className="text-[var(--ink)] text-sm">Save this address for next time</span>
             </label>
           )}
         </div>
       )}
 
-      <div className="flex gap-3 pt-2">
+      <div className="ck-actions">
         <button
           type="button"
           onClick={onBack}
-          className="border border-[rgba(201,198,214,0.14)] text-[#C9C6D6] hover:text-[#C9C6D6] font-medium py-3 px-6 rounded-xl text-sm transition-colors min-h-[48px]"
+          className="btn-paper-ghost ck-btn"
         >
           Back
         </button>
         <button
           type="submit"
-          className="bg-[#C8FF1F] hover:bg-[#B4EA10] text-[#161A35] font-bold py-3 px-6 rounded-xl text-sm transition-colors min-h-[48px]"
+          className="btn-paper ck-btn"
         >
           Continue to Payment
         </button>

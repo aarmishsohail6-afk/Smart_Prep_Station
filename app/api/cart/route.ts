@@ -37,6 +37,9 @@ export async function POST(req: NextRequest) {
 
   if (!productId) return errorResponse("Product ID is required", 400);
 
+  const product = await prisma.product.findUnique({ where: { id: productId }, select: { id: true } });
+  if (!product) return errorResponse("Product not found", 404);
+
   const existing = await prisma.cartItem.findFirst({
     where: { userId: session.user.id, productId, variantId: variantId || null },
   });

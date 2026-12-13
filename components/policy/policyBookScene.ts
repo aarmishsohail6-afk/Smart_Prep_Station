@@ -8,6 +8,8 @@
  * - Two leather straps with padlocks hold the book shut. Opening plays:
  *   shackles pop -> padlocks drop -> straps slide off -> cover swings open ->
  *   pages fan out to the left.
+ * - The book never follows the cursor and never changes place: it only opens and closes
+ *   (page turning is done by the HTML pages that sit on top of it).
  * - The camera uses the same CSS-style perspective as the landing hero
  *   (1 model unit at z = 0 == 1 CSS pixel), which is what lets the HTML text
  *   pages sit exactly on top of the 3D pages once the book is open.
@@ -66,25 +68,25 @@ export interface CoverSpec {
 export interface PolicyBookScene {
   setLayout(l: BookLayout): void;
   setCover(spec: CoverSpec): Promise<void>;
-  resetLocks(): void;
+  /** Straps and padlocks come off, the cover swings open, the pages fan out. */
   open(): Promise<void>;
+  /** Pages fan back, the cover closes, the padlocks are fastened again. */
   close(): Promise<void>;
-  slideOut(dir: 1 | -1): Promise<void>;
-  slideIn(dir: 1 | -1): Promise<void>;
-  setDrag(px: number): void;
-  springDrag(): Promise<void>;
-  setPointer(nx: number, ny: number): void;
   dispose(): void;
 }
 
 interface Opts {
+  /** called whenever the cover angle changes (0 = shut, 1 = fully open); lets the HTML pages sit under / over the cover */
+  onCover?: (c: number) => void;
+  /** true once the caller has given up on this start-up (e.g. React strict-mode remount) */
+  isCancelled?: () => boolean;
   canvas: HTMLCanvasElement;
   stage: HTMLElement;
   layout: BookLayout;
   reduced: boolean;
 }
 
-type Key = "shackle" | "drop" | "band" | "cover" | "fan" | "open" | "slide" | "drag";
+type Key = "shackle" | "drop" | "band" | "cover" | "fan" | "open";
 type Ease = (t: number) => number;
 interface Track {
   key: Key;
@@ -271,6 +273,7 @@ export async function createPolicyBookScene(o: Opts): Promise<PolicyBookScene> {
   const { GLTFLoader } = await import("three/examples/jsm/loaders/GLTFLoader.js");
   const { RoomEnvironment } = await import("three/examples/jsm/environments/RoomEnvironment.js");
   const { RoundedBoxGeometry } = await import("three/examples/jsm/geometries/RoundedBoxGeometry.js");
+  if (o.isCancelled?.()) throw new Error("cancelled");
 
   const { canvas, stage, reduced } = o;
   let layout = o.layout;
@@ -286,7 +289,7 @@ export async function createPolicyBookScene(o: Opts): Promise<PolicyBookScene> {
   const pmrem = new THREE.PMREMGenerator(renderer);
   const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
   scene.environment = envTex;
-  scene.environmentIntensity = 0.38;
+  (scene as unknown as { environmentIntensity: number }).environmentIntensity = 0.38;
   const key = new THREE.DirectionalLight(0xfff3e2, 1.25);
   key.position.set(-600, 700, 900);
   scene.add(key);
@@ -300,6 +303,13 @@ export async function createPolicyBookScene(o: Opts): Promise<PolicyBookScene> {
   cam.position.z = PERSP;
 
   const gltf = await new GLTFLoader().loadAsync("/models/book.glb");
+  if (o.isCancelled?.()) {
+    envTex.dispose();
+    pmrem.dispose();
+    renderer.dispose();
+    renderer.forceContextLoss();
+    throw new Error("cancelled");
+  }
   const model = gltf.scene;
   const box = new THREE.Box3().setFromObject(model);
   const hgt = box.getSize(new THREE.Vector3()).y || MODEL.H;
@@ -368,6 +378,14 @@ export async function createPolicyBookScene(o: Opts): Promise<PolicyBookScene> {
     const n = nodes.get(`Page_${String(i).padStart(3, "0")}`);
     if (n) pagePivots.push(pivotOf(n));
   }
+
+  /* the 3D pages + back cover are hidden once the book lies open: the real (HTML) text pages show through instead */
+  const insideNodes: T.Object3D[] = [];
+  nodes.forEach((n, name) => {
+    if (/^Page_\d+$/.test(name) || name === "Back_Cover" || name === "Tape_Back") insideNodes.push(n);
+  });
+  let insideHidden = false;
+  let lastCover = -1;
 
   /* ---- clasps: leather strap + padlock, two of them ---- */
   interface Clasp {
@@ -488,8 +506,6 @@ export async function createPolicyBookScene(o: Opts): Promise<PolicyBookScene> {
     cover: 0,
     fan: 0,
     open: 0,
-    slide: 0,
-    drag: 0,
   };
   interface Active {
     t: number;
@@ -573,31 +589,29 @@ export async function createPolicyBookScene(o: Opts): Promise<PolicyBookScene> {
   };
   fit();
 
-  /* ---- per-frame pose ---- */
-  const ptr = { x: 0, y: 0, tx: 0, ty: 0 };
-  const apply = (time: number) => {
+  /* ---- per-frame pose (no pointer, no sway, no bobbing: the book stays where it is) ---- */
+  const apply = () => {
     const e = S.open;
     const bh = layout.closedBH + (layout.openBH - layout.closedBH) * e;
     const sc = bh / hgt;
-    const idle = 1 - e;
     O.scale.setScalar(sc);
-    const slideRot = (S.slide / Math.max(1, layout.W)) * rad(60);
-    const sway = reduced ? 0 : Math.sin(time * 0.0007) * rad(2.5);
-    // lift the camera a touch while the book swings open; level again once it lies flat
-    const lift = Math.sin(Math.PI * clamp(S.open)) * rad(13);
-    O.rotation.set(
-      ptr.y * rad(-4) * idle + lift,
-      (rad(17) + sway + ptr.x * rad(7)) * idle + slideRot,
-      0
-    );
-    O.position.set(
-      S.slide + S.drag + layout.openShiftPx * e,
-      (reduced ? 0 : Math.sin(time * 0.0011) * 4) * idle,
-      0
-    );
+    // tip the book towards the viewer while it swings open so the fanning pages read as
+    // pages (not as flat vertical bands); level again once it lies flat
+    const lift = Math.sin(Math.PI * clamp(S.open)) * rad(30);
+    O.rotation.set(lift, rad(17) * (1 - e), 0);
+    O.position.set(layout.openShiftPx * e, 0, 0);
     G.position.x = -MODEL.CX * (1 - e);
 
     frontPivot.rotation.y = -S.cover * Math.PI;
+    const hide = S.open > 0.98;
+    if (hide !== insideHidden) {
+      insideHidden = hide;
+      insideNodes.forEach((n) => (n.visible = !hide));
+    }
+    if (S.cover !== lastCover) {
+      lastCover = S.cover;
+      o.onCover?.(S.cover);
+    }
     const K = pagePivots.length;
     for (let k = 0; k < K; k++) {
       const start = 0.55 * (k / Math.max(1, K - 1));
@@ -644,56 +658,33 @@ export async function createPolicyBookScene(o: Opts): Promise<PolicyBookScene> {
     stepTweens(dt);
     if (!visible) return;
     fit();
-    const k = 1 - Math.exp(-dt * 6);
-    ptr.x += (ptr.tx - ptr.x) * k;
-    ptr.y += (ptr.ty - ptr.y) * k;
-    apply(now);
+    apply();
     renderer.render(scene, cam);
   };
   raf = requestAnimationFrame(frame);
 
   /* ---- public API ---- */
-  const slideDistance = () => layout.W * 0.72 + layout.closedBH * 0.5;
   return {
     setLayout(l) {
       layout = l;
     },
     setCover,
-    resetLocks() {
-      S.shackle = 0;
-      S.drop = 0;
-      S.band = 0;
-    },
     open: () =>
       play([
-        { key: "shackle", to: 1, delay: 0, dur: 0.6, ease: E.lin },
-        { key: "drop", to: 1, delay: 0.48, dur: 0.62, ease: E.in2 },
-        { key: "band", to: 1, delay: 0.92, dur: 0.66, ease: E.io3 },
-        { key: "cover", to: 1, delay: 1.42, dur: 1.4, ease: E.io3 },
-        { key: "open", to: 1, delay: 1.42, dur: 1.6, ease: E.io3 },
-        { key: "fan", to: 1, delay: 1.9, dur: 1.4, ease: E.lin },
+        { key: "shackle", to: 1, delay: 0, dur: 0.4, ease: E.lin },
+        { key: "drop", to: 1, delay: 0.3, dur: 0.5, ease: E.in2 },
+        { key: "band", to: 1, delay: 0.62, dur: 0.5, ease: E.io3 },
+        { key: "open", to: 1, delay: 0.75, dur: 0.9, ease: E.io3 },
+        { key: "cover", to: 1, delay: 1.65, dur: 1.0, ease: E.io3 },
       ]),
     close: () =>
       play([
-        { key: "drag", to: 0, delay: 0, dur: 0.35, ease: E.out3 },
-        { key: "fan", to: 0, delay: 0.25, dur: 1.0, ease: E.lin },
-        { key: "cover", to: 0, delay: 0.7, dur: 1.1, ease: E.io3 },
-        { key: "open", to: 0, delay: 0.7, dur: 1.25, ease: E.io3 },
+        { key: "cover", to: 0, delay: 0, dur: 1.0, ease: E.io3 },
+        { key: "open", to: 0, delay: 1.0, dur: 0.9, ease: E.io3 },
+        { key: "band", to: 0, delay: 1.7, dur: 0.45, ease: E.io3 },
+        { key: "drop", to: 0, delay: 1.95, dur: 0.4, ease: E.out3 },
+        { key: "shackle", to: 0, delay: 2.25, dur: 0.35, ease: E.lin },
       ]),
-    slideOut: (dir) =>
-      play([{ key: "slide", to: -dir * slideDistance(), delay: 0, dur: 0.6, ease: E.io3 }]),
-    slideIn: (dir) => {
-      S.slide = dir * slideDistance();
-      return play([{ key: "slide", to: 0, delay: 0, dur: 0.85, ease: E.out3 }]);
-    },
-    setDrag(px) {
-      S.drag = px;
-    },
-    springDrag: () => play([{ key: "drag", to: 0, delay: 0, dur: 0.45, ease: E.out3 }]),
-    setPointer(nx, ny) {
-      ptr.tx = nx;
-      ptr.ty = ny;
-    },
     dispose() {
       alive = false;
       cancelAnimationFrame(raf);

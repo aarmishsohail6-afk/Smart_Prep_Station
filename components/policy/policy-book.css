@@ -166,6 +166,9 @@
   margin: 0 !important;
   transform: none !important;
   translate: none !important;
+  /* an older stylesheet still in the project painted page-edge stripes on this layer */
+  background: none !important;
+  background-image: none !important;
   z-index: 3;
   pointer-events: none;
   opacity: 0;

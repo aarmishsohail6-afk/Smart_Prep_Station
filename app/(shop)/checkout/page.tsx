@@ -1,5 +1,6 @@
 "use client";
 
+import "../marginalia-pages.css";
 import "../checkout.css";
 import PaymentStep from "@/components/shop/PaymentStep";
 import { useState, useEffect } from "react";
@@ -71,12 +72,20 @@ export default function CheckoutPage() {
   return (
     <div className="ck">
       <div className="ck-wrap">
-        <Link href="/cart" className="uline inline-flex items-center gap-2">
-          <ArrowLeft className="w-4 h-4" />
-          Back to Cart
-        </Link>
+        <header className="sp-page ck-top">
+          <Link href="/cart" className="ck-back">
+            <span aria-hidden="true">
+              <ArrowLeft className="w-4 h-4" />
+            </span>
+            Back to Cart
+          </Link>
 
-        <h1 className="serif ck-h1">Checkout</h1>
+          <p className="sp-eyebrow">Almost yours</p>
+          <h1 className="sp-h1">
+            Complete your <em>checkout</em>.
+          </h1>
+          <p className="sp-lead">A few short steps and your books are on their way.</p>
+        </header>
 
         <CheckoutProgress currentStep={currentStep} />
 

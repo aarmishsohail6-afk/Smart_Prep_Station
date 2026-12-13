@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import BookStack from "@/components/shop/BookStack";
 import { useCartStore } from "@/store/cart";
 import { useCheckoutStore } from "@/store/checkout";
 import { formatPrice } from "@/lib/utils";
@@ -80,8 +79,6 @@ export default function OrderSummary() {
 
       <div className={`${isExpanded ? "block" : "hidden"} lg:block`}>
         <div className="px-5 pb-5 space-y-4">
-          <BookStack items={items} />
-
           <div className="space-y-3 max-h-64 overflow-y-auto">
             {items.map((item) => (
               <div key={item.id} className="flex gap-3">

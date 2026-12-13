@@ -6,25 +6,37 @@
 .shop-bookshop .ck-h2 { font-size: 28px; line-height: 1.15; letter-spacing: -0.01em; }
 .shop-bookshop .ck-lead { color: var(--dim); margin-top: 6px !important; padding-bottom: 6px; }
 
-/* steps: a shelf edge with a ribbon bookmark on the page you're on */
-.shop-bookshop .ck-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 0 0 34px; padding: 0; list-style: none; }
-.shop-bookshop .ck-step { position: relative; display: flex; align-items: center; gap: 10px; padding: 16px 0 6px; border-top: 3px solid var(--i15); color: var(--dim); transition: border-color 0.5s var(--ease), color 0.3s; }
-.shop-bookshop .ck-step.is-done { border-color: var(--ink); color: var(--ink); }
-.shop-bookshop .ck-step.is-now { border-color: var(--accent); color: var(--ink); }
-.shop-bookshop .ck-step.is-now::before { content: ""; position: absolute; top: -3px; right: 14%; width: 14px; height: 30px; background: var(--accent); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 74%, 0 100%); animation: ck-ribbon 0.6s var(--ease) both; }
-@keyframes ck-ribbon { from { height: 0; } }
-.shop-bookshop .ck-step-n { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--i30); font-size: 12.5px; }
-.shop-bookshop .is-done .ck-step-n { background: var(--ink); border-color: var(--ink); color: var(--page); }
-.shop-bookshop .is-now .ck-step-n { border-color: var(--accent); color: var(--accent); }
-.shop-bookshop .ck-step-l { font-size: 19px; }
-@media (max-width: 559px) { .shop-bookshop .ck-step { flex-direction: column; gap: 6px; } .shop-bookshop .ck-step-l { font-size: 15px; } .shop-bookshop .ck-step.is-now::before { right: 0; width: 10px; height: 22px; } }
+/* page top: the same eyebrow, serif title and italic terracotta word as FAQ / Contact (marginalia-pages.css) */
+.shop-bookshop .ck-top { max-width: none; margin: 0; padding: 0; }
+.shop-bookshop .ck-top .sp-lead { margin-bottom: 26px; }
+.shop-bookshop .ck-back { display: inline-flex; align-items: center; gap: 12px; margin-bottom: 30px; font-family: var(--font-serif); font-style: italic; font-size: 17px; color: var(--accent); }
+.shop-bookshop .ck-back span { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: rgba(156, 74, 47, 0.1); transition: background-color 0.3s, color 0.3s, transform 0.35s var(--ease); }
+.shop-bookshop .ck-back:hover span { background: var(--accent); color: var(--page); transform: translateX(-3px); }
+
+/* steps: a soft card, terracotta for where you've been and where you are */
+.shop-bookshop .ck-steps { display: flex; margin: 0 0 32px; padding: 20px clamp(10px, 3vw, 34px); list-style: none; background: var(--page); border-radius: 26px; box-shadow: inset 0 0 0 1px var(--line), 0 24px 50px -34px rgba(var(--shadow-warm), 0.4); }
+.shop-bookshop .ck-step { flex: 1; display: flex; align-items: center; gap: 12px; color: var(--dim); }
+.shop-bookshop .ck-step:last-child { flex: none; }
+.shop-bookshop .ck-step:not(:last-child)::after { content: ""; flex: 1; height: 2px; margin-right: 12px; border-radius: 2px; background: var(--oak); }
+.shop-bookshop .ck-step.is-done::after { background: var(--accent) !important; }
+.shop-bookshop .ck-step-n { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font-family: var(--font-serif); font-style: italic; font-size: 16px; background: var(--paper-2); }
+.shop-bookshop .is-done .ck-step-n { background: rgba(156, 74, 47, 0.13); color: var(--accent); }
+.shop-bookshop .is-now .ck-step-n { background: var(--accent); color: var(--page); box-shadow: 0 0 0 5px rgba(156, 74, 47, 0.16); }
+.shop-bookshop .ck-step-l { font-size: 20px; white-space: nowrap; }
+.shop-bookshop .is-done .ck-step-l { color: var(--ink); }
+.shop-bookshop .is-now .ck-step-l { color: var(--accent); font-style: italic; }
+@media (max-width: 759px) {
+  .shop-bookshop .ck-steps { display: grid; grid-template-columns: repeat(4, 1fr); border-radius: 20px; padding: 16px 6px; }
+  .shop-bookshop .ck-step { flex-direction: column; gap: 8px; }
+  .shop-bookshop .ck-step:not(:last-child)::after { display: none; }
+  .shop-bookshop .ck-step-l { font-size: 15px; }
+}
 
 /* sheets: loose pages with the next leaves showing underneath */
 .shop-bookshop .ck-sheet { background: var(--page); border: 1px solid var(--line); border-radius: 6px 14px 14px 6px; box-shadow: 0 3px 0 -1px #efe6d4, 0 6px 0 -3px #ddd0b8, 0 24px 40px -28px rgba(var(--shadow-warm), 0.55); }
 .shop-bookshop .ck-form { padding: clamp(20px, 4vw, 40px); }
 .shop-bookshop .ck-pad { padding: clamp(20px, 3vw, 30px); }
 .shop-bookshop .ck-sum-title { font-size: 23px; }
-.shop-bookshop .ck-summary .bd-stack { margin: 4px 0 8px; }
 .shop-bookshop .ck-total { font-size: 28px; font-variant-numeric: tabular-nums; }
 
 /* fields */
@@ -74,7 +86,6 @@
 .shop-bookshop .ck-ticket { text-align: center; padding: 22px 18px; background: var(--page); border: 1px dashed var(--i30); border-radius: 12px; }
 .shop-bookshop .ck-ordno { font-size: 30px; color: var(--accent); margin: 4px 0; overflow-wrap: anywhere; user-select: all; }
 
-@media (prefers-reduced-motion: reduce) { .shop-bookshop .ck-step::before { animation: none !important; } }
 
 /* phones: the header's text links would push the logo off screen (the menu button has them) */
 @media (max-width: 767px) { .shop-bookshop:has(.ck) .nav-links { display: none; } }

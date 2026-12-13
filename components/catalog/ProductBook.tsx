@@ -353,7 +353,7 @@ export default function ProductBook({ slug, title, cover, model, origin, onClose
                     <button type="button" aria-label="Increase" onClick={() => setQty((q) => Math.min(stock ?? 99, q + 1))}><Plus className="w-4 h-4" /></button>
                   </div>
                   <button type="button" className="cg-pill solid cb-add" onClick={add} disabled={!canAdd && !added}>
-                    {added ? <><Check className="w-4 h-4" /> Added to bag</> : soldOut ? "Sold out" : state.pending ? `Choose ${state.pending.name.toLowerCase()}` : <><ShoppingBag className="w-4 h-4" /> Add to bag</>}
+                    {added ? <><Check className="w-4 h-4" /> Added to bag</> : soldOut ? "Sold out" : <><ShoppingBag className="w-4 h-4" /> Add to bag</>}
                   </button>
                 </div>
               </>

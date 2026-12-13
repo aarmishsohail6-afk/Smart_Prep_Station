@@ -1,0 +1,376 @@
+diff --git a/components/catalog/Catalog.tsx b/components/catalog/Catalog.tsx
+index 08385aa..2d1e673 100644
+--- a/components/catalog/Catalog.tsx
++++ b/components/catalog/Catalog.tsx
+@@ -22,7 +22,7 @@ export default function Catalog() {
+   const [pg, setPg] = useState<Pagination | null>(null);
+   const [loading, setLoading] = useState(true);
+   const [cats, setCats] = useState<{ id: string; name: string; slug: string }[]>([]);
+-  const [open, setOpen] = useState<{ slug: string; title: string; cover?: string; model?: string } | null>(null);
++  const [open, setOpen] = useState<{ slug: string; title: string; cover?: string } | null>(null);
+   const [q, setQ] = useState(sp.get("search") || "");
+   const arts = useRef<Record<string, HTMLElement | null>>({});
+ 
+@@ -119,7 +119,7 @@ export default function Catalog() {
+               k={i}
+               hidden={open?.slug === p.slug}
+               registerArt={(s, el) => (arts.current[s] = el)}
+-              onOpen={(pr) => setOpen({ slug: pr.slug, title: pr.name, cover: pr.media?.find((m) => m.type !== "MODEL_3D")?.url, model: pr.media?.find((m) => m.type === "MODEL_3D")?.url })}
++              onOpen={(pr) => setOpen({ slug: pr.slug, title: pr.name, cover: pr.media?.find((m) => m.type !== "MODEL_3D")?.url })}
+             />
+           ))}
+         </div>
+@@ -139,7 +139,6 @@ export default function Catalog() {
+           slug={open.slug}
+           title={open.title}
+           cover={open.cover}
+-          model={open.model}
+           getOrigin={() => arts.current[open.slug]?.getBoundingClientRect() ?? null}
+           onClose={() => setOpen(null)}
+         />
+diff --git a/components/catalog/CatalogCard.tsx b/components/catalog/CatalogCard.tsx
+index da99d28..ee7c43c 100644
+--- a/components/catalog/CatalogCard.tsx
++++ b/components/catalog/CatalogCard.tsx
+@@ -1,7 +1,7 @@
+ "use client";
+ 
+-import { createElement, useEffect, useState } from "react";
+-import { loadModelViewer } from "./modelViewer";
++import { useMemo, useState } from "react";
++import BookStage from "@/components/shop/BookStage";
+ import { useCartStore } from "@/store/cart";
+ import { useUIStore } from "@/store/ui";
+ import { Check } from "lucide-react";
+@@ -38,9 +38,7 @@ export default function CatalogCard({ product, k, hidden, registerArt, onOpen }:
+   const stock = product.variants?.reduce((n, v) => n + v.stock, 0) ?? 0;
+   const soldOut = Boolean(product.variants && product.variants.length > 0 && stock === 0);
+   const img = product.media?.find((m) => m.type !== "MODEL_3D")?.url;
+-  const model = product.media?.find((m) => m.type === "MODEL_3D")?.url;
+-  const [spin, setSpin] = useState(false);
+-  useEffect(() => { if (model) loadModelViewer(); }, [model]);
++  const items = useMemo(() => [{ cover: img }], [img]);
+ 
+   function quickAdd() {
+     if (soldOut) return;
+@@ -61,19 +59,20 @@ export default function CatalogCard({ product, k, hidden, registerArt, onOpen }:
+ 
+   return (
+     <article className="cg-card" style={{ ["--k" as string]: k }}>
+-      <button
+-        type="button"
++      <div
++        role="button"
++        tabIndex={0}
+         className="cg-art"
+         ref={(el) => registerArt(product.slug, el)}
+         onClick={() => onOpen(product)}
+-        onMouseEnter={() => setSpin(true)}
+-        onMouseLeave={() => setSpin(false)}
++        onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onOpen(product); } }}
+         aria-label={`Open ${product.name}`}
+         style={{ visibility: hidden ? "hidden" : undefined }}
+       >
+-        {model ? createElement("model-viewer", { class: "cg-mv", src: model, poster: img, alt: product.name, "camera-orbit": "-24deg 80deg auto", "disable-zoom": "", "interaction-prompt": "none", "shadow-intensity": "1", ...(spin ? { "auto-rotate": "", "rotation-per-second": "40deg" } : {}) }) : img ? <img src={img} alt={product.name} loading="lazy" /> : <span className="cg-ph">{product.name.charAt(0)}</span>}
++        <BookStage mode="card" items={items} className="cg-stage" />
++        <div className="cg-board" aria-hidden="true" />
+         {product.isBundleDeal && <span className="cg-badge">Bundle</span>}
+-      </button>
++      </div>
+       <h3 className="cg-t">{product.name}</h3>
+       {product.shortDescription && <p className="cg-s">{product.shortDescription}</p>}
+       <p className="cg-p">
+diff --git a/components/catalog/ProductBook.tsx b/components/catalog/ProductBook.tsx
+index c494813..c9bc01f 100644
+--- a/components/catalog/ProductBook.tsx
++++ b/components/catalog/ProductBook.tsx
+@@ -1,9 +1,8 @@
+ "use client";
+ 
+-import { createElement, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
++import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+ import { X, ShoppingBag, Check, Star, Minus, Plus } from "lucide-react";
+ import { useCartStore } from "@/store/cart";
+-import { loadModelViewer } from "./modelViewer";
+ import { flyToBag } from "./bagFly";
+ import "./catalog.css";
+ 
+@@ -47,12 +46,11 @@ interface Props {
+   slug: string;
+   title: string;
+   cover?: string;
+-  model?: string;
+   getOrigin: () => DOMRect | null;
+   onClose: () => void;
+ }
+ 
+-export default function ProductBook({ slug, title, cover, model: coverModel, getOrigin, onClose }: Props) {
++export default function ProductBook({ slug, title, cover, getOrigin, onClose }: Props) {
+   const [p, setP] = useState<Full | null>(null);
+   const [failed, setFailed] = useState(false);
+   const [swung, setSwung] = useState(false);
+@@ -60,17 +58,12 @@ export default function ProductBook({ slug, title, cover, model: coverModel, get
+   const [sel, setSel] = useState<Record<string, string>>({});
+   const [qty, setQty] = useState(1);
+   const [added, setAdded] = useState(false);
+-  const [view, setView] = useState<"3d" | "photo">("photo");
+-  const [shot, setShot] = useState(0);
+   const fly = useRef<HTMLDivElement>(null);
+-  const stage = useRef<HTMLDivElement>(null);
+   const closing = useRef(false);
+   const timers = useRef<number[]>([]);
+   const desk = useDesktop();
+   const addItem = useCartStore((s) => s.addItem);
+ 
+-  useEffect(() => { if (coverModel) loadModelViewer(); }, [coverModel]);
+-
+   useEffect(() => {
+     let live = true;
+     fetch(`/api/products/${slug}`)
+@@ -80,7 +73,6 @@ export default function ProductBook({ slug, title, cover, model: coverModel, get
+         if (!d.success) return setFailed(true);
+         const prod: Full = d.data;
+         setP(prod);
+-        if (prod.media?.some((m) => m.type === "MODEL_3D")) { setView("3d"); loadModelViewer(); }
+       })
+       .catch(() => live && setFailed(true));
+     return () => { live = false; };
+@@ -106,7 +98,7 @@ export default function ProductBook({ slug, title, cover, model: coverModel, get
+   }, []);
+ 
+   // close: cover swings shut, then the book flies back onto its card
+-  function close() {
++  function close(flyAfter = false) {
+     if (closing.current) return;
+     closing.current = true;
+     const el = fly.current;
+@@ -120,7 +112,14 @@ export default function ProductBook({ slug, title, cover, model: coverModel, get
+       el.style.transition = `transform .9s ${EASE_IO}`;
+       el.style.transform = flipTo(o2, r);
+       setVeil(false);
+-      timers.current.push(window.setTimeout(onClose, 900));
++      timers.current.push(window.setTimeout(() => {
++        // book is shut and back on its card: now the cover flies to the bag
++        if (flyAfter && poster) {
++          const h = o2.height * 0.8, w = h * 0.708;
++          flyToBag(poster, new DOMRect(o2.left + (o2.width - w) / 2, o2.top + (o2.height - h) / 2, w, h));
++        }
++        onClose();
++      }, 900));
+     }, 950));
+   }
+ 
+@@ -181,7 +180,6 @@ export default function ProductBook({ slug, title, cover, model: coverModel, get
+   const stock = variant ? variant.stock : variants.length ? variants.reduce((n, v) => n + v.stock, 0) : undefined;
+   const soldOut = stock !== undefined && stock <= 0 && (groups.length === 0 || Boolean(variant));
+   const images = p?.media.filter((m) => m.type === "IMAGE") ?? [];
+-  const model = p?.media.find((m) => m.type === "MODEL_3D");
+   const poster = images[0]?.url || cover || "";
+   const canAdd = Boolean(p) && !state.pending && !soldOut && (groups.length === 0 || Boolean(variant));
+ 
+@@ -200,50 +198,13 @@ export default function ProductBook({ slug, title, cover, model: coverModel, get
+       stock,
+     });
+     setAdded(true);
+-    const r = stage.current?.getBoundingClientRect();
+-    if (r && poster) flyToBag(poster, r);
+-    timers.current.push(window.setTimeout(close, 800));
++    close(true); // shut the book first, then the cover flies to the bag
+   }
+ 
+   /* ---------- pieces ---------- */
+   const avg = p?.avgRating ?? 0;
+   const lines = (p?.description || p?.shortDescription || "").split("\n").map((l) => l.trim()).filter(Boolean);
+ 
+-  const media = (
+-    <div className="cgb-media">
+-      <div className="cgb-stage" ref={stage}>
+-        {view === "3d" && model ? (
+-          createElement("model-viewer", {
+-            src: model.url,
+-            poster: images[0]?.url,
+-            alt: p?.name || title,
+-            "camera-controls": "",
+-            "auto-rotate": "",
+-            "rotation-per-second": "24deg",
+-            "camera-orbit": "-18deg 78deg auto",
+-            "interaction-prompt": "none",
+-            "shadow-intensity": "1",
+-            style: { width: "100%", height: "100%", background: "transparent" },
+-          })
+-        ) : images.length ? (
+-          <img src={images[Math.min(shot, images.length - 1)].url} alt={p?.name || title} />
+-        ) : cover ? (
+-          <img src={cover} alt={title} />
+-        ) : null}
+-      </div>
+-      {(model || images.length > 1) && (
+-        <div className="cgb-thumbs">
+-          {model && <button type="button" className={"cgb-th" + (view === "3d" ? " on" : "")} onClick={() => setView("3d")}>3D</button>}
+-          {images.map((m, i) => (
+-            <button key={m.id} type="button" className={"cgb-th" + (view === "photo" && shot === i ? " on" : "")} onClick={() => { setView("photo"); setShot(i); }}>
+-              <img src={m.url} alt="" />
+-            </button>
+-          ))}
+-        </div>
+-      )}
+-    </div>
+-  );
+-
+   const head = (
+     <div className="cgb-head">
+       {p?.category?.name && <p className="cg-eyebrow">{p.category.name}</p>}
+@@ -265,16 +226,17 @@ export default function ProductBook({ slug, title, cover, model: coverModel, get
+     </div>
+   );
+ 
+-  const body = p && (
+-    <>
+-      <div className="cgb-in" style={{ ["--d" as string]: 0 }}>
+-        <p className="cg-eyebrow">What’s inside</p>
+-        <ul className="cgb-list" style={{ marginTop: 12 }}>
+-          {lines.map((l, i) => <li key={i}>{l}</li>)}
+-        </ul>
+-        <hr className="cgb-hr" />
+-      </div>
++  const inside = p && (
++    <div className="cgb-in" style={{ ["--d" as string]: 0 }}>
++      <p className="cg-eyebrow">What’s inside</p>
++      <ul className="cgb-list" style={{ marginTop: 14 }}>
++        {lines.map((l, i) => <li key={i}>{l}</li>)}
++      </ul>
++    </div>
++  );
+ 
++  const choose = p && (
++    <>
+       {state.visible.map((g, i) => (
+         <div key={g.id} className="cgb-in" style={{ ["--d" as string]: 1 + i }}>
+           <p className="cgb-lbl">{g.name}</p>
+@@ -313,37 +275,36 @@ export default function ProductBook({ slug, title, cover, model: coverModel, get
+   );
+ 
+   return (
+-    <div className={"cgb-veil" + (veil ? " on" : "")} onClick={close} role="dialog" aria-modal="true" aria-label={p?.name || title}>
++    <div className={"cgb-veil" + (veil ? " on" : "")} onClick={() => close()} role="dialog" aria-modal="true" aria-label={p?.name || title}>
+       <div className="cgb-fly" ref={fly} onClick={(e) => e.stopPropagation()}>
+         <div className={"cgb-ob" + (swung ? " open" : "")}>
+           <div className="cgb-base" />
+           <div className="cgb-edge" />
+           <div className="cgb-page">
+-            {!desk && <div style={{ marginBottom: 14 }}>{media}{head}</div>}
+             {failed ? (
+               <p className="cg-empty" style={{ padding: 0 }}>This book couldn’t be opened. Try again.</p>
+-            ) : p ? body : (
++            ) : !p ? (
+               <p className="cgb-sub">Opening…</p>
++            ) : (
++              <>
++                {!desk && <>{head}{inside}<hr className="cgb-hr" /></>}
++                {choose}
++              </>
+             )}
+           </div>
+ 
+           {desk && (
+             <div className="cgb-cover">
+               <div className="cgb-front">
+-                {coverModel
+-                  ? createElement("model-viewer", { class: "cg-mv", src: coverModel, poster: cover, alt: "", "camera-orbit": "-24deg 80deg auto", "interaction-prompt": "none", "disable-zoom": "" })
+-                  : cover ? <img src={cover} alt="" /> : <span className="cg-ph">{title.charAt(0)}</span>}
++                {poster ? <img src={poster} alt="" /> : <span className="cg-ph">{title.charAt(0)}</span>}
+               </div>
+               <div className="cgb-inside">
+-                <div className="cgb-media-wrap" style={{ height: "100%", display: "flex", flexDirection: "column", gap: 10 }}>
+-                  <div style={{ flex: 1, minHeight: 0 }}>{media}</div>
+-                  {head}
+-                </div>
++                {p && <>{head}<hr className="cgb-hr" />{inside}</>}
+               </div>
+             </div>
+           )}
++          <button type="button" className="cgb-x" onClick={() => close()} aria-label="Close"><X className="w-4 h-4" /></button>
+         </div>
+-        <button type="button" className="cgb-x" onClick={close} aria-label="Close"><X className="w-4 h-4" /></button>
+       </div>
+     </div>
+   );
+diff --git a/components/catalog/catalog.css b/components/catalog/catalog.css
+index 9ad126c..fd195ad 100644
+--- a/components/catalog/catalog.css
++++ b/components/catalog/catalog.css
+@@ -114,3 +114,32 @@
+ .cg-root .cgb-list li:before{content:"";position:absolute;left:2px;top:.62em;width:8px;height:8px;border-radius:50%;background:var(--accent)}
+ .cg-root .cgb-hr{height:1px;background:var(--line);border:0;margin:18px 0 4px}
+ @media (max-width:759px){.cg-root .cgb-head{padding:0}}
++/* ---- landing-style book card: 3D book standing on an oak board ---- */
++.cg-root .cg-art{aspect-ratio:1/1.12;border-radius:0;overflow:visible;background:none;transition:none}
++.cg-root .cg-art:hover{box-shadow:none}
++.cg-root .cg-art:focus-visible{outline:2px solid var(--accent);outline-offset:6px;border-radius:12px}
++.cg-root .cg-stage{position:absolute;inset:0}
++.cg-root .cg-stage canvas{position:absolute;inset:0;width:100%;height:100%}
++.cg-root .cg-board{position:absolute;left:0;right:0;bottom:8px;height:14px;border-radius:2px;pointer-events:none;background:linear-gradient(#d8c3a3,#c9b598 55%,#baa88c);box-shadow:0 18px 22px -14px rgba(var(--shadow-warm),.5)}
++.cg-root .bs-fail{position:absolute;inset:0;display:grid;place-items:center;color:var(--dim);font-size:13px;text-align:center}
++.cg-root .cg-badge{z-index:2}
++/* ---- inside the book: full-bleed cover, large title and price, no media ---- */
++.cg-root .cgb-front{background:var(--spine-default,#b9a68a)}
++.cg-root .cgb-front img{width:100%;height:100%;object-fit:cover;filter:none}
++.cg-root .cgb-inside{padding:clamp(22px,2.6vw,34px);overflow:auto}
++.cg-root .cgb-head{padding:0}
++.cg-root .cgb-head .cgb-h,.cg-root .cgb-h{font:400 clamp(30px,3.3vw,46px)/1.05 var(--font-serif);letter-spacing:-.02em;margin:10px 0 12px;color:var(--ink)}
++.cg-root .cgb-head .cgb-price,.cg-root .cgb-price{font:500 clamp(30px,3vw,42px)/1 var(--font-serif);margin:16px 0 0;color:var(--ink);font-variant-numeric:tabular-nums}
++.cg-root .cgb-price s{font:400 18px var(--font-sans);color:var(--dim);margin-left:12px}
++.cg-root .cgb-list li{color:var(--ink);font-size:15.5px;line-height:1.6}
++.cg-root .cgb-lbl{font-size:12px}
++.cg-root .cgb-opt{height:40px;font-size:14px}
++/* close icon: same as the landing page's icon-btn-paper, inside the right page */
++.cg-root .cgb-x{top:16px;right:16px;width:38px;height:38px;border-radius:50%;border:1px solid rgba(42,37,33,.15);background:transparent;color:var(--ink);box-shadow:none;transition:opacity .5s .8s,border-color .3s,background-color .3s;opacity:0;z-index:6}
++.cg-root .cgb-ob.open .cgb-x{opacity:1}
++.cg-root .cgb-x:hover{transform:none;border-color:rgba(42,37,33,.7);background:var(--page)}
++.cg-root .cgb-page{padding-top:clamp(56px,5vw,64px)}
++@media (max-width:759px){
++ .cg-root .cgb-x{opacity:1;top:12px;right:12px;background:var(--page)}
++ .cg-root .cgb-head{margin-bottom:6px}
++}
+diff --git a/components/shop/BookStage.tsx b/components/shop/BookStage.tsx
+index e450d53..c0ac2ce 100644
+--- a/components/shop/BookStage.tsx
++++ b/components/shop/BookStage.tsx
+@@ -5,7 +5,7 @@ import { mountBooks, type SceneItem } from "@/components/shop/bookScene";
+ 
+ interface BookStageProps {
+   items: SceneItem[];
+-  mode: "shelf" | "spin";
++  mode: "shelf" | "spin" | "card";
+   labels?: string[];
+   onPick?: (index: number) => void;
+   className?: string;
+diff --git a/components/shop/bookScene.ts b/components/shop/bookScene.ts
+index fb9da12..3332e39 100644
+--- a/components/shop/bookScene.ts
++++ b/components/shop/bookScene.ts
+@@ -7,7 +7,7 @@ interface MountOpts {
+   canvas: HTMLCanvasElement;
+   stage: HTMLElement;
+   items: SceneItem[];
+-  mode: "shelf" | "spin";
++  mode: "shelf" | "spin" | "card";
+   onPick?: (index: number) => void;
+   onHover?: (index: number) => void;
+ }
+@@ -165,6 +165,15 @@ export async function mountBooks(o: MountOpts): Promise<() => void> {
+       groups[0].position.set(0, 0, 0);
+       groups[0].rotation.y = rad(ang);
+       groups[0].scale.setScalar(BH / hgt);
++    } else if (mode === "card") {
++      // one book on a catalogue card: angled cover, turns to face you on hover
++      const goal = target === 0 ? 1 : 0;
++      hov[0] = reduced ? goal : hov[0] + (goal - hov[0]) * (1 - Math.exp(-dt * 4.5));
++      const e = hov[0];
++      const BH = H / 1.2;
++      groups[0].position.set(0, e * 0.03 * BH, e * 0.2 * BH);
++      groups[0].rotation.set(0, rad(-28 + 20 * e), 0);
++      groups[0].scale.setScalar(BH / hgt);
+     } else {
+       const BH = clamp(H / 1.45, 140, 240);
+       const step = BH * 0.26;

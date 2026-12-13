@@ -1,0 +1,373 @@
+diff --git a/app/(auth)/forgot-password/page.tsx b/app/(auth)/forgot-password/page.tsx
+index 98fa965..8f259c6 100644
+--- a/app/(auth)/forgot-password/page.tsx
++++ b/app/(auth)/forgot-password/page.tsx
+@@ -10,7 +10,7 @@ import SiteHeader from "@/components/layout/SiteHeader";
+ import "@/app/(auth)/auth-marginalia.css";
+ 
+ const schema = z.object({
+-  email: z.string().email("Invalid email address"),
++  email: z.string().email("Enter a valid email, like name@example.com."),
+ });
+ 
+ type FormData = z.infer<typeof schema>;
+@@ -58,15 +58,9 @@ export default function ForgotPasswordPage() {
+     <div className="auth-marginalia">
+       <SiteHeader withPortals />
+ 
+-      <main className="m-stage is-split">
+-        <div
+-          className="w-full max-w-[460px] p-8 sm:p-10 rounded-[22px]"
+-          style={{
+-            background: "var(--page)",
+-            boxShadow:
+-              "0 30px 60px -28px rgba(var(--shadow-warm), 0.45), inset 0 0 0 1px var(--line)",
+-          }}
+-        >
++      <main className="m-stage">
++        {/* No card/block: content sits directly on the page, like verify-email */}
++        <section className="m-verify-panel w-full max-w-[460px]">
+           {!isSuccess ? (
+             <>
+               <div className="m-eyebrow">Password recovery</div>
+@@ -81,7 +75,7 @@ export default function ForgotPasswordPage() {
+                 <div className="m-banner m-banner-err">{error}</div>
+               )}
+ 
+-              <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
++              <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
+                 <div>
+                   <div className={`m-field ${errors.email ? "err" : ""}`}>
+                     <input
+@@ -152,7 +146,7 @@ export default function ForgotPasswordPage() {
+               Back to sign in
+             </Link>
+           </div>
+-        </div>
++        </section>
+       </main>
+     </div>
+   );
+diff --git a/components/auth/AuthSplitCard.tsx b/components/auth/AuthSplitCard.tsx
+index c4f73cb..db9c277 100644
+--- a/components/auth/AuthSplitCard.tsx
++++ b/components/auth/AuthSplitCard.tsx
+@@ -6,10 +6,12 @@ import { useRouter, useSearchParams } from "next/navigation";
+ import { signIn } from "next-auth/react";
+ import { Eye, EyeOff, Loader2, RefreshCw } from "lucide-react";
+ import SiteHeader from "@/components/layout/SiteHeader";
+-import { closeBookTo } from "./bookClose";
++import { peelFromLeft, preloadImage } from "./peel";
+ import { evaluatePassword, generateStrongPassword } from "@/lib/password";
+ import "@/app/(auth)/auth-marginalia.css";
+ 
++const HERO_BG = "/images/hero-bg.jpg"; // landing page hero background
++
+ interface AuthSplitCardProps {
+   initialMode: "login" | "register";
+ }
+@@ -146,6 +148,7 @@ export default function AuthSplitCard({ initialMode }: AuthSplitCardProps) {
+         } else {
+           setLoginError("Invalid email or password. Please try again.");
+         }
++        setLoginLoading(false);
+         return;
+       }
+ 
+@@ -153,15 +156,23 @@ export default function AuthSplitCard({ initialMode }: AuthSplitCardProps) {
+         const sessionRes = await fetch("/api/auth/session");
+         const session = await sessionRes.json();
+         const dest = session?.user?.role === "ADMIN" ? "/admin" : callbackUrl;
+-        // The login page closes like a book, then the destination shows behind it
+-        closeBookTo(stageRef.current, () => {
++        // Page peels away from the top-left corner (mirror of the verify-email peel).
++        // Only start once the landing page's background image is loaded, so the peel
++        // never reveals a blank page.
++        const go = () => {
+           router.push(dest);
+           router.refresh();
+-        });
++        };
++        const isLanding = dest === "/" || dest === "/shop";
++        router.prefetch(isLanding ? "/shop" : dest);
++        const backdrop = isLanding && (await preloadImage(HERO_BG)) ? HERO_BG : undefined;
++        if (stageRef.current) peelFromLeft(stageRef.current, go, { backdrop });
++        else go();
++        return;
+       }
++      setLoginLoading(false);
+     } catch {
+       setLoginError("Something went wrong. Please try again.");
+-    } finally {
+       setLoginLoading(false);
+     }
+   };
+diff --git a/components/auth/bookClose.ts b/components/auth/bookClose.ts
+deleted file mode 100644
+index 3af4131..0000000
+--- a/components/auth/bookClose.ts
++++ /dev/null
+@@ -1,152 +0,0 @@
+-// Book close: the login page is split down the middle into two book pages.
+-// The left page swings over the spine onto the right page, then the closed
+-// book drifts away and fades, uncovering the page behind it.
+-let running = false;
+-
+-const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+-const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
+-
+-const PAPER = "#f3ede3";
+-const BACK_FACE =
+-  "linear-gradient(to right,#baa88c 0%,#e8dfcc 5%,#fbf8f1 26%,#efe6d6 78%,#d8c3a3 100%)";
+-
+-export function closeBookTo(stage: HTMLElement | null, navigate: () => void) {
+-  if (running) return; // plays once, even on double-click
+-  if (!stage || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+-    navigate();
+-    return;
+-  }
+-  running = true;
+-
+-  const W = window.innerWidth;
+-  const H = window.innerHeight;
+-  const half = W / 2;
+-  const startPath = location.pathname;
+-
+-  // A static copy of the page. Typed values live in properties, not attributes,
+-  // so copy them across or the fields would look empty in the snapshot.
+-  const snapshot = (): HTMLElement => {
+-    const copy = stage.cloneNode(true) as HTMLElement;
+-    const from = stage.querySelectorAll("input, textarea");
+-    copy.querySelectorAll("input, textarea").forEach((el, i) => {
+-      const src = from[i] as HTMLInputElement | undefined;
+-      if (src) (el as HTMLInputElement).setAttribute("value", src.value);
+-    });
+-    copy.querySelectorAll("[id]").forEach((el) => el.removeAttribute("id"));
+-    copy.style.cssText += `;position:absolute;top:0;left:0;width:${W}px;height:${H}px;overflow:hidden;pointer-events:none`;
+-    return copy;
+-  };
+-
+-  // Next unloads this page's stylesheet once the route changes, so carry a copy
+-  // inside the overlay to keep the snapshot styled for the whole animation.
+-  const styles = Array.from(
+-    document.head.querySelectorAll<HTMLElement>('link[rel="stylesheet"], style')
+-  ).map((n) => n.cloneNode(true) as HTMLElement);
+-
+-  const layer = document.createElement("div");
+-  layer.style.cssText = "position:fixed;inset:0;z-index:9999;pointer-events:none;overflow:hidden;opacity:0";
+-
+-  // book = backdrop + both pages; fades away at the end
+-  const book = document.createElement("div");
+-  book.style.cssText = `position:absolute;inset:0;perspective:2400px;perspective-origin:50% 50%;will-change:transform,opacity;background:${PAPER}`;
+-
+-  const rightPage = document.createElement("div");
+-  rightPage.style.cssText = `position:absolute;left:${half}px;top:0;width:${half}px;height:${H}px;overflow:hidden`;
+-  const rightSheet = snapshot();
+-  rightSheet.style.left = `${-half}px`;
+-  rightPage.appendChild(rightSheet);
+-
+-  const cast = document.createElement("div"); // shadow the lifted page casts on the right page
+-  cast.style.cssText =
+-    "position:absolute;inset:0;opacity:0;background:linear-gradient(to right,rgba(42,36,31,.42),rgba(42,36,31,.12) 45%,transparent 80%)";
+-  rightPage.appendChild(cast);
+-
+-  const leftPage = document.createElement("div");
+-  leftPage.style.cssText = `position:absolute;left:0;top:0;width:${half}px;height:${H}px;transform-origin:100% 50%;transform-style:preserve-3d;will-change:transform`;
+-
+-  const front = document.createElement("div");
+-  front.style.cssText = "position:absolute;inset:0;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:-8px 5px 16px rgba(70,48,25,.3)";
+-  front.appendChild(snapshot());
+-  const shade = document.createElement("div"); // darkens the page as it turns edge-on
+-  shade.style.cssText = "position:absolute;inset:0;opacity:0;background:linear-gradient(to left,rgba(42,36,31,.5),rgba(42,36,31,.15))";
+-  front.appendChild(shade);
+-
+-  const back = document.createElement("div");
+-  back.style.cssText = `position:absolute;inset:0;transform:rotateY(180deg);backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:-8px 5px 16px rgba(70,48,25,.3);background:${BACK_FACE}`;
+-
+-  leftPage.append(back, front);
+-  book.append(rightPage, leftPage);
+-  layer.append(...styles, book);
+-  document.body.appendChild(layer);
+-
+-  const TURN = 1400; // page turn
+-  const FADE = 650; // closed book drifts off
+-  let t0 = 0;
+-  let phase: "turn" | "wait" | "fade" = "turn";
+-  let navigated = false;
+-  let doneAt = 0;
+-
+-  const drawTurn = (p: number) => {
+-    const e = ease(p);
+-    leftPage.style.transform = `rotateY(${(e * 180).toFixed(2)}deg)`;
+-    const s = Math.sin(Math.PI * e);
+-    shade.style.opacity = String(s * 0.7);
+-    cast.style.opacity = String(Math.min(1, s * 1.1));
+-  };
+-  const drawFade = (p: number) => {
+-    const e = easeOut(p);
+-    book.style.opacity = String(1 - e);
+-    book.style.transform = `translateX(${(-half / 2) * e}px) scale(${1 - 0.08 * e})`;
+-  };
+-
+-  const frame = (now: number) => {
+-    if (!t0) t0 = now;
+-    if (phase === "turn") {
+-      const p = Math.min(1, (now - t0) / TURN);
+-      drawTurn(p);
+-      if (p === 1) {
+-        phase = "wait";
+-        doneAt = now;
+-      }
+-    } else if (phase === "wait") {
+-      // hold the closed book until the next route is actually on screen (max 8s)
+-      if (location.pathname !== startPath || now - doneAt > 8000) {
+-        phase = "fade";
+-        t0 = now + 120;
+-      }
+-    } else {
+-      const p = Math.min(1, Math.max(0, (now - t0) / FADE));
+-      drawFade(p);
+-      if (p === 1) {
+-        layer.remove();
+-        running = false;
+-        return;
+-      }
+-    }
+-    requestAnimationFrame(frame);
+-  };
+-
+-  const start = () => {
+-    layer.style.opacity = "1";
+-    if (!navigated) {
+-      navigated = true;
+-      navigate(); // load the next page underneath while the book closes
+-    }
+-    drawTurn(0);
+-    requestAnimationFrame(frame);
+-  };
+-
+-  // Show the overlay only once its stylesheet copies are ready, so the swap is invisible
+-  const links = styles.filter((n) => n.tagName === "LINK") as HTMLLinkElement[];
+-  const pending = links.filter((l) => !l.sheet);
+-  if (!pending.length) {
+-    start();
+-  } else {
+-    let left = pending.length;
+-    const one = () => --left === 0 && go();
+-    let went = false;
+-    const go = () => { if (!went) { went = true; start(); } };
+-    pending.forEach((l) => { l.addEventListener("load", one); l.addEventListener("error", one); });
+-    setTimeout(go, 400);
+-  }
+-}
+diff --git a/components/auth/peel.ts b/components/auth/peel.ts
+new file mode 100644
+index 0000000..dc793c5
+--- /dev/null
++++ b/components/auth/peel.ts
+@@ -0,0 +1,105 @@
++// Corner peel (mirror of verify-email/peel.ts): the login page curls away from
++// the top-LEFT corner toward the right, then the destination page is shown.
++let running = false;
++
++type Pt = [number, number];
++const clip = (W: number, H: number, m: Pt, n: Pt, keep: 1 | -1): Pt[] => {
++  const P: Pt[] = [[0, 0], [W, 0], [W, H], [0, H]], out: Pt[] = [];
++  const d = (p: Pt) => keep * ((p[0] - m[0]) * n[0] + (p[1] - m[1]) * n[1]);
++  for (let i = 0; i < 4; i++) {
++    const a = P[i], b = P[(i + 1) % 4], da = d(a), db = d(b);
++    if (da >= 0) out.push(a);
++    if (da >= 0 !== db >= 0) {
++      const t = da / (da - db);
++      out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]);
++    }
++  }
++  return out;
++};
++const poly = (p: Pt[]) =>
++  p.length < 3
++    ? "polygon(0 0,0 0,0 0)"
++    : "polygon(" + p.map(([x, y]) => `${x.toFixed(1)}px ${y.toFixed(1)}px`).join(",") + ")";
++const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
++
++/** Resolves true once the image is loaded and decoded, false on error/timeout (never rejects). */
++export function preloadImage(src: string, timeoutMs = 6000): Promise<boolean> {
++  return new Promise((resolve) => {
++    const img = new Image();
++    const t = setTimeout(() => resolve(false), timeoutMs);
++    const done = (ok: boolean) => { clearTimeout(t); resolve(ok); };
++    img.onload = () => (img.decode ? img.decode().catch(() => {}).finally(() => done(true)) : done(true));
++    img.onerror = () => done(false);
++    img.src = src;
++  });
++}
++
++/**
++ * @param opts.backdrop  an ALREADY-LOADED image (see preloadImage) shown under the peel
++ *                       instead of a blank page, so the destination's look is revealed
++ */
++export function peelFromLeft(
++  stage: HTMLElement,
++  onDone: () => void,
++  opts: { ms?: number; backdrop?: string } = {}
++) {
++  const ms = opts.ms ?? 1500;
++  if (running) return; // plays once, even on double-click or Strict Mode
++  running = true;
++  const W = window.innerWidth, H = window.innerHeight;
++  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
++
++  const under = document.createElement("div"); // page revealed underneath
++  under.style.cssText = "position:fixed;inset:0;z-index:0;background:#f3ede3;transition:opacity .3s";
++  if (opts.backdrop) {
++    const hh = stage.querySelector<HTMLElement>(".site-hdr")?.getBoundingClientRect().height ?? 70;
++    const m = "linear-gradient(to bottom,transparent 0%,#000 18%,#000 72%,transparent 100%)";
++    const img = document.createElement("div"); // mirrors the landing hero background
++    img.style.cssText = `position:absolute;left:0;right:0;top:${hh}px;bottom:0;background:url("${opts.backdrop}") center/cover no-repeat;opacity:.9;-webkit-mask-image:${m};mask-image:${m}`;
++    under.appendChild(img);
++  }
++  const shell = document.createElement("div"); // holds the folded flap + shadow
++  shell.style.cssText =
++    "position:fixed;inset:0;z-index:9999;pointer-events:none;filter:drop-shadow(8px 6px 12px rgba(70,48,25,.35))";
++  const flap = document.createElement("div");
++  flap.style.cssText = `position:absolute;left:0;top:0;width:${W}px;height:${H}px;transform-origin:0 0`;
++  shell.appendChild(flap);
++  document.body.append(under, shell);
++  stage.style.position = "relative";
++  stage.style.zIndex = "1";
++
++  const draw = (s: number) => {
++    const C: Pt = [0, 0], C2: Pt = [s * W * 1.6, s * H * 1.1];
++    const m: Pt = [(C[0] + C2[0]) / 2, (C[1] + C2[1]) / 2];
++    let nx = C[0] - C2[0], ny = C[1] - C2[1];
++    const L = Math.hypot(nx, ny) || 1; nx /= L; ny /= L;
++    const n: Pt = [nx, ny];
++    stage.style.clipPath = poly(clip(W, H, m, n, -1));
++    flap.style.clipPath = poly(clip(W, H, m, n, 1));
++    const mu = m[0] * nx + m[1] * ny;
++    flap.style.transform = `matrix(${1 - 2 * nx * nx},${-2 * nx * ny},${-2 * nx * ny},${1 - 2 * ny * ny},${2 * mu * nx},${2 * mu * ny})`;
++    const ang = Math.atan2(nx, -ny);
++    const GL = Math.abs(W * Math.sin(ang)) + Math.abs(H * Math.cos(ang));
++    const s0 = (m[0] - W / 2) * nx + (m[1] - H / 2) * ny + GL / 2;
++    flap.style.background = `linear-gradient(${(ang * 180) / Math.PI}deg,#baa88c ${s0 - 2}px,#fbf8f1 ${s0 + 26}px,#e8dfcc ${s0 + 110}px,#d8c3a3 ${s0 + 400}px)`;
++  };
++
++  const dur = reduce ? 10 : ms, t0 = performance.now();
++  const step = (now: number) => {
++    const t = Math.min(1, (now - t0) / dur);
++    draw(ease(t) * 1.55);
++    if (t < 1) return requestAnimationFrame(step);
++    const startPath = location.pathname;
++    onDone(); // navigate while the screen is already empty
++    // keep the cover until the next page is mounted (max 4s), then clean up
++    const t1 = performance.now();
++    const clean = () => {
++      if (location.pathname === startPath && performance.now() - t1 < 4000) return setTimeout(clean, 100);
++      if (location.pathname === startPath) stage.style.clipPath = ""; // navigation failed: restore page
++      under.style.opacity = "0"; // fade the backdrop out into the real page
++      setTimeout(() => { under.remove(); shell.remove(); running = false; }, 320);
++    };
++    setTimeout(clean, 400);
++  };
++  requestAnimationFrame(step);
++}

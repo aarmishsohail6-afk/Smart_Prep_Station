@@ -1,0 +1,3424 @@
+diff --git a/app/(shop)/account/ClientLayout.tsx b/app/(shop)/account/ClientLayout.tsx
+index 4643062..55b442f 100644
+--- a/app/(shop)/account/ClientLayout.tsx
++++ b/app/(shop)/account/ClientLayout.tsx
+@@ -1,56 +1,77 @@
+-
+ "use client";
+ 
+ import { usePathname } from "next/navigation";
+-import AccountSidebar from "@/components/shared/AccountSidebar";
+ import Link from "next/link";
+ import { ChevronLeft } from "lucide-react";
++import AccountSidebar from "@/components/shared/AccountSidebar";
++import "./account.css";
++
++interface HeroCopy {
++  eyebrow: string;
++  lead: string;
++  accent: string;
++  sub: string;
++}
++
++function heroFor(pathname: string, firstName: string): HeroCopy {
++  if (pathname === "/account/profile")
++    return { eyebrow: "Profile", lead: "Your", accent: " details.", sub: "The name and number we use for your orders and deliveries." };
++  if (pathname === "/account/password")
++    return { eyebrow: "Security", lead: "Keep it", accent: " secure.", sub: "Choose a strong password that you don’t use anywhere else." };
++  if (pathname === "/account/addresses")
++    return { eyebrow: "Delivery", lead: "Saved", accent: " addresses.", sub: "Where your study materials get delivered." };
++  if (pathname.startsWith("/account/orders/"))
++    return { eyebrow: "Receipt", lead: "Order", accent: " details.", sub: "Everything about this order, from payment to delivery." };
++  if (pathname === "/account/orders")
++    return { eyebrow: "Purchases", lead: "Your", accent: " orders.", sub: "Track what’s on its way and revisit past purchases." };
++  if (pathname === "/account/wishlist")
++    return { eyebrow: "Saved for later", lead: "Your", accent: " wishlist.", sub: "Papers, notes and booklets you’ve set aside." };
++  return {
++    eyebrow: "Your account",
++    lead: firstName ? `Welcome back, ` : "Welcome",
++    accent: firstName ? `${firstName}.` : "back.",
++    sub: "Your study desk: orders, saved items and delivery details, all in one place.",
++  };
++}
+ 
+-export default function ClientLayout({ children }: { children: React.ReactNode }) {
++export default function ClientLayout({
++  children,
++  user,
++}: {
++  children: React.ReactNode;
++  user: { name: string | null; email: string | null };
++}) {
+   const pathname = usePathname();
+   const isIndex = pathname === "/account";
+-  
+-  const titles: Record<string, string> = {
+-    "/account/profile": "Profile Information",
+-    "/account/password": "Change Password",
+-    "/account/addresses": "Addresses",
+-    "/account/orders": "My Orders",
+-    "/account/wishlist": "Wishlist",
+-    "/affiliate/dashboard": "Affiliate Portal"
+-  };
+-  
+-  // Try to match specific order page too
+-  let currentTitle = titles[pathname] || "My Account";
+-  if (pathname.startsWith("/account/orders/")) {
+-    currentTitle = "Order Details";
+-  }
++  const firstName = (user.name || "").trim().split(/\s+/)[0] || "";
++  const hero = heroFor(pathname, firstName);
+ 
+   return (
+-    <div className="max-w-6xl mx-auto px-4 py-4 md:py-8">
+-      {/* Desktop Header */}
+-      <h1 className="hidden md:block text-2xl font-bold text-[#C9C6D6] mb-8">My Account</h1>
+-      
+-      {/* Mobile Header */}
+-      <div className="md:hidden mb-6">
+-        {isIndex ? (
+-          <h1 className="text-2xl font-bold text-[#C9C6D6]">My Account</h1>
+-        ) : (
+-          <Link href="/account" className="inline-flex items-center gap-2 text-[#C9C6D6] font-bold text-xl hover:text-[#C8FF1F] transition-colors">
+-            <ChevronLeft className="w-6 h-6" />
+-            {currentTitle}
++    <div className="acct-wrap">
++      <div className="acct">
++        {!isIndex && (
++          <Link href="/account" className="acct-back sub-page">
++            <ChevronLeft size={16} /> Account
+           </Link>
+         )}
+-      </div>
+ 
+-      <div className="flex flex-col md:flex-row gap-4 md:gap-8">
+-        <div className={`w-full md:w-64 shrink-0 ${isIndex ? "block" : "hidden md:block"}`}>
+-          <AccountSidebar />
++        <header className="acct-hero acct-in">
++          <p className="eyebrow">{hero.eyebrow}</p>
++          <h1>
++            {hero.lead} <em>{hero.accent}</em>
++          </h1>
++          <p className="sub">{hero.sub}</p>
++        </header>
++
++        <div className="acct-grid">
++          <div className={`acct-side acct-in ${isIndex ? "" : "hide-sm"}`} style={{ ["--d" as string]: 1 }}>
++            <AccountSidebar user={user} />
++          </div>
++          <main className="acct-main acct-in" style={{ ["--d" as string]: 2 }}>
++            {children}
++          </main>
+         </div>
+-        <main className={`flex-1 ${isIndex ? "hidden md:block" : "block"}`}>
+-          {children}
+-        </main>
+       </div>
+     </div>
+   );
+ }
+-
+diff --git a/app/(shop)/account/account.css b/app/(shop)/account/account.css
+new file mode 100644
+index 0000000..414e2b4
+--- /dev/null
++++ b/app/(shop)/account/account.css
+@@ -0,0 +1,524 @@
++/* Account area — Smart Prep Station "study desk".
++   Uses the landing page tokens (.shop-bookshop): paper, ink, terracotta, oak, Newsreader + Inter. */
++
++.shop-bookshop .acct-wrap {
++  position: relative;
++  min-height: calc(100vh - var(--nav));
++  background:
++    radial-gradient(60% 46% at 74% 0%, rgba(255, 250, 240, 0.95), transparent 70%),
++    linear-gradient(180deg, var(--paper-bg), var(--paper-2));
++}
++.shop-bookshop .acct-wrap::after {
++  content: "";
++  position: absolute;
++  inset: 0;
++  pointer-events: none;
++  opacity: 0.3;
++  mix-blend-mode: multiply;
++  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .18  0 0 0 0 .14  0 0 0 0 .1  0 0 0 .06 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
++}
++.shop-bookshop .acct {
++  position: relative;
++  z-index: 1;
++  max-width: 1200px;
++  margin: 0 auto;
++  padding: clamp(22px, 4vw, 56px) var(--pad) clamp(56px, 7vw, 100px);
++  --danger: #a33a2a;
++  --ok: #4f5f2e;
++}
++
++/* ---------- entrance ---------- */
++@keyframes acct-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
++@keyframes acct-shimmer { from { background-position: 120% 0; } to { background-position: -120% 0; } }
++@keyframes acct-ring { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 40%, transparent); } 100% { box-shadow: 0 0 0 12px transparent; } }
++.shop-bookshop .acct-in { animation: acct-rise 0.7s var(--ease) both; animation-delay: calc(var(--d, 0) * 70ms); }
++@media (prefers-reduced-motion: reduce) {
++  .shop-bookshop .acct-in { animation: none; }
++  .shop-bookshop .acct-skel, .shop-bookshop .acct-steps .cur .dot { animation: none; }
++}
++
++/* ---------- hero ---------- */
++.shop-bookshop .acct-hero { display: flex; flex-direction: column; gap: 12px; margin-bottom: clamp(26px, 4vw, 48px); }
++.shop-bookshop .acct-hero h1 {
++  font-family: var(--font-serif);
++  font-weight: 400;
++  font-size: clamp(38px, 5.4vw, 66px);
++  line-height: 1.02;
++  letter-spacing: -0.028em;
++  margin: 0;
++}
++.shop-bookshop .acct-hero h1 em { font-style: italic; color: var(--accent); }
++.shop-bookshop .acct-hero p.sub { color: var(--dim); max-width: 54ch; font-size: 15.5px; margin: 0; }
++.shop-bookshop .acct-back {
++  display: none;
++  align-items: center;
++  gap: 6px;
++  margin-bottom: 14px;
++  font-size: 13.5px;
++  color: var(--ink);
++  text-decoration: none;
++}
++.shop-bookshop .acct-back:hover { color: var(--accent); }
++@media (max-width: 860px) { .shop-bookshop .acct-back.sub-page { display: inline-flex; } }
++
++/* ---------- layout ---------- */
++.shop-bookshop .acct-grid {
++  display: grid;
++  grid-template-columns: 276px minmax(0, 1fr);
++  gap: clamp(22px, 3.4vw, 48px);
++  align-items: start;
++}
++.shop-bookshop .acct-side { position: sticky; top: calc(var(--nav) + 22px); }
++.shop-bookshop .acct-main { min-width: 0; }
++@media (max-width: 860px) {
++  .shop-bookshop .acct-grid { grid-template-columns: 1fr; }
++  .shop-bookshop .acct-side { position: static; order: 2; }
++  .shop-bookshop .acct-side.hide-sm { display: none; }
++  .shop-bookshop .acct-main { order: 1; }
++}
++
++/* ---------- sidebar ---------- */
++.shop-bookshop .acct-id {
++  position: relative;
++  display: flex;
++  align-items: center;
++  gap: 14px;
++  padding: 18px 20px 18px 18px;
++  margin-bottom: 14px;
++  border-radius: 20px;
++  background: var(--page);
++  border: 1px solid var(--line);
++  text-decoration: none;
++  color: var(--ink);
++  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.8) inset, 0 22px 44px -28px rgba(var(--shadow-warm), 0.5);
++  transition: transform 0.4s var(--ease);
++}
++@media (hover: hover) { .shop-bookshop .acct-id:hover { transform: translateY(-2px); } }
++.shop-bookshop .acct-ribbon {
++  position: absolute;
++  top: -1px;
++  right: 22px;
++  width: 14px;
++  height: 32px;
++  background: var(--accent);
++  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 76%, 0 100%);
++}
++.shop-bookshop .acct-avatar {
++  flex: none;
++  width: 54px;
++  height: 54px;
++  border-radius: 50%;
++  display: grid;
++  place-items: center;
++  font-family: var(--font-serif);
++  font-style: italic;
++  font-size: 28px;
++  line-height: 1;
++  color: var(--accent);
++  background: linear-gradient(150deg, var(--oak), var(--oak-2));
++  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.45), 0 8px 16px -8px rgba(var(--shadow-warm), 0.6);
++}
++.shop-bookshop .acct-id .nm { font-family: var(--font-serif); font-size: 21px; line-height: 1.1; letter-spacing: -0.01em; overflow-wrap: anywhere; }
++.shop-bookshop .acct-id .em { font-size: 12.5px; color: var(--dim); overflow-wrap: anywhere; margin-top: 3px; }
++
++.shop-bookshop .acct-nav {
++  padding: 8px;
++  border-radius: 20px;
++  background: var(--page);
++  border: 1px solid var(--line);
++  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.8) inset, 0 22px 44px -28px rgba(var(--shadow-warm), 0.5);
++}
++.shop-bookshop .acct-nav .toc { padding: 12px 14px 6px; }
++.shop-bookshop .acct-link {
++  position: relative;
++  display: grid;
++  grid-template-columns: 34px 1fr auto;
++  align-items: center;
++  gap: 4px;
++  width: 100%;
++  padding: 13px 14px;
++  border: 0;
++  border-radius: 14px;
++  background: transparent;
++  color: var(--ink);
++  font: inherit;
++  font-size: 14.5px;
++  text-align: left;
++  text-decoration: none;
++  cursor: pointer;
++  transition: background-color 0.3s, color 0.3s;
++}
++.shop-bookshop .acct-link .num {
++  font-family: var(--font-serif);
++  font-style: italic;
++  font-size: 16px;
++  color: var(--dim);
++  transition: color 0.3s;
++}
++.shop-bookshop .acct-link .chev { opacity: 0.3; transition: transform 0.35s var(--ease), opacity 0.3s; }
++@media (hover: hover) {
++  .shop-bookshop .acct-link:hover { background: rgba(216, 195, 163, 0.3); }
++  .shop-bookshop .acct-link:hover .chev { transform: translateX(3px); opacity: 0.7; }
++  .shop-bookshop .acct-link:hover .num { color: var(--accent); }
++}
++.shop-bookshop .acct-link[aria-current="page"] {
++  background: var(--paper-bg);
++  box-shadow: inset 0 0 0 1px var(--line);
++  font-weight: 500;
++}
++.shop-bookshop .acct-link[aria-current="page"]::before {
++  content: "";
++  position: absolute;
++  left: -9px;
++  top: 12px;
++  bottom: 12px;
++  width: 4px;
++  border-radius: 0 4px 4px 0;
++  background: var(--accent);
++}
++.shop-bookshop .acct-link[aria-current="page"] .num { color: var(--accent); }
++.shop-bookshop .acct-link.out { color: var(--danger); margin-top: 6px; border-top: 1px solid var(--line); border-radius: 0 0 14px 14px; }
++.shop-bookshop .acct-link.out .num { color: var(--danger); font-style: normal; font-size: 14px; display: grid; }
++@media (max-width: 860px) {
++  .shop-bookshop .acct-link { padding: 16px 14px; font-size: 15.5px; }
++  .shop-bookshop .acct-link[aria-current="page"]::before { left: 0; }
++}
++
++/* ---------- cards ---------- */
++.shop-bookshop .acct-card {
++  position: relative;
++  padding: clamp(22px, 3vw, 36px);
++  border-radius: 22px;
++  background: var(--page);
++  border: 1px solid var(--line);
++  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.85) inset, 0 28px 56px -34px rgba(var(--shadow-warm), 0.55);
++}
++.shop-bookshop .acct-card + .acct-card { margin-top: 18px; }
++.shop-bookshop .acct-sec-h { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-bottom: 24px; }
++.shop-bookshop .acct-sec-h h2 { font-family: var(--font-serif); font-weight: 400; font-size: clamp(24px, 2.6vw, 30px); letter-spacing: -0.02em; line-height: 1.1; margin: 4px 0 0; }
++.shop-bookshop .acct-sec-h h2 em { color: var(--accent); }
++.shop-bookshop .acct-sub { font-size: 11px; font-weight: 500; letter-spacing: 0.2em; text-transform: uppercase; color: var(--dim); margin: 0 0 14px; }
++.shop-bookshop .acct-stack > * + * { margin-top: 18px; }
++
++/* ---------- forms ---------- */
++.shop-bookshop .acct-field { display: block; margin-bottom: 18px; }
++.shop-bookshop .acct-field > .lb {
++  display: block;
++  margin: 0 0 8px 2px;
++  font-size: 11px;
++  font-weight: 500;
++  letter-spacing: 0.17em;
++  text-transform: uppercase;
++  color: var(--dim);
++}
++.shop-bookshop .acct-input {
++  width: 100%;
++  height: 52px;
++  padding: 0 18px;
++  border-radius: 14px;
++  border: 1px solid var(--i15);
++  background: color-mix(in srgb, var(--paper-bg) 72%, var(--page));
++  color: var(--ink);
++  font: inherit;
++  font-size: 15px;
++  outline: none;
++  transition: border-color 0.25s, box-shadow 0.25s, background-color 0.25s;
++}
++.shop-bookshop .acct-input::placeholder { color: rgba(42, 37, 33, 0.36); }
++.shop-bookshop .acct-input:focus { border-color: var(--accent); background: var(--page); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 14%, transparent); }
++.shop-bookshop .acct-input.err { border-color: var(--danger); box-shadow: inset 0 0 0 1px var(--danger); }
++.shop-bookshop .acct-input.pw { padding-right: 50px; }
++.shop-bookshop .acct-pw { position: relative; }
++.shop-bookshop .acct-eye {
++  position: absolute;
++  right: 6px;
++  top: 50%;
++  transform: translateY(-50%);
++  width: 40px;
++  height: 40px;
++  display: grid;
++  place-items: center;
++  border: 0;
++  border-radius: 50%;
++  background: transparent;
++  color: var(--dim);
++  cursor: pointer;
++  transition: color 0.25s, background-color 0.25s;
++}
++.shop-bookshop .acct-eye:hover { color: var(--accent); background: rgba(216, 195, 163, 0.3); }
++.shop-bookshop .acct-msg { color: var(--danger); font-size: 12.5px; margin: 7px 0 0 4px; }
++.shop-bookshop .acct-check { display: flex; align-items: center; gap: 10px; font-size: 14px; margin: 4px 0 20px; cursor: pointer; }
++.shop-bookshop .acct-check input { width: 18px; height: 18px; accent-color: var(--accent); }
++.shop-bookshop .acct-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
++.shop-bookshop .acct-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
++@media (max-width: 640px) { .shop-bookshop .acct-form-grid { grid-template-columns: 1fr; } .shop-bookshop .acct-actions > * { flex: 1 1 100%; } }
++.shop-bookshop .btn-paper.sm, .shop-bookshop .btn-paper-ghost.sm { height: 42px; padding: 0 18px; font-size: 13px; }
++.shop-bookshop .btn-paper.danger { background: var(--danger); }
++.shop-bookshop .btn-paper-ghost.danger { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 35%, transparent); }
++@media (hover: hover) { .shop-bookshop .btn-paper-ghost.danger:hover { border-color: var(--danger); background: color-mix(in srgb, var(--danger) 7%, transparent); } }
++
++.shop-bookshop .acct-banner { display: flex; align-items: flex-start; gap: 10px; padding: 13px 16px; margin-bottom: 20px; border-radius: 14px; font-size: 13.5px; }
++.shop-bookshop .acct-banner.err { background: color-mix(in srgb, var(--danger) 9%, var(--page)); border: 1px solid color-mix(in srgb, var(--danger) 28%, transparent); color: #84301f; }
++.shop-bookshop .acct-banner.ok { background: color-mix(in srgb, var(--ok) 11%, var(--page)); border: 1px solid color-mix(in srgb, var(--ok) 30%, transparent); color: #3f4d24; }
++.shop-bookshop .acct-banner svg { flex: none; margin-top: 2px; }
++
++/* ---------- pills ---------- */
++.shop-bookshop .acct-pill {
++  display: inline-flex;
++  align-items: center;
++  gap: 7px;
++  height: 28px;
++  padding: 0 12px;
++  border-radius: 999px;
++  font-size: 10.5px;
++  font-weight: 600;
++  letter-spacing: 0.14em;
++  text-transform: uppercase;
++  white-space: nowrap;
++  background: rgba(42, 37, 33, 0.07);
++  color: var(--i70);
++}
++.shop-bookshop .acct-pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
++.shop-bookshop .acct-pill[data-status="PENDING"] { background: rgba(186, 168, 140, 0.32); color: #7a5a2a; }
++.shop-bookshop .acct-pill[data-status="PROCESSING"], .shop-bookshop .acct-pill[data-status="SHIPPED"] { background: color-mix(in srgb, var(--accent) 13%, transparent); color: var(--accent); }
++.shop-bookshop .acct-pill[data-status="DELIVERED"] { background: color-mix(in srgb, var(--ok) 15%, transparent); color: var(--ok); }
++.shop-bookshop .acct-pill[data-status="CANCELLED"] { background: color-mix(in srgb, var(--danger) 11%, transparent); color: var(--danger); }
++
++/* ---------- dashboard ---------- */
++.shop-bookshop .acct-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
++@media (max-width: 520px) {
++  .shop-bookshop .acct-stats { gap: 10px; }
++  .shop-bookshop .acct-stat { padding: 16px 14px 14px; border-radius: 16px; gap: 6px; }
++  .shop-bookshop .acct-stat .n { font-size: 38px; }
++  .shop-bookshop .acct-stat .l { font-size: 9px; letter-spacing: 0.12em; line-height: 1.35; }
++  .shop-bookshop .acct-stat .go { display: none; }
++}
++.shop-bookshop .acct-stat {
++  position: relative;
++  display: flex;
++  flex-direction: column;
++  gap: 8px;
++  padding: 22px 22px 20px;
++  border-radius: 20px;
++  background: var(--page);
++  border: 1px solid var(--line);
++  color: var(--ink);
++  text-decoration: none;
++  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.85) inset, 0 22px 44px -30px rgba(var(--shadow-warm), 0.55);
++  transition: transform 0.45s var(--ease), box-shadow 0.45s var(--ease);
++}
++@media (hover: hover) { .shop-bookshop .acct-stat:hover { transform: translateY(-5px); box-shadow: 0 1px 0 rgba(255,255,255,.85) inset, 0 34px 50px -30px rgba(var(--shadow-warm), 0.65); } .shop-bookshop .acct-stat:hover .go { opacity: 1; transform: translate(2px, -2px); color: var(--accent); } }
++.shop-bookshop .acct-stat .n { font-family: var(--font-serif); font-size: clamp(46px, 5vw, 62px); line-height: 0.95; letter-spacing: -0.035em; font-variant-numeric: tabular-nums; }
++.shop-bookshop .acct-stat .l { font-size: 11px; font-weight: 500; letter-spacing: 0.2em; text-transform: uppercase; color: var(--dim); }
++.shop-bookshop .acct-stat .go { position: absolute; top: 18px; right: 18px; opacity: 0.35; transition: transform 0.4s var(--ease), opacity 0.3s, color 0.3s; }
++.shop-bookshop .acct-latest { display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap; text-decoration: none; color: inherit; }
++.shop-bookshop .acct-latest .no { font-family: var(--font-serif); font-size: clamp(26px, 3vw, 34px); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
++.shop-bookshop .acct-latest .meta { color: var(--dim); font-size: 13.5px; margin-top: 2px; }
++.shop-bookshop .acct-quick { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
++.shop-bookshop .acct-quick a {
++  display: flex;
++  flex-direction: column;
++  gap: 4px;
++  padding: 18px 20px;
++  border-radius: 18px;
++  border: 1px dashed var(--i30);
++  color: var(--ink);
++  text-decoration: none;
++  transition: border-color 0.3s, background-color 0.3s, transform 0.4s var(--ease);
++}
++@media (hover: hover) { .shop-bookshop .acct-quick a:hover { border-color: var(--accent); border-style: solid; background: var(--page); transform: translateY(-3px); } }
++.shop-bookshop .acct-quick .t { font-family: var(--font-serif); font-size: 20px; letter-spacing: -0.01em; display: flex; justify-content: space-between; align-items: center; }
++.shop-bookshop .acct-quick .d { font-size: 13px; color: var(--dim); }
++
++/* ---------- orders ---------- */
++.shop-bookshop .acct-orders { display: grid; gap: 12px; }
++.shop-bookshop .acct-order {
++  position: relative;
++  display: grid;
++  grid-template-columns: auto minmax(0, 1fr) auto auto auto;
++  align-items: center;
++  gap: 18px;
++  padding: 18px 22px 18px 26px;
++  border-radius: 18px;
++  background: var(--page);
++  border: 1px solid var(--line);
++  color: var(--ink);
++  text-decoration: none;
++  overflow: hidden;
++  box-shadow: 0 20px 40px -32px rgba(var(--shadow-warm), 0.6);
++  transition: transform 0.45s var(--ease), box-shadow 0.45s var(--ease), border-color 0.3s;
++}
++.shop-bookshop .acct-order::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px; background: var(--oak-2); transition: background-color 0.3s, width 0.3s; }
++@media (hover: hover) { .shop-bookshop .acct-order:hover { transform: translateY(-3px); border-color: var(--i30); } .shop-bookshop .acct-order:hover::before { background: var(--accent); width: 7px; } .shop-bookshop .acct-order:hover .chev { transform: translateX(4px); color: var(--accent); } }
++.shop-bookshop .acct-order .ico { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: color-mix(in srgb, var(--oak) 55%, var(--page)); color: var(--accent); }
++.shop-bookshop .acct-order .no { font-family: var(--font-serif); font-size: 21px; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; line-height: 1.1; }
++.shop-bookshop .acct-order .meta { font-size: 13px; color: var(--dim); margin-top: 3px; }
++.shop-bookshop .acct-order .amt { font-family: var(--font-serif); font-size: 21px; font-variant-numeric: tabular-nums; }
++.shop-bookshop .acct-order .chev { color: var(--dim); transition: transform 0.4s var(--ease), color 0.3s; }
++@media (max-width: 720px) {
++  .shop-bookshop .acct-order { grid-template-columns: auto minmax(0, 1fr) auto; row-gap: 10px; padding: 16px 16px 16px 22px; }
++  .shop-bookshop .acct-order .ico { display: none; }
++  .shop-bookshop .acct-order .st { grid-column: 1 / 3; grid-row: 2; justify-self: start; }
++  .shop-bookshop .acct-order .amt { grid-column: 3; grid-row: 2; justify-self: end; }
++  .shop-bookshop .acct-order .chev { grid-column: 3; grid-row: 1; align-self: start; justify-self: end; margin-top: 4px; }
++  .shop-bookshop .acct-order > div:nth-child(2) { grid-column: 1 / 3; }
++}
++
++/* ---------- receipt (order details) ---------- */
++.shop-bookshop .acct-receipt-wrap { filter: drop-shadow(0 26px 30px rgba(var(--shadow-warm), 0.22)); }
++.shop-bookshop .acct-receipt {
++  padding: clamp(24px, 3.4vw, 42px) clamp(22px, 3.4vw, 42px) 52px;
++  background: var(--page);
++  border: 1px solid var(--line);
++  border-bottom: 0;
++  border-radius: 22px 22px 0 0;
++  -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 20px 100%;
++  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 20px 100%;
++}
++.shop-bookshop .acct-receipt .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; padding-bottom: 24px; margin-bottom: 26px; border-bottom: 1px dashed var(--i30); }
++.shop-bookshop .acct-receipt .no { font-family: var(--font-serif); font-size: clamp(30px, 4vw, 44px); letter-spacing: -0.025em; line-height: 1; font-variant-numeric: tabular-nums; margin-top: 8px; }
++.shop-bookshop .acct-receipt .date { color: var(--dim); font-size: 13.5px; margin-top: 8px; }
++.shop-bookshop .acct-steps { list-style: none; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin: 0 0 32px; padding: 0; }
++.shop-bookshop .acct-steps .st { position: relative; display: flex; flex-direction: column; align-items: center; gap: 9px; }
++.shop-bookshop .acct-steps .st:not(:last-child)::after { content: ""; position: absolute; top: 17px; left: calc(50% + 24px); right: calc(-50% + 24px); border-top: 2px dashed var(--i30); }
++.shop-bookshop .acct-steps .st.done:not(:last-child)::after { border-top: 2px solid var(--accent); }
++.shop-bookshop .acct-steps .dot { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 500; background: var(--paper-bg); color: var(--dim); box-shadow: inset 0 0 0 1px var(--i15); }
++.shop-bookshop .acct-steps .done .dot { background: var(--ink); color: var(--page); box-shadow: none; }
++.shop-bookshop .acct-steps .cur .dot { background: var(--accent); color: #fff; box-shadow: none; animation: acct-ring 1.8s ease-out infinite; }
++.shop-bookshop .acct-steps .lb { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--dim); text-align: center; }
++.shop-bookshop .acct-steps .done .lb, .shop-bookshop .acct-steps .cur .lb { color: var(--ink); }
++@media (max-width: 520px) { .shop-bookshop .acct-steps .lb { font-size: 8.5px; letter-spacing: 0.08em; } .shop-bookshop .acct-steps .dot { width: 30px; height: 30px; } .shop-bookshop .acct-steps .st:not(:last-child)::after { top: 14px; left: calc(50% + 18px); right: calc(-50% + 18px); } }
++.shop-bookshop .acct-stamp-cancel {
++  display: inline-block;
++  margin: 0 0 30px;
++  padding: 8px 18px;
++  border: 2px solid var(--danger);
++  border-radius: 6px;
++  color: var(--danger);
++  font-family: var(--font-serif);
++  font-size: 22px;
++  letter-spacing: 0.22em;
++  text-transform: uppercase;
++  transform: rotate(-4deg);
++  opacity: 0.85;
++}
++.shop-bookshop .acct-line { display: flex; align-items: baseline; gap: 10px; padding: 9px 0; font-size: 15px; }
++.shop-bookshop .acct-line .lead { flex: 1; min-width: 12px; border-bottom: 1.5px dotted var(--i30); transform: translateY(-4px); }
++.shop-bookshop .acct-line .sm { display: block; font-size: 12.5px; color: var(--dim); margin-top: 1px; }
++.shop-bookshop .acct-line .v { font-variant-numeric: tabular-nums; white-space: nowrap; }
++.shop-bookshop .acct-totals { margin-top: 12px; padding-top: 14px; border-top: 1px dashed var(--i30); }
++.shop-bookshop .acct-total { display: flex; justify-content: space-between; align-items: baseline; padding-top: 14px; margin-top: 8px; border-top: 1px solid var(--i15); }
++.shop-bookshop .acct-total .k { font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--dim); }
++.shop-bookshop .acct-total .v { font-family: var(--font-serif); font-size: clamp(30px, 4vw, 40px); letter-spacing: -0.025em; font-variant-numeric: tabular-nums; }
++.shop-bookshop .acct-two { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; margin-top: 30px; }
++@media (max-width: 640px) { .shop-bookshop .acct-two { grid-template-columns: 1fr; } }
++.shop-bookshop .acct-two p { margin: 0; font-size: 14.5px; line-height: 1.6; }
++.shop-bookshop .acct-two p.acct-sub { font-size: 11px; line-height: 1.4; margin: 0 0 14px; }
++.shop-bookshop .acct-two .nm { font-family: var(--font-serif); font-size: 20px; margin-bottom: 2px; }
++.shop-bookshop .acct-back-link { display: inline-flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--ink); text-decoration: none; transition: color 0.3s; }
++.shop-bookshop .acct-back-link:hover { color: var(--accent); }
++
++/* ---------- addresses ---------- */
++.shop-bookshop .acct-addrs { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; }
++.shop-bookshop .acct-addr {
++  position: relative;
++  padding: 34px 24px 20px;
++  border-radius: 16px;
++  background: var(--page);
++  border: 1px solid var(--line);
++  overflow: hidden;
++  box-shadow: 0 22px 40px -32px rgba(var(--shadow-warm), 0.6);
++  transition: transform 0.45s var(--ease);
++}
++@media (hover: hover) { .shop-bookshop .acct-addr:hover { transform: translateY(-4px) rotate(-0.4deg); } }
++.shop-bookshop .acct-addr::before {
++  content: "";
++  position: absolute;
++  top: 0;
++  left: 0;
++  right: 0;
++  height: 9px;
++  background: repeating-linear-gradient(-45deg, var(--accent) 0 12px, transparent 12px 18px, var(--ink) 18px 30px, transparent 30px 36px);
++  opacity: 0.85;
++}
++.shop-bookshop .acct-addr .nm { font-family: var(--font-serif); font-size: 22px; letter-spacing: -0.01em; line-height: 1.15; padding-right: 74px; }
++.shop-bookshop .acct-addr p { margin: 4px 0 0; font-size: 14px; color: var(--i70); line-height: 1.55; }
++.shop-bookshop .acct-addr .ph { color: var(--ink); font-variant-numeric: tabular-nums; margin-top: 10px; }
++.shop-bookshop .acct-addr .foot { display: flex; justify-content: flex-end; margin-top: 14px; }
++.shop-bookshop .acct-stamp {
++  position: absolute;
++  top: 24px;
++  right: 16px;
++  padding: 3px 9px;
++  border: 1.5px solid var(--accent);
++  border-radius: 6px;
++  color: var(--accent);
++  font-size: 10px;
++  font-weight: 600;
++  letter-spacing: 0.2em;
++  text-transform: uppercase;
++  transform: rotate(6deg);
++}
++.shop-bookshop .acct-iconbtn { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--i15); background: transparent; color: var(--dim); cursor: pointer; transition: color 0.3s, border-color 0.3s, background-color 0.3s; }
++.shop-bookshop .acct-iconbtn:hover { color: var(--danger); border-color: var(--danger); background: color-mix(in srgb, var(--danger) 7%, transparent); }
++.shop-bookshop .acct-addr-add {
++  min-height: 170px;
++  display: flex;
++  flex-direction: column;
++  align-items: center;
++  justify-content: center;
++  gap: 10px;
++  border-radius: 16px;
++  border: 1.5px dashed var(--i30);
++  background: transparent;
++  color: var(--ink);
++  font: inherit;
++  cursor: pointer;
++  transition: border-color 0.3s, background-color 0.3s, color 0.3s;
++}
++.shop-bookshop .acct-addr-add .plus { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--oak) 55%, var(--page)); color: var(--accent); }
++.shop-bookshop .acct-addr-add:hover { border-color: var(--accent); background: var(--page); color: var(--accent); }
++.shop-bookshop .acct-newaddr { margin-bottom: 22px; }
++.shop-bookshop .acct-drop { position: relative; }
++.shop-bookshop .acct-drop .menu { position: absolute; z-index: 50; left: 0; right: 0; top: calc(100% + 6px); max-height: 232px; overflow-y: auto; padding: 6px; border-radius: 14px; background: var(--page); border: 1px solid var(--line); box-shadow: 0 24px 44px -18px rgba(var(--shadow-warm), 0.55); }
++.shop-bookshop .acct-drop .menu button { display: block; width: 100%; text-align: left; padding: 10px 12px; border: 0; border-radius: 10px; background: transparent; font: inherit; font-size: 14px; color: var(--ink); cursor: pointer; }
++.shop-bookshop .acct-drop .menu button:hover { background: rgba(216, 195, 163, 0.35); color: var(--accent); }
++.shop-bookshop .acct-drop .none { padding: 12px; text-align: center; font-size: 13.5px; color: var(--dim); }
++.shop-bookshop .acct-drop-veil { position: fixed; inset: 0; z-index: 40; }
++
++/* ---------- wishlist ---------- */
++.shop-bookshop .acct-wish { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 20px; }
++.shop-bookshop .acct-prod { position: relative; display: flex; flex-direction: column; border-radius: 18px; overflow: hidden; background: var(--page); border: 1px solid var(--line); box-shadow: 0 22px 40px -32px rgba(var(--shadow-warm), 0.6); transition: transform 0.45s var(--ease); }
++@media (hover: hover) { .shop-bookshop .acct-prod:hover { transform: translateY(-5px); } .shop-bookshop .acct-prod:hover img { transform: scale(1.05); } }
++.shop-bookshop .acct-prod .pic { position: relative; display: block; aspect-ratio: 4 / 5; background: linear-gradient(160deg, var(--oak), var(--oak-2)); overflow: hidden; }
++.shop-bookshop .acct-prod .pic img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.7s var(--ease); }
++.shop-bookshop .acct-prod .pic .ph { position: absolute; inset: 0; display: grid; place-items: center; color: color-mix(in srgb, var(--ink) 40%, transparent); }
++.shop-bookshop .acct-prod .badge { position: absolute; top: 12px; left: 12px; padding: 4px 10px; border-radius: 999px; background: var(--accent); color: #fff; font-size: 10.5px; font-weight: 600; letter-spacing: 0.1em; }
++.shop-bookshop .acct-prod .sold { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(243, 237, 227, 0.72); font-family: var(--font-serif); font-style: italic; font-size: 22px; }
++.shop-bookshop .acct-prod .body { display: flex; flex-direction: column; gap: 6px; padding: 16px 16px 16px; flex: 1; }
++.shop-bookshop .acct-prod h3 { margin: 0; font-family: var(--font-serif); font-weight: 400; font-size: 19px; line-height: 1.2; letter-spacing: -0.01em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
++.shop-bookshop .acct-prod h3 a { color: inherit; text-decoration: none; }
++.shop-bookshop .acct-prod h3 a:hover { color: var(--accent); }
++.shop-bookshop .acct-prod .price { display: flex; align-items: baseline; gap: 8px; font-variant-numeric: tabular-nums; margin-bottom: 8px; }
++.shop-bookshop .acct-prod .price b { font-weight: 600; font-size: 15px; }
++.shop-bookshop .acct-prod .price s { color: var(--dim); font-size: 12.5px; }
++.shop-bookshop .acct-prod .row { display: flex; gap: 8px; margin-top: auto; }
++.shop-bookshop .acct-prod .row .btn-paper { flex: 1; padding: 0 12px; }
++
++/* ---------- empty / loading / modal ---------- */
++.shop-bookshop .acct-empty { text-align: center; padding: clamp(36px, 7vw, 72px) 16px; }
++.shop-bookshop .acct-empty .badge-ic { width: 84px; height: 84px; margin: 0 auto 22px; border-radius: 50%; display: grid; place-items: center; color: var(--accent); background: radial-gradient(circle at 30% 25%, #f4e6cd, var(--oak)); box-shadow: inset 0 0 0 1px rgba(255,255,255,.45), 0 16px 28px -16px rgba(var(--shadow-warm), 0.6); }
++.shop-bookshop .acct-empty h3 { font-family: var(--font-serif); font-weight: 400; font-size: clamp(26px, 3vw, 34px); letter-spacing: -0.02em; margin: 0 0 8px; }
++.shop-bookshop .acct-empty h3 em { color: var(--accent); }
++.shop-bookshop .acct-empty p { color: var(--dim); margin: 0 auto 26px; max-width: 40ch; }
++.shop-bookshop .acct-skel { border-radius: 18px; background: linear-gradient(100deg, rgba(216,195,163,.22) 30%, rgba(255,255,255,.6) 50%, rgba(216,195,163,.22) 70%); background-size: 220% 100%; animation: acct-shimmer 1.5s linear infinite; }
++.shop-bookshop .acct-modal-bg { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; padding: 16px; background: rgba(42, 37, 33, 0.48); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); animation: acct-rise 0.35s var(--ease) both; }
++.shop-bookshop .acct-modal { position: relative; width: 100%; max-width: 470px; padding: 30px; border-radius: 24px; background: var(--page); border: 1px solid var(--line); box-shadow: 0 40px 80px -30px rgba(var(--shadow-warm), 0.8); }
++.shop-bookshop .acct-modal h3 { font-family: var(--font-serif); font-weight: 400; font-size: 30px; letter-spacing: -0.02em; margin: 6px 0 6px; }
++.shop-bookshop .acct-modal h3 em { color: var(--accent); }
++.shop-bookshop .acct-modal > p { color: var(--dim); font-size: 14px; margin: 0 0 20px; }
++.shop-bookshop .acct-modal .x { position: absolute; top: 16px; right: 16px; }
++.shop-bookshop .acct-opt { display: flex; align-items: center; gap: 12px; padding: 13px 16px; margin-bottom: 9px; border-radius: 14px; border: 1px solid var(--i15); font-size: 14.5px; cursor: pointer; transition: border-color 0.25s, background-color 0.25s; }
++.shop-bookshop .acct-opt:hover { border-color: var(--i30); }
++.shop-bookshop .acct-opt:has(input:checked) { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 7%, var(--page)); }
++.shop-bookshop .acct-opt input { accent-color: var(--accent); width: 17px; height: 17px; }
+diff --git a/app/(shop)/account/addresses/page.tsx b/app/(shop)/account/addresses/page.tsx
+index 3382f5f..ca58125 100644
+--- a/app/(shop)/account/addresses/page.tsx
++++ b/app/(shop)/account/addresses/page.tsx
+@@ -1,311 +1,291 @@
+-"use client";
+-import { useState, useEffect } from "react";
+-import { useForm } from "react-hook-form";
+-import { zodResolver } from "@hookform/resolvers/zod";
+-import { z } from "zod";
+-import { Loader2, Plus, Trash2, MapPin, Star } from "lucide-react";
+-
+-
+-const addressSchema = z.object({
+-  fullName: z.string().min(2, "Full name is required"),
+-  phone: z.string().min(10, "Valid phone is required"),
+-  country: z.string().default("Pakistan"),
+-  city: z.string().min(2, "City is required"),
+-  address: z.string().min(5, "Address is required"),
+-  postalCode: z.string().optional(),
+-  isDefault: z.boolean().default(false),
+-});
+-
+-type AddressForm = z.infer<typeof addressSchema>;
+-type Address = AddressForm & { id: string };
+-
+-const KARACHI_AREAS = [
+-  "Ancholi","Bahadurabad","Baldia Town","Bin Qasim","Buffer Zone","Cantt Station","City Station",
+-  "Clifton Block 1","Clifton Block 2","Clifton Block 3","Clifton Block 4","Clifton Block 5",
+-  "Clifton Block 6","Clifton Block 7","Clifton Block 8","Clifton Block 9",
+-  "Defence Phase 1","Defence Phase 2","Defence Phase 4","Defence Phase 5","Defence Phase 6",
+-  "Defence Phase 7","Defence Phase 8","Drigh Road","Empress Market",
+-  "Federal B Area Block 1","Federal B Area Block 2","Federal B Area Block 3","Federal B Area Block 4",
+-  "Federal B Area Block 5","Federal B Area Block 6","Federal B Area Block 7","Federal B Area Block 8",
+-  "Federal B Area Block 9","Federal B Area Block 10","Federal B Area Block 11","Federal B Area Block 12",
+-  "Federal B Area Block 13","Federal B Area Block 14","Federal B Area Block 15","Federal B Area Block 16",
+-  "Federal B Area Block 17","Federal B Area Block 18","Federal B Area Block 19","Federal B Area Block 20",
+-  "Garden","Gulberg","Gulistan-e-Jauhar Block 1","Gulistan-e-Jauhar Block 2","Gulistan-e-Jauhar Block 3",
+-  "Gulistan-e-Jauhar Block 4","Gulistan-e-Jauhar Block 5","Gulistan-e-Jauhar Block 6",
+-  "Gulistan-e-Jauhar Block 7","Gulistan-e-Jauhar Block 8","Gulistan-e-Jauhar Block 9",
+-  "Gulistan-e-Jauhar Block 10","Gulistan-e-Jauhar Block 11","Gulistan-e-Jauhar Block 12",
+-  "Gulistan-e-Jauhar Block 13","Gulistan-e-Jauhar Block 14","Gulistan-e-Jauhar Block 15",
+-  "Gulistan-e-Jauhar Block 16","Gulistan-e-Jauhar Block 17","Gulistan-e-Jauhar Block 18",
+-  "Gulistan-e-Jauhar Block 19","Gulistan-e-Jauhar Block 20",
+-  "Gulshan-e-Iqbal Block 1","Gulshan-e-Iqbal Block 2","Gulshan-e-Iqbal Block 3","Gulshan-e-Iqbal Block 4",
+-  "Gulshan-e-Iqbal Block 5","Gulshan-e-Iqbal Block 6","Gulshan-e-Iqbal Block 7","Gulshan-e-Iqbal Block 10",
+-  "Gulshan-e-Iqbal Block 11","Gulshan-e-Iqbal Block 13","Gulshan-e-Iqbal Block 14","Gulshan-e-Iqbal Block 15",
+-  "Gulshan-e-Iqbal Block 16","Gulshan-e-Iqbal Block 17","Gulshan-e-Iqbal Block 18","Gulshan-e-Iqbal Block 19",
+-  "Gulzar-e-Hijri","Hawksbay","I.I. Chundrigar Road","Jamshed Town","Karachi University","Keamari",
+-  "Kharadar","Korangi","Korangi Industrial Area","Landhi","Liaquatabad","Lyari","M.A. Jinnah Road",
+-  "Malir","Malir Cantt","Manghopir","Maripur","Model Colony","Nazimabad","Nazimabad Block 1",
+-  "Nazimabad Block 2","Nazimabad Block 3","Nazimabad Block 4","New Karachi",
+-  "North Karachi Sector 5A","North Karachi Sector 5B","North Karachi Sector 5C","North Karachi Sector 5D",
+-  "North Karachi Sector 7A","North Karachi Sector 7B","North Karachi Sector 7C","North Karachi Sector 7D",
+-  "North Karachi Sector 11A","North Karachi Sector 11B","North Karachi Sector 11C","North Karachi Sector 11D",
+-  "North Karachi Sector 11E","North Karachi Sector 11F","North Karachi Sector 11G","North Karachi Sector 11H",
+-  "North Karachi Sector 11I","North Karachi Sector 11J","North Karachi Sector 11K","North Karachi Sector 11L",
+-  "North Nazimabad Block A","North Nazimabad Block B","North Nazimabad Block C","North Nazimabad Block D",
+-  "North Nazimabad Block E","North Nazimabad Block F","North Nazimabad Block G","North Nazimabad Block H",
+-  "North Nazimabad Block I","North Nazimabad Block J","North Nazimabad Block K","North Nazimabad Block L",
+-  "North Nazimabad Block M","North Nazimabad Block N","Orangi Town","Pechs","PIB Colony","Preedy Street",
+-  "Saddar","Shah Faisal Colony","Shahrah-e-Faisal","SITE Area","Soldier Bazaar","Surjani Town","Tariq Road",
+-];
+-
+-export default function AddressesPage() {
+-  const [addresses, setAddresses] = useState<Address[]>([]);
+-  const [isLoading, setIsLoading] = useState(true);
+-  const [isAdding, setIsAdding] = useState(false);
+-  const [isSaving, setIsSaving] = useState(false);
+-  const [error, setError] = useState("");
+-  const [areaSearch, setAreaSearch] = useState("");
+-  const [showAreaDropdown, setShowAreaDropdown] = useState(false);
+-  const [selectedArea, setSelectedArea] = useState("");
+-  const [areaError, setAreaError] = useState("");
+-
+-  const { register, handleSubmit, reset, setValue, formState: { errors } } =
+-    useForm<AddressForm>({ resolver: zodResolver(addressSchema) });
+-
+-  useEffect(() => {
+-    fetchAddresses();
+-  }, []);
+-
+-  async function fetchAddresses() {
+-    const res = await fetch("/api/account/addresses");
+-    const data = await res.json();
+-    if (data.success) setAddresses(data.data);
+-    setIsLoading(false);
+-  }
+-
+-  async function onSubmit(data: AddressForm) {
+-    if (!selectedArea) {
+-      setAreaError("Please select a delivery area");
+-      return;
+-    }
+-    setAreaError("");
+-    setIsSaving(true);
+-    setError("");
+-    const res = await fetch("/api/account/addresses", {
+-      method: "POST",
+-      headers: { "Content-Type": "application/json" },
+-      body: JSON.stringify(data),
+-    });
+-    const result = await res.json();
+-    if (res.ok) {
+-      await fetchAddresses();
+-      setIsAdding(false);
+-      reset();
+-      setAreaSearch("");
+-      setSelectedArea("");
+-    } else {
+-      setError(result.error || "Something went wrong.");
+-    }
+-    setIsSaving(false);
+-  }
+-
+-  async function deleteAddress(id: string) {
+-    if (!confirm("Delete this address?")) return;
+-    await fetch(`/api/account/addresses/${id}`, { method: "DELETE" });
+-    setAddresses(addresses.filter((a) => a.id !== id));
+-  }
+-
+-  if (isLoading) {
+-    return (
+-      <div className="flex items-center justify-center h-48">
+-        <Loader2 className="w-8 h-8 text-[#C8FF1F] animate-spin" />
+-      </div>
+-    );
+-  }
+-
+-  return (
+-    <div className="space-y-4">
+-      <div className="bg-[#1D2244] rounded-2xl border border-[rgba(201,198,214,0.14)] p-6">
+-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+-          <div className="flex items-center gap-3">
+-            <div className="w-10 h-10 bg-[#C8FF1F]/10 rounded-full flex items-center justify-center">
+-              <MapPin className="w-5 h-5 text-[#C8FF1F]" />
+-            </div>
+-            <h2 className="text-lg font-bold text-[#C9C6D6]">My Addresses</h2>
+-          </div>
+-          <button
+-            onClick={() => setIsAdding(!isAdding)}
+-            className="flex items-center justify-center gap-2 bg-[#C8FF1F] hover:bg-[#B4EA10] text-[#161A35] font-bold py-2 px-4 rounded-lg text-sm transition-colors min-h-[44px] w-full sm:w-auto"
+-          >
+-            <Plus className="w-4 h-4" />
+-            Add Address
+-          </button>
+-        </div>
+-
+-        {/* Add Address Form */}
+-        {isAdding && (
+-          <div className="mb-6 p-4 bg-[#161A35] rounded-xl border border-[rgba(201,198,214,0.14)]">
+-            <h3 className="text-[#C9C6D6] font-medium mb-4">New Address</h3>
+-            {error && (
+-              <p className="text-red-400 text-sm mb-3">{error}</p>
+-            )}
+-            <form onSubmit={handleSubmit(onSubmit)} className="space-y-3">
+-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+-                <div>
+-                  <input
+-                    {...register("fullName")}
+-                    placeholder="Full Name *"
+-                    className="w-full bg-[#1D2244] border border-[rgba(201,198,214,0.14)] rounded-lg px-3 py-2.5 text-[#C9C6D6] placeholder-[#9995AD] focus:outline-none focus:border-[#C8FF1F] text-sm"
+-                  />
+-                  {errors.fullName && (
+-                    <p className="text-red-400 text-xs mt-1">{errors.fullName.message}</p>
+-                  )}
+-                </div>
+-                <div>
+-                  <input
+-                    {...register("phone")}
+-                    placeholder="Phone *"
+-                    className="w-full bg-[#1D2244] border border-[rgba(201,198,214,0.14)] rounded-lg px-3 py-2.5 text-[#C9C6D6] placeholder-[#9995AD] focus:outline-none focus:border-[#C8FF1F] text-sm"
+-                  />
+-                  {errors.phone && (
+-                    <p className="text-red-400 text-xs mt-1">{errors.phone.message}</p>
+-                  )}
+-                </div>
+-                <div className="relative">
+-                  <input
+-                    type="text"
+-                    value={areaSearch}
+-                    onChange={(e) => {
+-                      setAreaSearch(e.target.value);
+-                      setShowAreaDropdown(true);
+-                      if (!e.target.value) setSelectedArea("");
+-                    }}
+-                    onFocus={() => setShowAreaDropdown(true)}
+-                    placeholder="Search area (e.g. Gulshan, Clifton...)"
+-                    autoComplete="off"
+-                    className={`w-full bg-[#1D2244] border rounded-lg px-3 py-2.5 text-[#C9C6D6] placeholder-[#9995AD] focus:outline-none text-sm ${
+-                      areaError ? "border-red-500" : "border-[rgba(201,198,214,0.14)] focus:border-[#C8FF1F]"
+-                    }`}
+-                  />
+-                  {showAreaDropdown && areaSearch.length > 0 && (
+-                    <div className="absolute z-50 w-full mt-1 bg-[#161A35] border border-[rgba(201,198,214,0.14)] rounded-xl shadow-2xl max-h-48 overflow-y-auto scrollbar-thin scrollbar-track-[rgba(255,255,255,0.02)] scrollbar-thumb-[#C8FF1F]/20 hover:scrollbar-thumb-[#C8FF1F]/40">
+-                      {KARACHI_AREAS.filter((a) =>
+-                        a.toLowerCase().includes(areaSearch.toLowerCase())
+-                      ).length > 0 ? (
+-                        KARACHI_AREAS.filter((a) =>
+-                          a.toLowerCase().includes(areaSearch.toLowerCase())
+-                        ).map((area) => (
+-                          <button
+-                            key={area}
+-                            type="button"
+-                            onClick={() => {
+-                              setSelectedArea(area);
+-                              setAreaSearch(area);
+-                              setValue("city", area);
+-                              setShowAreaDropdown(false);
+-                              setAreaError("");
+-                            }}
+-                            className="w-full text-left px-3 py-2 text-[#C9C6D6] text-sm hover:bg-[#1D2244] transition-colors"
+-                          >
+-                            {area}
+-                          </button>
+-                        ))
+-                      ) : (
+-                        <p className="text-[#C9C6D6] text-sm text-center py-3">No area found</p>
+-                      )}
+-                    </div>
+-                  )}
+-                  {showAreaDropdown && areaSearch.length > 0 && (
+-                    <div className="fixed inset-0 z-40" onClick={() => setShowAreaDropdown(false)} />
+-                  )}
+-                  {areaError && <p className="text-red-400 text-xs mt-1">{areaError}</p>}
+-                </div>
+-                <div>
+-                  <input
+-                    {...register("postalCode")}
+-                    placeholder="Postal Code"
+-                    className="w-full bg-[#1D2244] border border-[rgba(201,198,214,0.14)] rounded-lg px-3 py-2.5 text-[#C9C6D6] placeholder-[#9995AD] focus:outline-none focus:border-[#C8FF1F] text-sm"
+-                  />
+-                </div>
+-              </div>
+-              <input
+-                {...register("address")}
+-                placeholder="Street Address *"
+-                className="w-full bg-[#1D2244] border border-[rgba(201,198,214,0.14)] rounded-lg px-3 py-2.5 text-[#C9C6D6] placeholder-[#9995AD] focus:outline-none focus:border-[#C8FF1F] text-sm"
+-              />
+-              {errors.address && (
+-                <p className="text-red-400 text-xs mt-1">{errors.address.message}</p>
+-              )}
+-              <div className="flex items-center gap-2">
+-                <input
+-                  {...register("isDefault")}
+-                  type="checkbox"
+-                  id="isDefault"
+-                  className="w-4 h-4 rounded border-[rgba(201,198,214,0.14)] bg-[#1D2244] text-[#C8FF1F]"
+-                />
+-                <label htmlFor="isDefault" className="text-sm text-[#C9C6D6]">
+-                  Set as default address
+-                </label>
+-              </div>
+-              <div className="flex gap-2">
+-                <button
+-                  type="submit"
+-                  disabled={isSaving}
+-                  className="flex items-center justify-center gap-2 bg-[#C8FF1F] hover:bg-[#B4EA10] disabled:opacity-50 text-[#161A35] font-bold py-2 px-4 rounded-lg text-sm transition-colors min-h-[44px] flex-1"
+-                >
+-                  {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : "Save Address"}
+-                </button>
+-                <button
+-                  type="button"
+-                  onClick={() => { setIsAdding(false); reset(); setAreaSearch(""); setSelectedArea(""); setAreaError(""); }}
+-                  className="py-2 px-4 rounded-lg text-sm text-[#C9C6D6] hover:text-[#C9C6D6] border border-[rgba(201,198,214,0.14)] hover:border-[rgba(201,198,214,0.14)] transition-colors"
+-                >
+-                  Cancel
+-                </button>
+-              </div>
+-            </form>
+-          </div>
+-        )}
+-
+-        {/* Address List */}
+-        {addresses.length === 0 ? (
+-          <div className="text-center py-12">
+-            <MapPin className="w-12 h-12 text-[#9995AD] mx-auto mb-3" />
+-            <p className="text-[#C9C6D6]">No addresses saved yet.</p>
+-          </div>
+-        ) : (
+-          <div className="space-y-3">
+-            {addresses.map((addr) => (
+-              <div
+-                key={addr.id}
+-                className="p-4 bg-[#161A35] rounded-xl border border-[rgba(201,198,214,0.14)] flex items-start justify-between gap-4"
+-              >
+-                <div>
+-                  <div className="flex items-center gap-2 mb-1">
+-                    <p className="text-[#C9C6D6] font-medium">{addr.fullName}</p>
+-                    {addr.isDefault && (
+-                      <span className="flex items-center gap-1 text-xs text-[#C8FF1F] bg-[#C8FF1F]/10 px-2 py-0.5 rounded-full">
+-                        <Star className="w-3 h-3" /> Default
+-                      </span>
+-                    )}
+-                  </div>
+-                  <p className="text-[#C9C6D6] text-sm">{addr.phone}</p>
+-                  <p className="text-[#C9C6D6] text-sm">
+-                    {addr.address}, {addr.city}
+-                    {addr.postalCode ? `, ${addr.postalCode}` : ""},{" "}
+-                    {addr.country}
+-                  </p>
+-                </div>
+-                <button
+-                  onClick={() => deleteAddress(addr.id)}
+-                  className="text-red-400 hover:text-red-300 p-1 shrink-0"
+-                >
+-                  <Trash2 className="w-4 h-4" />
+-                </button>
+-              </div>
+-            ))}
+-          </div>
+-        )}
+-      </div>
+-    </div>
+-  );
+-}
+\ No newline at end of file
++"use client";
++import { useState, useEffect } from "react";
++import { useForm } from "react-hook-form";
++import { zodResolver } from "@hookform/resolvers/zod";
++import { z } from "zod";
++import { Loader2, Plus, Trash2, MapPin, AlertCircle } from "lucide-react";
++
++
++const addressSchema = z.object({
++  fullName: z.string().min(2, "Full name is required"),
++  phone: z.string().min(10, "Valid phone is required"),
++  country: z.string(),
++  city: z.string().min(2, "City is required"),
++  address: z.string().min(5, "Address is required"),
++  postalCode: z.string().optional(),
++  isDefault: z.boolean(),
++});
++
++type AddressForm = z.infer<typeof addressSchema>;
++type Address = AddressForm & { id: string };
++
++const KARACHI_AREAS = [
++  "Ancholi","Bahadurabad","Baldia Town","Bin Qasim","Buffer Zone","Cantt Station","City Station",
++  "Clifton Block 1","Clifton Block 2","Clifton Block 3","Clifton Block 4","Clifton Block 5",
++  "Clifton Block 6","Clifton Block 7","Clifton Block 8","Clifton Block 9",
++  "Defence Phase 1","Defence Phase 2","Defence Phase 4","Defence Phase 5","Defence Phase 6",
++  "Defence Phase 7","Defence Phase 8","Drigh Road","Empress Market",
++  "Federal B Area Block 1","Federal B Area Block 2","Federal B Area Block 3","Federal B Area Block 4",
++  "Federal B Area Block 5","Federal B Area Block 6","Federal B Area Block 7","Federal B Area Block 8",
++  "Federal B Area Block 9","Federal B Area Block 10","Federal B Area Block 11","Federal B Area Block 12",
++  "Federal B Area Block 13","Federal B Area Block 14","Federal B Area Block 15","Federal B Area Block 16",
++  "Federal B Area Block 17","Federal B Area Block 18","Federal B Area Block 19","Federal B Area Block 20",
++  "Garden","Gulberg","Gulistan-e-Jauhar Block 1","Gulistan-e-Jauhar Block 2","Gulistan-e-Jauhar Block 3",
++  "Gulistan-e-Jauhar Block 4","Gulistan-e-Jauhar Block 5","Gulistan-e-Jauhar Block 6",
++  "Gulistan-e-Jauhar Block 7","Gulistan-e-Jauhar Block 8","Gulistan-e-Jauhar Block 9",
++  "Gulistan-e-Jauhar Block 10","Gulistan-e-Jauhar Block 11","Gulistan-e-Jauhar Block 12",
++  "Gulistan-e-Jauhar Block 13","Gulistan-e-Jauhar Block 14","Gulistan-e-Jauhar Block 15",
++  "Gulistan-e-Jauhar Block 16","Gulistan-e-Jauhar Block 17","Gulistan-e-Jauhar Block 18",
++  "Gulistan-e-Jauhar Block 19","Gulistan-e-Jauhar Block 20",
++  "Gulshan-e-Iqbal Block 1","Gulshan-e-Iqbal Block 2","Gulshan-e-Iqbal Block 3","Gulshan-e-Iqbal Block 4",
++  "Gulshan-e-Iqbal Block 5","Gulshan-e-Iqbal Block 6","Gulshan-e-Iqbal Block 7","Gulshan-e-Iqbal Block 10",
++  "Gulshan-e-Iqbal Block 11","Gulshan-e-Iqbal Block 13","Gulshan-e-Iqbal Block 14","Gulshan-e-Iqbal Block 15",
++  "Gulshan-e-Iqbal Block 16","Gulshan-e-Iqbal Block 17","Gulshan-e-Iqbal Block 18","Gulshan-e-Iqbal Block 19",
++  "Gulzar-e-Hijri","Hawksbay","I.I. Chundrigar Road","Jamshed Town","Karachi University","Keamari",
++  "Kharadar","Korangi","Korangi Industrial Area","Landhi","Liaquatabad","Lyari","M.A. Jinnah Road",
++  "Malir","Malir Cantt","Manghopir","Maripur","Model Colony","Nazimabad","Nazimabad Block 1",
++  "Nazimabad Block 2","Nazimabad Block 3","Nazimabad Block 4","New Karachi",
++  "North Karachi Sector 5A","North Karachi Sector 5B","North Karachi Sector 5C","North Karachi Sector 5D",
++  "North Karachi Sector 7A","North Karachi Sector 7B","North Karachi Sector 7C","North Karachi Sector 7D",
++  "North Karachi Sector 11A","North Karachi Sector 11B","North Karachi Sector 11C","North Karachi Sector 11D",
++  "North Karachi Sector 11E","North Karachi Sector 11F","North Karachi Sector 11G","North Karachi Sector 11H",
++  "North Karachi Sector 11I","North Karachi Sector 11J","North Karachi Sector 11K","North Karachi Sector 11L",
++  "North Nazimabad Block A","North Nazimabad Block B","North Nazimabad Block C","North Nazimabad Block D",
++  "North Nazimabad Block E","North Nazimabad Block F","North Nazimabad Block G","North Nazimabad Block H",
++  "North Nazimabad Block I","North Nazimabad Block J","North Nazimabad Block K","North Nazimabad Block L",
++  "North Nazimabad Block M","North Nazimabad Block N","Orangi Town","Pechs","PIB Colony","Preedy Street",
++  "Saddar","Shah Faisal Colony","Shahrah-e-Faisal","SITE Area","Soldier Bazaar","Surjani Town","Tariq Road",
++];
++
++export default function AddressesPage() {
++  const [addresses, setAddresses] = useState<Address[]>([]);
++  const [isLoading, setIsLoading] = useState(true);
++  const [isAdding, setIsAdding] = useState(false);
++  const [isSaving, setIsSaving] = useState(false);
++  const [error, setError] = useState("");
++  const [areaSearch, setAreaSearch] = useState("");
++  const [showAreaDropdown, setShowAreaDropdown] = useState(false);
++  const [selectedArea, setSelectedArea] = useState("");
++  const [areaError, setAreaError] = useState("");
++
++  const { register, handleSubmit, reset, setValue, formState: { errors } } =
++    useForm<AddressForm>({
++      resolver: zodResolver(addressSchema),
++      defaultValues: { country: "Pakistan", isDefault: false },
++    });
++
++  useEffect(() => {
++    fetchAddresses();
++  }, []);
++
++  async function fetchAddresses() {
++    const res = await fetch("/api/account/addresses");
++    const data = await res.json();
++    if (data.success) setAddresses(data.data);
++    setIsLoading(false);
++  }
++
++  async function onSubmit(data: AddressForm) {
++    if (!selectedArea) {
++      setAreaError("Please select a delivery area");
++      return;
++    }
++    setAreaError("");
++    setIsSaving(true);
++    setError("");
++    const res = await fetch("/api/account/addresses", {
++      method: "POST",
++      headers: { "Content-Type": "application/json" },
++      body: JSON.stringify(data),
++    });
++    const result = await res.json();
++    if (res.ok) {
++      await fetchAddresses();
++      setIsAdding(false);
++      reset();
++      setAreaSearch("");
++      setSelectedArea("");
++    } else {
++      setError(result.error || "Something went wrong.");
++    }
++    setIsSaving(false);
++  }
++
++  async function deleteAddress(id: string) {
++    if (!confirm("Delete this address?")) return;
++    await fetch(`/api/account/addresses/${id}`, { method: "DELETE" });
++    setAddresses(addresses.filter((a) => a.id !== id));
++  }
++
++  if (isLoading) {
++    return (
++      <div className="acct-addrs">
++        {[0, 1].map((i) => (
++          <div key={i} className="acct-skel" style={{ height: 190 }} />
++        ))}
++      </div>
++    );
++  }
++
++  const filteredAreas = KARACHI_AREAS.filter((a) =>
++    a.toLowerCase().includes(areaSearch.toLowerCase())
++  );
++
++  return (
++    <div className="acct-stack">
++      {isAdding && (
++        <section className="acct-card acct-newaddr">
++          <div className="acct-sec-h">
++            <div>
++              <p className="eyebrow">New address</p>
++              <h2>
++                Where should we <em>deliver?</em>
++              </h2>
++            </div>
++          </div>
++
++          {error && (
++            <div className="acct-banner err" role="alert">
++              <AlertCircle size={17} />
++              <span>{error}</span>
++            </div>
++          )}
++
++          <form onSubmit={handleSubmit(onSubmit)} noValidate>
++            <div className="acct-form-grid">
++              <label className="acct-field">
++                <span className="lb">Full name *</span>
++                <input {...register("fullName")} className={`acct-input ${errors.fullName ? "err" : ""}`} autoComplete="name" />
++                {errors.fullName && <p className="acct-msg">{errors.fullName.message}</p>}
++              </label>
++              <label className="acct-field">
++                <span className="lb">Phone *</span>
++                <input {...register("phone")} type="tel" className={`acct-input ${errors.phone ? "err" : ""}`} autoComplete="tel" />
++                {errors.phone && <p className="acct-msg">{errors.phone.message}</p>}
++              </label>
++
++              <div className="acct-field">
++                <span className="lb">Area *</span>
++                <div className="acct-drop">
++                  <input
++                    type="text"
++                    value={areaSearch}
++                    onChange={(e) => {
++                      setAreaSearch(e.target.value);
++                      setShowAreaDropdown(true);
++                      if (!e.target.value) setSelectedArea("");
++                    }}
++                    onFocus={() => setShowAreaDropdown(true)}
++                    placeholder="Search area (e.g. Gulshan, Clifton…)"
++                    autoComplete="off"
++                    className={`acct-input ${areaError ? "err" : ""}`}
++                  />
++                  {showAreaDropdown && areaSearch.length > 0 && (
++                    <>
++                      <div className="acct-drop-veil" onClick={() => setShowAreaDropdown(false)} />
++                      <div className="menu">
++                        {filteredAreas.length > 0 ? (
++                          filteredAreas.map((area) => (
++                            <button
++                              key={area}
++                              type="button"
++                              onClick={() => {
++                                setSelectedArea(area);
++                                setAreaSearch(area);
++                                setValue("city", area);
++                                setShowAreaDropdown(false);
++                                setAreaError("");
++                              }}
++                            >
++                              {area}
++                            </button>
++                          ))
++                        ) : (
++                          <p className="none">No area found</p>
++                        )}
++                      </div>
++                    </>
++                  )}
++                </div>
++                {areaError && <p className="acct-msg">{areaError}</p>}
++              </div>
++
++              <label className="acct-field">
++                <span className="lb">Postal code</span>
++                <input {...register("postalCode")} className="acct-input" autoComplete="postal-code" />
++              </label>
++            </div>
++
++            <label className="acct-field">
++              <span className="lb">Street address *</span>
++              <input {...register("address")} className={`acct-input ${errors.address ? "err" : ""}`} autoComplete="street-address" />
++              {errors.address && <p className="acct-msg">{errors.address.message}</p>}
++            </label>
++
++            <label className="acct-check" htmlFor="isDefault">
++              <input {...register("isDefault")} type="checkbox" id="isDefault" />
++              Set as my default address
++            </label>
++
++            <div className="acct-actions">
++              <button type="submit" disabled={isSaving} className="btn-paper">
++                {isSaving ? <Loader2 size={16} className="animate-spin" /> : "Save address"}
++              </button>
++              <button
++                type="button"
++                className="btn-paper-ghost"
++                onClick={() => {
++                  setIsAdding(false);
++                  reset();
++                  setAreaSearch("");
++                  setSelectedArea("");
++                  setAreaError("");
++                }}
++              >
++                Cancel
++              </button>
++            </div>
++          </form>
++        </section>
++      )}
++
++      {addresses.length === 0 && !isAdding ? (
++        <section className="acct-card acct-empty">
++          <div className="badge-ic"><MapPin size={34} /></div>
++          <h3>
++            No addresses <em>saved.</em>
++          </h3>
++          <p>Add a delivery address once and check out faster every time.</p>
++          <button onClick={() => setIsAdding(true)} className="btn-paper">
++            <Plus size={16} /> Add an address
++          </button>
++        </section>
++      ) : (
++        <div className="acct-addrs">
++          {addresses.map((addr, i) => (
++            <article key={addr.id} className="acct-addr acct-in" style={{ ["--d" as string]: Math.min(i, 8) }}>
++              {addr.isDefault && <span className="acct-stamp">Default</span>}
++              <div className="nm">{addr.fullName}</div>
++              <p>
++                {addr.address}, {addr.city}
++                {addr.postalCode ? `, ${addr.postalCode}` : ""}, {addr.country}
++              </p>
++              <p className="ph">{addr.phone}</p>
++              <div className="foot">
++                <button onClick={() => deleteAddress(addr.id)} className="acct-iconbtn" aria-label="Delete address">
++                  <Trash2 size={16} />
++                </button>
++              </div>
++            </article>
++          ))}
++          {!isAdding && (
++            <button onClick={() => setIsAdding(true)} className="acct-addr-add">
++              <span className="plus"><Plus size={20} /></span>
++              <span>Add a new address</span>
++            </button>
++          )}
++        </div>
++      )}
++    </div>
++  );
++}
+diff --git a/app/(shop)/account/layout.tsx b/app/(shop)/account/layout.tsx
+index 8cd1d34..c35b72a 100644
+--- a/app/(shop)/account/layout.tsx
++++ b/app/(shop)/account/layout.tsx
+@@ -1,20 +1,18 @@
+-
+-import { auth } from "@/lib/auth";
+-import { redirect } from "next/navigation";
+-import ClientLayout from "./ClientLayout";
+-
+-export default async function AccountLayout({
+-  children,
+-}: {
+-  children: React.ReactNode;
+-}) {
+-  const session = await auth();
+-  if (!session?.user) redirect("/login?callbackUrl=/account");
+-
+-  return (
+-    <div className="min-h-screen bg-[#161A35]">
+-      <ClientLayout>{children}</ClientLayout>
+-    </div>
+-  );
+-}
+-
+\ No newline at end of file
++import { auth } from "@/lib/auth";
++import { redirect } from "next/navigation";
++import ClientLayout from "./ClientLayout";
++
++export default async function AccountLayout({
++  children,
++}: {
++  children: React.ReactNode;
++}) {
++  const session = await auth();
++  if (!session?.user) redirect("/login?callbackUrl=/account");
++
++  return (
++    <ClientLayout user={{ name: session.user.name ?? null, email: session.user.email ?? null }}>
++      {children}
++    </ClientLayout>
++  );
++}
+diff --git a/app/(shop)/account/orders/[id]/page.tsx b/app/(shop)/account/orders/[id]/page.tsx
+index b774288..cc572bb 100644
+--- a/app/(shop)/account/orders/[id]/page.tsx
++++ b/app/(shop)/account/orders/[id]/page.tsx
+@@ -1,380 +1,326 @@
+-"use client";
+-
+-import { useState, useEffect } from "react";
+-import { useParams, useRouter } from "next/navigation";
+-import Link from "next/link";
+-import { formatPrice as formatPrice, formatDate } from "@/lib/utils";
+-import {
+-  Package,
+-  MapPin,
+-  Loader2,
+-  ArrowLeft,
+-  Check,
+-  X,
+-  Download,
+-  AlertCircle,
+-} from "lucide-react";
+-import { toast } from "sonner";
+-
+-interface OrderItem {
+-  id: string;
+-  productName: string;
+-  variantName?: string;
+-  unitPrice: number;
+-  quantity: number;
+-  totalPrice: number;
+-}
+-
+-interface StatusHistory {
+-  id: string;
+-  status: string;
+-  note?: string;
+-  createdAt: string;
+-}
+-
+-interface Order {
+-  id: string;
+-  orderNumber: string;
+-  status: string;
+-  paymentMethod: string;
+-  paymentStatus: string;
+-  subtotal: number;
+-  shippingCost: number;
+-  discount: number;
+-  total: number;
+-  createdAt: string;
+-  items: OrderItem[];
+-  address: {
+-    fullName: string;
+-    phone: string;
+-    address: string;
+-    city: string;
+-    country: string;
+-    postalCode: string;
+-  };
+-  statusHistory: StatusHistory[];
+-}
+-
+-const STATUS_FLOW = ["PENDING", "CONFIRMED", "PROCESSING", "SHIPPED", "DELIVERED"];
+-
+-const STATUS_STYLES: Record<string, string> = {
+-  PENDING: "bg-[#C8FF1F]/10 text-[#C8FF1F]",
+-  CONFIRMED: "bg-[#C9C6D6]/10 text-[#C9C6D6]",
+-  PROCESSING: "bg-[#C9C6D6]/10 text-[#C9C6D6]",
+-  SHIPPED: "bg-cyan-500/10 text-cyan-400",
+-  DELIVERED: "bg-[#C8FF1F]/10 text-[#C8FF1F]",
+-  CANCELLED: "bg-red-500/10 text-red-400",
+-  REFUNDED: "bg-[#101329] text-[#C9C6D6]",
+-};
+-
+-export default function OrderDetailPage() {
+-  const params = useParams();
+-  const router = useRouter();
+-  const orderId = params.id as string;
+-
+-  const [order, setOrder] = useState<Order | null>(null);
+-  const [isLoading, setIsLoading] = useState(true);
+-  const [isCancelling, setIsCancelling] = useState(false);
+-  const [showCancelModal, setShowCancelModal] = useState(false);
+-  const [cancelReason, setCancelReason] = useState("");
+-  const [error, setError] = useState("");
+-
+-  useEffect(() => {
+-    fetchOrder();
+-  }, []);
+-
+-  async function fetchOrder() {
+-    setIsLoading(true);
+-    const res = await fetch(`/api/orders/${orderId}`);
+-    const data = await res.json();
+-    if (data.success) setOrder(data.data);
+-    setIsLoading(false);
+-  }
+-
+-  function handleCancelClick() {
+-    const orderAge = Date.now() - new Date(order!.createdAt).getTime();
+-    if (orderAge > 2 * 60 * 60 * 1000) {
+-      toast.error("Customers can cancel their order within 2 hours after placing it. Once this 2-hour window has passed, the order is finalized and cannot be canceled or refunded under any circumstances.", { duration: 6000 });
+-      return;
+-    }
+-    setShowCancelModal(true);
+-  }
+-
+-  async function confirmCancel() {
+-    if (!cancelReason) {
+-      toast.error("Please select a reason for cancellation");
+-      return;
+-    }
+-
+-    setIsCancelling(true);
+-    setError("");
+-
+-    const res = await fetch(`/api/orders/${orderId}/cancel`, { 
+-      method: "POST",
+-      headers: { "Content-Type": "application/json" },
+-      body: JSON.stringify({ reason: cancelReason })
+-    });
+-    const data = await res.json();
+-
+-    if (res.ok) {
+-      toast.success("Order cancelled successfully");
+-      setShowCancelModal(false);
+-      fetchOrder();
+-    } else {
+-      setError(data.error || "Failed to cancel order");
+-    }
+-
+-    setIsCancelling(false);
+-  }
+-
+-  function handleDownloadInvoice() {
+-    window.open(`/api/orders/${orderId}/invoice`, "_blank");
+-  }
+-
+-  if (isLoading) {
+-    return (
+-      <div className="flex items-center justify-center h-48">
+-        <Loader2 className="w-8 h-8 text-[#C8FF1F] animate-spin" />
+-      </div>
+-    );
+-  }
+-
+-  if (!order) {
+-    return (
+-      <div className="bg-[#1D2244] rounded-2xl border border-[rgba(201,198,214,0.14)] p-8 text-center">
+-        <p className="text-[#C9C6D6]">Order not found.</p>
+-      </div>
+-    );
+-  }
+-
+-  const currentStatusIndex = STATUS_FLOW.indexOf(order.status);
+-  const isCancelled = order.status === "CANCELLED";
+-
+-  // Cancel available only within 2 hours
+-  const orderAge = Date.now() - new Date(order.createdAt).getTime();
+-  const isPastCancelWindow = orderAge > 2 * 60 * 60 * 1000;
+-  const canCancel = order.status === "PENDING";
+-
+-  return (
+-    <div className="space-y-6">
+-      <Link
+-        href="/account/orders"
+-        className="inline-flex items-center gap-2 text-[#C9C6D6] hover:text-[#C9C6D6] text-sm transition-colors"
+-      >
+-        <ArrowLeft className="w-4 h-4" />
+-        Back to Orders
+-      </Link>
+-
+-      {error && (
+-        <div className="p-3 bg-red-500/10 border border-red-500/20 rounded-lg flex items-center gap-2">
+-          <AlertCircle className="w-4 h-4 text-red-400" />
+-          <p className="text-red-400 text-sm">{error}</p>
+-        </div>
+-      )}
+-
+-      <div className="bg-[#1D2244] rounded-2xl border border-[rgba(201,198,214,0.14)] p-6">
+-        <div className="flex items-center justify-between flex-wrap gap-3 mb-6">
+-          <div>
+-            <p className="text-[#C9C6D6] text-sm">Order Number</p>
+-            <p className="text-[#C9C6D6] font-bold font-mono text-lg">
+-              {order.orderNumber}
+-            </p>
+-            <p className="text-[#9995AD] text-xs mt-1">
+-              Placed on {formatDate(new Date(order.createdAt))}
+-            </p>
+-          </div>
+-          <span
+-            className={`text-sm font-medium px-3 py-1.5 rounded-full ${
+-              STATUS_STYLES[order.status] || "bg-[#101329] text-[#C9C6D6]"
+-            }`}
+-          >
+-            {order.status}
+-          </span>
+-        </div>
+-
+-        {/* Status Timeline */}
+-        {!isCancelled && (
+-          <div className="mb-8">
+-            <div className="flex items-center justify-between">
+-              {STATUS_FLOW.map((status, index) => {
+-                const isDone = index <= currentStatusIndex;
+-                return (
+-                  <div key={status} className="flex items-center flex-1">
+-                    <div className="flex flex-col items-center">
+-                      <div
+-                        className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors ${
+-                          isDone ? "bg-[#C8FF1F] text-[#161A35]" : "bg-[#101329] text-[#9995AD]"
+-                        }`}
+-                      >
+-                        {isDone ? <Check className="w-4 h-4" /> : index + 1}
+-                      </div>
+-                      <span
+-                        className={`text-[10px] sm:text-xs mt-1.5 text-center ${
+-                          isDone ? "text-[#C9C6D6]" : "text-[#9995AD]"
+-                        }`}
+-                      >
+-                        {status}
+-                      </span>
+-                    </div>
+-                    {index < STATUS_FLOW.length - 1 && (
+-                      <div
+-                        className={`flex-1 h-0.5 mx-1 ${
+-                          index < currentStatusIndex ? "bg-[#C8FF1F]" : "bg-[#101329]"
+-                        }`}
+-                      />
+-                    )}
+-                  </div>
+-                );
+-              })}
+-            </div>
+-          </div>
+-        )}
+-
+-        {isCancelled && (
+-          <div className="mb-8 p-4 bg-red-500/10 border border-red-500/20 rounded-xl flex items-center gap-2">
+-            <X className="w-4 h-4 text-red-400" />
+-            <p className="text-red-400 text-sm">This order has been cancelled.</p>
+-          </div>
+-        )}
+-
+-        {/* Items */}
+-        <div className="mb-6">
+-          <div className="flex items-center gap-2 mb-3">
+-            <Package className="w-4 h-4 text-[#C8FF1F]" />
+-            <h3 className="text-[#C9C6D6] font-bold text-sm">Items</h3>
+-          </div>
+-          <div className="space-y-3">
+-            {order.items.map((item) => (
+-              <div key={item.id} className="flex items-center justify-between text-sm">
+-                <div>
+-                  <p className="text-[#C9C6D6]">{item.productName}</p>
+-                  {item.variantName && (
+-                    <p className="text-[#9995AD] text-xs">{item.variantName}</p>
+-                  )}
+-                  <p className="text-[#9995AD] text-xs">
+-  Qty: {item.quantity} × {formatPrice(item.unitPrice)}
+-</p>
+-                </div>
+-                <p className="text-[#C9C6D6] font-medium">{formatPrice(item.totalPrice)}</p>
+-              </div>
+-            ))}
+-          </div>
+-
+-          <div className="space-y-2 pt-4 mt-4 border-t border-[rgba(201,198,214,0.14)]">
+-            <div className="flex items-center justify-between text-sm">
+-              <span className="text-[#C9C6D6]">Subtotal</span>
+-              <span className="text-[#C9C6D6]">{formatPrice(order.subtotal)}</span>
+-            </div>
+-            <div className="flex items-center justify-between text-sm">
+-              <span className="text-[#C9C6D6]">Shipping</span>
+-              <span className={order.shippingCost === 0 ? "text-[#C8FF1F]" : "text-[#C9C6D6]"}>
+-                {order.shippingCost === 0 ? "Free" : formatPrice(order.shippingCost)}
+-              </span>
+-            </div>
+-            {order.discount > 0 && (
+-              <div className="flex items-center justify-between text-sm">
+-                <span className="text-[#C9C6D6]">Discount</span>
+-                <span className="text-[#C8FF1F]">-{formatPrice(order.discount)}</span>
+-              </div>
+-            )}
+-            <div className="flex items-center justify-between pt-2 border-t border-[rgba(201,198,214,0.14)]">
+-              <span className="text-[#C9C6D6] font-medium">Total</span>
+-              <span className="text-[#C9C6D6] font-bold text-lg">
+-                {formatPrice(order.total)}
+-              </span>
+-            </div>
+-          </div>
+-        </div>
+-
+-        {/* Address */}
+-        <div className="mb-6">
+-          <div className="flex items-center gap-2 mb-2">
+-            <MapPin className="w-4 h-4 text-[#C8FF1F]" />
+-            <h3 className="text-[#C9C6D6] font-bold text-sm">Shipping Address</h3>
+-          </div>
+-          <p className="text-[#C9C6D6] text-sm">{order.address.fullName}</p>
+-          <p className="text-[#C9C6D6] text-sm">
+-            {order.address.address}, {order.address.city},{" "}
+-            {order.address.country} - {order.address.postalCode}
+-          </p>
+-          <p className="text-[#C9C6D6] text-sm">{order.address.phone}</p>
+-        </div>
+-
+-        {/* Actions */}
+-        <div className="flex flex-wrap gap-3 pt-4 border-t border-[rgba(201,198,214,0.14)]">
+-          <button
+-            onClick={handleDownloadInvoice}
+-            className="flex items-center justify-center gap-2 border border-[rgba(201,198,214,0.14)] hover:border-zinc-500 text-[#C9C6D6] hover:text-[#C9C6D6] font-medium py-2.5 px-5 rounded-xl text-sm transition-colors w-full sm:w-auto"
+-          >
+-            <Download className="w-4 h-4" />
+-            Download Invoice
+-          </button>
+-
+-          {canCancel && (
+-            <button
+-              onClick={handleCancelClick}
+-              disabled={isCancelling}
+-              className={`flex items-center gap-2 border border-red-500/30 text-red-400 hover:bg-red-500/10 font-medium py-2.5 px-5 rounded-xl text-sm transition-colors ${isPastCancelWindow ? 'opacity-50 cursor-not-allowed' : 'disabled:opacity-50'}`}
+-            >
+-              {isCancelling ? (
+-                <Loader2 className="w-4 h-4 animate-spin" />
+-              ) : (
+-                <X className="w-4 h-4" />
+-              )}
+-              Cancel Order
+-            </button>
+-          )}
+-        </div>
+-      </div>
+-
+-      {/* Cancel Reason Modal */}
+-      {showCancelModal && (
+-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#161A35]/85 backdrop-blur-sm">
+-          <div className="bg-[#1D2244] border border-[rgba(201,198,214,0.14)] rounded-2xl p-6 w-full max-w-md shadow-2xl relative">
+-            <button
+-              onClick={() => setShowCancelModal(false)}
+-              className="absolute top-4 right-4 text-[#C9C6D6] hover:text-[#C9C6D6] transition-colors"
+-            >
+-              <X className="w-5 h-5" />
+-            </button>
+-            <h3 className="text-xl font-bold text-[#C9C6D6] mb-2">Cancel Order</h3>
+-            <p className="text-[#C9C6D6] text-sm mb-6">Please tell us why you are cancelling this order.</p>
+-            
+-            <div className="space-y-3 mb-6">
+-              {["Found a better price elsewhere", "Changed my mind", "Ordered by mistake", "Shipping time is too long", "Other"].map((reason) => (
+-                <label key={reason} className="flex items-center gap-3 p-3 border border-[rgba(201,198,214,0.14)] rounded-xl cursor-pointer hover:bg-[#1D2244]/[0.02] transition-colors">
+-                  <input
+-                    type="radio"
+-                    name="cancelReason"
+-                    value={reason}
+-                    checked={cancelReason === reason}
+-                    onChange={(e) => setCancelReason(e.target.value)}
+-                    className="w-4 h-4 accent-[#C8FF1F] bg-transparent border-[rgba(201,198,214,0.14)]"
+-                  />
+-                  <span className="text-[#C9C6D6] text-sm">{reason}</span>
+-                </label>
+-              ))}
+-            </div>
+-
+-            <div className="flex gap-3">
+-              <button
+-                onClick={() => setShowCancelModal(false)}
+-                className="flex-1 py-3 text-sm font-medium text-[#C9C6D6] border border-[rgba(201,198,214,0.14)] rounded-xl hover:bg-[#1D2244]/[0.02] transition-colors"
+-              >
+-                Keep Order
+-              </button>
+-              <button
+-                onClick={confirmCancel}
+-                disabled={isCancelling || !cancelReason}
+-                className="flex-1 flex items-center justify-center gap-2 py-3 text-sm font-bold text-white bg-red-600 hover:bg-red-700 disabled:opacity-50 rounded-xl transition-colors"
+-              >
+-                {isCancelling ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
+-                Confirm Cancel
+-              </button>
+-            </div>
+-          </div>
+-        </div>
+-      )}
+-    </div>
+-  );
+-}
+\ No newline at end of file
++"use client";
++
++import { useState, useEffect } from "react";
++import { useParams, useRouter } from "next/navigation";
++import Link from "next/link";
++import { formatPrice as formatPrice, formatDate } from "@/lib/utils";
++import {
++  Loader2,
++  ArrowLeft,
++  Check,
++  X,
++  Download,
++  AlertCircle,
++} from "lucide-react";
++import { toast } from "sonner";
++
++interface OrderItem {
++  id: string;
++  productName: string;
++  variantName?: string;
++  unitPrice: number;
++  quantity: number;
++  totalPrice: number;
++}
++
++interface StatusHistory {
++  id: string;
++  status: string;
++  note?: string;
++  createdAt: string;
++}
++
++interface Order {
++  id: string;
++  orderNumber: string;
++  status: string;
++  paymentMethod: string;
++  paymentStatus: string;
++  subtotal: number;
++  shippingCost: number;
++  discount: number;
++  total: number;
++  createdAt: string;
++  items: OrderItem[];
++  address: {
++    fullName: string;
++    phone: string;
++    address: string;
++    city: string;
++    country: string;
++    postalCode: string;
++  };
++  statusHistory: StatusHistory[];
++}
++
++const STATUS_FLOW = ["PENDING", "CONFIRMED", "PROCESSING", "SHIPPED", "DELIVERED"];
++
++export default function OrderDetailPage() {
++  const params = useParams();
++  const router = useRouter();
++  const orderId = params.id as string;
++
++  const [order, setOrder] = useState<Order | null>(null);
++  const [isLoading, setIsLoading] = useState(true);
++  const [isCancelling, setIsCancelling] = useState(false);
++  const [showCancelModal, setShowCancelModal] = useState(false);
++  const [cancelReason, setCancelReason] = useState("");
++  const [error, setError] = useState("");
++
++  useEffect(() => {
++    fetchOrder();
++  }, []);
++
++  async function fetchOrder() {
++    setIsLoading(true);
++    const res = await fetch(`/api/orders/${orderId}`);
++    const data = await res.json();
++    if (data.success) setOrder(data.data);
++    setIsLoading(false);
++  }
++
++  function handleCancelClick() {
++    const orderAge = Date.now() - new Date(order!.createdAt).getTime();
++    if (orderAge > 2 * 60 * 60 * 1000) {
++      toast.error("Customers can cancel their order within 2 hours after placing it. Once this 2-hour window has passed, the order is finalized and cannot be canceled or refunded under any circumstances.", { duration: 6000 });
++      return;
++    }
++    setShowCancelModal(true);
++  }
++
++  async function confirmCancel() {
++    if (!cancelReason) {
++      toast.error("Please select a reason for cancellation");
++      return;
++    }
++
++    setIsCancelling(true);
++    setError("");
++
++    const res = await fetch(`/api/orders/${orderId}/cancel`, { 
++      method: "POST",
++      headers: { "Content-Type": "application/json" },
++      body: JSON.stringify({ reason: cancelReason })
++    });
++    const data = await res.json();
++
++    if (res.ok) {
++      toast.success("Order cancelled successfully");
++      setShowCancelModal(false);
++      fetchOrder();
++    } else {
++      setError(data.error || "Failed to cancel order");
++    }
++
++    setIsCancelling(false);
++  }
++
++  function handleDownloadInvoice() {
++    window.open(`/api/orders/${orderId}/invoice`, "_blank");
++  }
++
++  if (isLoading) {
++    return (
++      <div className="acct-stack">
++        <div className="acct-skel" style={{ height: 22, width: 120 }} />
++        <div className="acct-skel" style={{ height: 460 }} />
++      </div>
++    );
++  }
++
++  if (!order) {
++    return (
++      <section className="acct-card acct-empty">
++        <div className="badge-ic"><X size={34} /></div>
++        <h3>
++          Order <em>not found.</em>
++        </h3>
++        <p>We couldn’t find that order on your account.</p>
++        <Link href="/account/orders" className="btn-paper">Back to orders</Link>
++      </section>
++    );
++  }
++
++  const currentStatusIndex = STATUS_FLOW.indexOf(order.status);
++  const isCancelled = order.status === "CANCELLED";
++
++  // Cancel available only within 2 hours
++  const orderAge = Date.now() - new Date(order.createdAt).getTime();
++  const isPastCancelWindow = orderAge > 2 * 60 * 60 * 1000;
++  const canCancel = order.status === "PENDING";
++
++  return (
++    <div className="acct-stack">
++      <Link href="/account/orders" className="acct-back-link">
++        <ArrowLeft size={16} />
++        All orders
++      </Link>
++
++      {error && (
++        <div className="acct-banner err" role="alert">
++          <AlertCircle size={17} />
++          <span>{error}</span>
++        </div>
++      )}
++
++      <div className="acct-receipt-wrap">
++        <section className="acct-receipt">
++          <div className="top">
++            <div>
++              <p className="eyebrow">Order number</p>
++              <div className="no">{order.orderNumber}</div>
++              <p className="date">Placed on {formatDate(new Date(order.createdAt))}</p>
++            </div>
++            <span className="acct-pill" data-status={order.status}>{order.status.toLowerCase()}</span>
++          </div>
++
++          {isCancelled ? (
++            <div className="acct-stamp-cancel">Cancelled</div>
++          ) : (
++            <ol className="acct-steps" aria-label="Order progress">
++              {STATUS_FLOW.map((status, index) => {
++                const done = index < currentStatusIndex;
++                const cur = index === currentStatusIndex;
++                return (
++                  <li key={status} className={`st ${done ? "done" : ""} ${cur ? "cur" : ""}`}>
++                    <span className="dot">{index <= currentStatusIndex ? <Check size={15} /> : index + 1}</span>
++                    <span className="lb">{status.toLowerCase()}</span>
++                  </li>
++                );
++              })}
++            </ol>
++          )}
++
++          <p className="acct-sub">Items</p>
++          <div>
++            {order.items.map((item) => (
++              <div key={item.id} className="acct-line">
++                <span>
++                  {item.productName}
++                  {item.variantName && <span className="sm">{item.variantName}</span>}
++                  <span className="sm">
++                    Qty {item.quantity} × {formatPrice(item.unitPrice)}
++                  </span>
++                </span>
++                <span className="lead" />
++                <span className="v">{formatPrice(item.totalPrice)}</span>
++              </div>
++            ))}
++          </div>
++
++          <div className="acct-totals">
++            <div className="acct-line">
++              <span style={{ color: "var(--dim)" }}>Subtotal</span>
++              <span className="lead" />
++              <span className="v">{formatPrice(order.subtotal)}</span>
++            </div>
++            <div className="acct-line">
++              <span style={{ color: "var(--dim)" }}>Shipping</span>
++              <span className="lead" />
++              <span className="v" style={order.shippingCost === 0 ? { color: "var(--ok)" } : undefined}>
++                {order.shippingCost === 0 ? "Free" : formatPrice(order.shippingCost)}
++              </span>
++            </div>
++            {order.discount > 0 && (
++              <div className="acct-line">
++                <span style={{ color: "var(--dim)" }}>Discount</span>
++                <span className="lead" />
++                <span className="v" style={{ color: "var(--ok)" }}>-{formatPrice(order.discount)}</span>
++              </div>
++            )}
++            <div className="acct-total">
++              <span className="k">Total</span>
++              <span className="v">{formatPrice(order.total)}</span>
++            </div>
++          </div>
++
++          <div className="acct-two">
++            <div>
++              <p className="acct-sub">Delivering to</p>
++              <p className="nm serif">{order.address.fullName}</p>
++              <p>
++                {order.address.address}, {order.address.city}, {order.address.country}
++                {order.address.postalCode ? ` – ${order.address.postalCode}` : ""}
++              </p>
++              <p>{order.address.phone}</p>
++            </div>
++            <div>
++              <p className="acct-sub">Payment</p>
++              <p className="nm serif" style={{ textTransform: "capitalize" }}>
++                {String(order.paymentMethod || "").replace(/_/g, " ").toLowerCase()}
++              </p>
++              <p style={{ textTransform: "capitalize", color: "var(--dim)" }}>
++                {String(order.paymentStatus || "").replace(/_/g, " ").toLowerCase()}
++              </p>
++            </div>
++          </div>
++
++          <div className="acct-actions" style={{ marginTop: 30, paddingTop: 24, borderTop: "1px dashed var(--i30)" }}>
++            <button onClick={handleDownloadInvoice} className="btn-paper-ghost">
++              <Download size={16} />
++              Download invoice
++            </button>
++
++            {canCancel && (
++              <button
++                onClick={handleCancelClick}
++                disabled={isCancelling}
++                className="btn-paper-ghost danger"
++                style={isPastCancelWindow ? { opacity: 0.55 } : undefined}
++              >
++                {isCancelling ? <Loader2 size={16} className="animate-spin" /> : <X size={16} />}
++                Cancel order
++              </button>
++            )}
++          </div>
++        </section>
++      </div>
++
++      {/* Cancel Reason Modal */}
++      {showCancelModal && (
++        <div className="acct-modal-bg" role="dialog" aria-modal="true" aria-labelledby="cancel-title">
++          <div className="acct-modal">
++            <button onClick={() => setShowCancelModal(false)} className="acct-iconbtn x" aria-label="Close">
++              <X size={16} />
++            </button>
++            <p className="eyebrow">Before you go</p>
++            <h3 id="cancel-title">
++              Cancel this <em>order?</em>
++            </h3>
++            <p>Please tell us why you are cancelling this order.</p>
++
++            <div style={{ marginBottom: 22 }}>
++              {["Found a better price elsewhere", "Changed my mind", "Ordered by mistake", "Shipping time is too long", "Other"].map((reason) => (
++                <label key={reason} className="acct-opt">
++                  <input
++                    type="radio"
++                    name="cancelReason"
++                    value={reason}
++                    checked={cancelReason === reason}
++                    onChange={(e) => setCancelReason(e.target.value)}
++                  />
++                  <span>{reason}</span>
++                </label>
++              ))}
++            </div>
++
++            <div className="acct-actions" style={{ marginTop: 0 }}>
++              <button onClick={() => setShowCancelModal(false)} className="btn-paper-ghost" style={{ flex: 1 }}>
++                Keep order
++              </button>
++              <button
++                onClick={confirmCancel}
++                disabled={isCancelling || !cancelReason}
++                className="btn-paper danger"
++                style={{ flex: 1 }}
++              >
++                {isCancelling ? <Loader2 size={16} className="animate-spin" /> : null}
++                Confirm cancel
++              </button>
++            </div>
++          </div>
++        </div>
++      )}
++    </div>
++  );
++}
+diff --git a/app/(shop)/account/orders/page.tsx b/app/(shop)/account/orders/page.tsx
+index c17ddee..c93a0ea 100644
+--- a/app/(shop)/account/orders/page.tsx
++++ b/app/(shop)/account/orders/page.tsx
+@@ -1,108 +1,80 @@
+-"use client";
+-
+-import { useState, useEffect } from "react";
+-import Link from "next/link";
+-import { Package, ChevronRight, Loader2 } from "lucide-react";
+-import { formatPrice, formatDate } from "@/lib/utils";
+-
+-interface Order {
+-  id: string;
+-  orderNumber: string;
+-  status: string;
+-  total: number;
+-  createdAt: string;
+-  items: { id: string }[];
+-}
+-
+-const STATUS_STYLES: Record<string, string> = {
+-  PENDING: "bg-[#C8FF1F]/10 text-[#C8FF1F]",
+-  CONFIRMED: "bg-[#C9C6D6]/10 text-[#C9C6D6]",
+-  PROCESSING: "bg-[#C9C6D6]/10 text-[#C9C6D6]",
+-  SHIPPED: "bg-cyan-500/10 text-cyan-400",
+-  DELIVERED: "bg-[#C8FF1F]/10 text-[#C8FF1F]",
+-  CANCELLED: "bg-red-500/10 text-red-400",
+-  REFUNDED: "bg-[#101329] text-[#C9C6D6]",
+-};
+-
+-export default function OrdersPage() {
+-  const [orders, setOrders] = useState<Order[]>([]);
+-  const [isLoading, setIsLoading] = useState(true);
+-
+-  useEffect(() => {
+-    fetch("/api/account/orders")
+-      .then((r) => r.json())
+-      .then((data) => {
+-        if (data.success) setOrders(data.data);
+-        setIsLoading(false);
+-      });
+-  }, []);
+-
+-  if (isLoading) {
+-    return (
+-      <div className="flex items-center justify-center h-48">
+-        <Loader2 className="w-8 h-8 text-[#C8FF1F] animate-spin" />
+-      </div>
+-    );
+-  }
+-
+-  return (
+-    <div className="bg-[#1D2244] rounded-2xl border border-[rgba(201,198,214,0.14)] p-6">
+-      <h2 className="text-lg font-bold text-[#C9C6D6] mb-6">My Orders</h2>
+-
+-      {orders.length === 0 ? (
+-        <div className="text-center py-16">
+-          <Package className="w-16 h-16 text-[#9995AD] mx-auto mb-4" />
+-          <p className="text-[#C9C6D6] text-lg mb-2">No orders yet</p>
+-          <p className="text-[#9995AD] text-sm mb-6">
+-            When you place an order, it will appear here.
+-          </p>
+-          <Link
+-            href="/products"
+-            className="inline-flex items-center gap-2 bg-[#C8FF1F] hover:bg-[#B4EA10] text-[#161A35] font-bold py-2.5 px-6 rounded-full text-sm transition-colors hover:shadow-sps-glow"
+-          >
+-            Start Shopping
+-          </Link>
+-        </div>
+-      ) : (
+-        <div className="space-y-3">
+-          {orders.map((order) => (
+-            <Link
+-              key={order.id}
+-              href={`/account/orders/${order.id}`}
+-              className="flex items-center justify-between p-4 bg-[#101329] hover:bg-[#101329]/70 border border-[rgba(201,198,214,0.14)] rounded-xl transition-colors"
+-            >
+-              <div className="flex items-center gap-4">
+-                <div className="w-10 h-10 bg-[#C8FF1F]/10 rounded-xl flex items-center justify-center shrink-0">
+-                  <Package className="w-5 h-5 text-[#C8FF1F]" />
+-                </div>
+-                <div>
+-                  <p className="text-[#C9C6D6] font-medium text-sm font-mono">
+-                    {order.orderNumber}
+-                  </p>
+-                  <p className="text-[#9995AD] text-xs mt-0.5 truncate">
+-                    {formatDate(new Date(order.createdAt))} • {order.items.length} item
+-                    {order.items.length > 1 ? "s" : ""}
+-                  </p>
+-                </div>
+-              </div>
+-
+-              <div className="flex items-center gap-4">
+-                <span
+-                  className={`hidden sm:inline-block text-xs font-medium px-2.5 py-1 rounded-full ${
+-                    STATUS_STYLES[order.status] || "bg-[#101329] text-[#C9C6D6]"
+-                  }`}
+-                >
+-                  {order.status}
+-                </span>
+-                <p className="text-[#C9C6D6] font-bold text-sm hidden sm:block">
+-                  {formatPrice(order.total)}
+-                </p>
+-                <ChevronRight className="w-4 h-4 text-[#9995AD]" />
+-              </div>
+-            </Link>
+-          ))}
+-        </div>
+-      )}
+-    </div>
+-  );
+-}
+\ No newline at end of file
++"use client";
++
++import { useState, useEffect } from "react";
++import Link from "next/link";
++import { Package, ChevronRight, ArrowRight } from "lucide-react";
++import { formatPrice, formatDate } from "@/lib/utils";
++
++interface Order {
++  id: string;
++  orderNumber: string;
++  status: string;
++  total: number;
++  createdAt: string;
++  items: { id: string }[];
++}
++
++export default function OrdersPage() {
++  const [orders, setOrders] = useState<Order[]>([]);
++  const [isLoading, setIsLoading] = useState(true);
++
++  useEffect(() => {
++    fetch("/api/account/orders")
++      .then((r) => r.json())
++      .then((data) => {
++        if (data.success) setOrders(data.data);
++        setIsLoading(false);
++      })
++      .catch(() => setIsLoading(false));
++  }, []);
++
++  if (isLoading) {
++    return (
++      <div className="acct-orders">
++        {[0, 1, 2].map((i) => (
++          <div key={i} className="acct-skel" style={{ height: 82 }} />
++        ))}
++      </div>
++    );
++  }
++
++  if (orders.length === 0) {
++    return (
++      <section className="acct-card acct-empty">
++        <div className="badge-ic"><Package size={34} /></div>
++        <h3>
++          No orders <em>yet.</em>
++        </h3>
++        <p>When you place an order, it will appear here, ready to track.</p>
++        <Link href="/products" className="btn-paper">
++          Start shopping <ArrowRight size={16} />
++        </Link>
++      </section>
++    );
++  }
++
++  return (
++    <div className="acct-orders">
++      {orders.map((order, i) => (
++        <Link
++          key={order.id}
++          href={`/account/orders/${order.id}`}
++          className="acct-order acct-in"
++          style={{ ["--d" as string]: Math.min(i, 8) }}
++        >
++          <span className="ico"><Package size={20} /></span>
++          <div>
++            <div className="no">{order.orderNumber}</div>
++            <div className="meta">
++              {formatDate(new Date(order.createdAt))} · {order.items.length} item
++              {order.items.length > 1 ? "s" : ""}
++            </div>
++          </div>
++          <span className="st acct-pill" data-status={order.status}>{order.status.toLowerCase()}</span>
++          <span className="amt">{formatPrice(order.total)}</span>
++          <ChevronRight size={18} className="chev" />
++        </Link>
++      ))}
++    </div>
++  );
++}
+diff --git a/app/(shop)/account/page.tsx b/app/(shop)/account/page.tsx
+index 6160109..0feedc8 100644
+--- a/app/(shop)/account/page.tsx
++++ b/app/(shop)/account/page.tsx
+@@ -1,10 +1,126 @@
++"use client";
++
++import { useEffect, useState } from "react";
++import Link from "next/link";
++import { ArrowUpRight, ArrowRight } from "lucide-react";
++import { formatPrice, formatDate } from "@/lib/utils";
++
++interface OrderLite {
++  id: string;
++  orderNumber: string;
++  status: string;
++  total: number;
++  createdAt: string;
++  items: { id: string }[];
++}
++
++async function load<T>(url: string): Promise<T[] | null> {
++  try {
++    const res = await fetch(url, { cache: "no-store" });
++    const json = await res.json();
++    return json.success && Array.isArray(json.data) ? (json.data as T[]) : [];
++  } catch {
++    return null;
++  }
++}
+ 
+ export default function AccountIndex() {
++  const [orders, setOrders] = useState<OrderLite[] | null>(null);
++  const [wishlist, setWishlist] = useState<number | null>(null);
++  const [addresses, setAddresses] = useState<number | null>(null);
++  const [ready, setReady] = useState(false);
++
++  useEffect(() => {
++    let alive = true;
++    (async () => {
++      const [o, w, a] = await Promise.all([
++        load<OrderLite>("/api/account/orders"),
++        load<unknown>("/api/account/wishlist"),
++        load<unknown>("/api/account/addresses"),
++      ]);
++      if (!alive) return;
++      setOrders(o);
++      setWishlist(w ? w.length : null);
++      setAddresses(a ? a.length : null);
++      setReady(true);
++    })();
++    return () => {
++      alive = false;
++    };
++  }, []);
++
++  const latest = orders && orders.length ? orders[0] : null;
++  const num = (n: number | null) => (ready ? (n === null ? "–" : n) : "·");
++
+   return (
+-    <div className="hidden md:flex flex-col items-center justify-center h-64 bg-[#1D2244] rounded-2xl border border-[rgba(201,198,214,0.14)]">
+-      <h2 className="text-xl font-bold text-[#C9C6D6] mb-2">Welcome to your Account</h2>
+-      <p className="text-[#C9C6D6]">Select an option from the sidebar to manage your account.</p>
++    <div className="acct-stack">
++      <div className="acct-stats">
++        <Link href="/account/orders" className="acct-stat">
++          <ArrowUpRight className="go" size={20} />
++          <span className="n">{num(orders ? orders.length : null)}</span>
++          <span className="l">Orders placed</span>
++        </Link>
++        <Link href="/account/wishlist" className="acct-stat">
++          <ArrowUpRight className="go" size={20} />
++          <span className="n">{num(wishlist)}</span>
++          <span className="l">On your wishlist</span>
++        </Link>
++        <Link href="/account/addresses" className="acct-stat">
++          <ArrowUpRight className="go" size={20} />
++          <span className="n">{num(addresses)}</span>
++          <span className="l">Saved addresses</span>
++        </Link>
++      </div>
++
++      <section className="acct-card">
++        <p className="acct-sub">Latest order</p>
++        {!ready ? (
++          <div className="acct-skel" style={{ height: 64 }} />
++        ) : latest ? (
++          <Link href={`/account/orders/${latest.id}`} className="acct-latest">
++            <div>
++              <div className="no">{latest.orderNumber}</div>
++              <div className="meta">
++                {formatDate(new Date(latest.createdAt))} · {latest.items.length} item
++                {latest.items.length === 1 ? "" : "s"} · {formatPrice(latest.total)}
++              </div>
++            </div>
++            <span style={{ display: "inline-flex", alignItems: "center", gap: 14 }}>
++              <span className="acct-pill" data-status={latest.status}>{latest.status.toLowerCase()}</span>
++              <ArrowRight size={18} />
++            </span>
++          </Link>
++        ) : (
++          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 16, flexWrap: "wrap" }}>
++            <p style={{ margin: 0, color: "var(--dim)" }}>
++              <span className="serif" style={{ fontSize: 22, color: "var(--ink)", fontStyle: "italic" }}>
++                Nothing here yet.
++              </span>
++              <br />
++              Your orders will appear on this page once you’ve placed one.
++            </p>
++            <Link href="/products" className="btn-paper sm">Start browsing</Link>
++          </div>
++        )}
++      </section>
++
++      <section>
++        <p className="acct-sub">Jump to</p>
++        <div className="acct-quick">
++          <Link href="/products">
++            <span className="t">Browse the shelves <ArrowUpRight size={18} /></span>
++            <span className="d">Past papers, notes and revision booklets.</span>
++          </Link>
++          <Link href="/track-order">
++            <span className="t">Track an order <ArrowUpRight size={18} /></span>
++            <span className="d">See where your parcel is right now.</span>
++          </Link>
++          <Link href="/contact">
++            <span className="t">Need a hand? <ArrowUpRight size={18} /></span>
++            <span className="d">Talk to us about an order or a product.</span>
++          </Link>
++        </div>
++      </section>
+     </div>
+   );
+ }
+-
+diff --git a/app/(shop)/account/password/page.tsx b/app/(shop)/account/password/page.tsx
+index 104e465..eff30f7 100644
+--- a/app/(shop)/account/password/page.tsx
++++ b/app/(shop)/account/password/page.tsx
+@@ -1,149 +1,119 @@
+-"use client";
+-
+-import { useState } from "react";
+-import { useForm } from "react-hook-form";
+-import { zodResolver } from "@hookform/resolvers/zod";
+-import { z } from "zod";
+-import { Loader2, Lock, Eye, EyeOff } from "lucide-react";
+-
+-const schema = z
+-  .object({
+-    currentPassword: z.string().min(1, "Current password is required"),
+-    newPassword: z.string().min(8, "Must be at least 8 characters"),
+-    confirmPassword: z.string(),
+-  })
+-  .refine((d) => d.newPassword === d.confirmPassword, {
+-    message: "Passwords do not match",
+-    path: ["confirmPassword"],
+-  });
+-
+-type FormData = z.infer<typeof schema>;
+-
+-export default function PasswordPage() {
+-  const [showCurrent, setShowCurrent] = useState(false);
+-  const [showNew, setShowNew] = useState(false);
+-  const [showConfirm, setShowConfirm] = useState(false);
+-  const [isLoading, setIsLoading] = useState(false);
+-  const [success, setSuccess] = useState("");
+-  const [error, setError] = useState("");
+-
+-  const {
+-    register,
+-    handleSubmit,
+-    reset,
+-    formState: { errors },
+-  } = useForm<FormData>({ resolver: zodResolver(schema) });
+-
+-  const onSubmit = async (data: FormData) => {
+-    setIsLoading(true);
+-    setSuccess("");
+-    setError("");
+-
+-    const res = await fetch("/api/account/password", {
+-      method: "POST",
+-      headers: { "Content-Type": "application/json" },
+-      body: JSON.stringify({
+-        currentPassword: data.currentPassword,
+-        newPassword: data.newPassword,
+-      }),
+-    });
+-
+-    const result = await res.json();
+-    if (res.ok) {
+-      setSuccess("Password changed successfully!");
+-      reset();
+-    } else {
+-      setError(result.error || "Something went wrong.");
+-    }
+-    setIsLoading(false);
+-  };
+-
+-  const fields = [
+-    {
+-      name: "currentPassword" as const,
+-      label: "Current Password",
+-      show: showCurrent,
+-      toggle: () => setShowCurrent(!showCurrent),
+-    },
+-    {
+-      name: "newPassword" as const,
+-      label: "New Password",
+-      show: showNew,
+-      toggle: () => setShowNew(!showNew),
+-    },
+-    {
+-      name: "confirmPassword" as const,
+-      label: "Confirm New Password",
+-      show: showConfirm,
+-      toggle: () => setShowConfirm(!showConfirm),
+-    },
+-  ];
+-
+-  return (
+-    <div className="bg-[#1D2244] rounded-2xl border border-[rgba(201,198,214,0.14)] p-6">
+-      <div className="flex items-center gap-3 mb-6">
+-        <div className="w-10 h-10 bg-[#C8FF1F]/10 rounded-full flex items-center justify-center">
+-          <Lock className="w-5 h-5 text-[#C8FF1F]" />
+-        </div>
+-        <h2 className="text-lg font-bold text-[#C9C6D6]">Change Password</h2>
+-      </div>
+-
+-      {success && (
+-        <div className="mb-4 p-3 bg-[#C8FF1F]/10 border border-[#C8FF1F]/20 rounded-lg">
+-          <p className="text-[#C8FF1F] text-sm">{success}</p>
+-        </div>
+-      )}
+-      {error && (
+-        <div className="mb-4 p-3 bg-red-500/10 border border-red-500/20 rounded-lg">
+-          <p className="text-red-400 text-sm">{error}</p>
+-        </div>
+-      )}
+-
+-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+-        {fields.map(({ name, label, show, toggle }) => (
+-          <div key={name}>
+-            <label className="block text-sm font-medium text-[#C9C6D6] mb-1">
+-              {label}
+-            </label>
+-            <div className="relative">
+-              <input
+-                {...register(name)}
+-                type={show ? "text" : "password"}
+-                className="w-full bg-[#161A35] border border-[rgba(201,198,214,0.14)] rounded-lg px-4 py-3 pr-12 text-[#C9C6D6] placeholder-[#9995AD] focus:outline-none focus:border-[#C8FF1F] focus:shadow-sps-glow-sm transition-colors"
+-              />
+-              <button
+-                type="button"
+-                onClick={toggle}
+-                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#C9C6D6] hover:text-[#C9C6D6]"
+-              >
+-                {show ? (
+-                  <EyeOff className="w-5 h-5" />
+-                ) : (
+-                  <Eye className="w-5 h-5" />
+-                )}
+-              </button>
+-            </div>
+-            {errors[name] && (
+-              <p className="text-red-400 text-xs mt-1">
+-                {errors[name]?.message}
+-              </p>
+-            )}
+-          </div>
+-        ))}
+-
+-        <button
+-          type="submit"
+-          disabled={isLoading}
+-          className="flex items-center justify-center gap-2 bg-[#C8FF1F] hover:bg-[#B4EA10] disabled:opacity-50 text-[#161A35] font-bold py-3 px-6 rounded-full hover:shadow-sps-glow transition-colors w-full sm:w-auto"
+-        >
+-          {isLoading ? (
+-            <Loader2 className="w-4 h-4 animate-spin" />
+-          ) : (
+-            <Lock className="w-4 h-4" />
+-          )}
+-          Update Password
+-        </button>
+-      </form>
+-    </div>
+-  );
+-}
+\ No newline at end of file
++"use client";
++
++import { useState } from "react";
++import { useForm } from "react-hook-form";
++import { zodResolver } from "@hookform/resolvers/zod";
++import { z } from "zod";
++import { Loader2, Lock, Eye, EyeOff, CheckCircle2, AlertCircle } from "lucide-react";
++
++const schema = z
++  .object({
++    currentPassword: z.string().min(1, "Current password is required"),
++    newPassword: z.string().min(8, "Must be at least 8 characters"),
++    confirmPassword: z.string(),
++  })
++  .refine((d) => d.newPassword === d.confirmPassword, {
++    message: "Passwords do not match",
++    path: ["confirmPassword"],
++  });
++
++type FormData = z.infer<typeof schema>;
++
++export default function PasswordPage() {
++  const [showCurrent, setShowCurrent] = useState(false);
++  const [showNew, setShowNew] = useState(false);
++  const [showConfirm, setShowConfirm] = useState(false);
++  const [isLoading, setIsLoading] = useState(false);
++  const [success, setSuccess] = useState("");
++  const [error, setError] = useState("");
++
++  const {
++    register,
++    handleSubmit,
++    reset,
++    formState: { errors },
++  } = useForm<FormData>({ resolver: zodResolver(schema) });
++
++  const onSubmit = async (data: FormData) => {
++    setIsLoading(true);
++    setSuccess("");
++    setError("");
++
++    const res = await fetch("/api/account/password", {
++      method: "POST",
++      headers: { "Content-Type": "application/json" },
++      body: JSON.stringify({
++        currentPassword: data.currentPassword,
++        newPassword: data.newPassword,
++      }),
++    });
++
++    const result = await res.json();
++    if (res.ok) {
++      setSuccess("Password changed successfully!");
++      reset();
++    } else {
++      setError(result.error || "Something went wrong.");
++    }
++    setIsLoading(false);
++  };
++
++  const fields = [
++    { name: "currentPassword" as const, label: "Current password", show: showCurrent, toggle: () => setShowCurrent(!showCurrent), auto: "current-password" },
++    { name: "newPassword" as const, label: "New password", show: showNew, toggle: () => setShowNew(!showNew), auto: "new-password" },
++    { name: "confirmPassword" as const, label: "Confirm new password", show: showConfirm, toggle: () => setShowConfirm(!showConfirm), auto: "new-password" },
++  ];
++
++  return (
++    <section className="acct-card">
++      <div className="acct-sec-h">
++        <div>
++          <p className="eyebrow">Change password</p>
++          <h2>
++            A fresh <em>key</em> for your account.
++          </h2>
++        </div>
++      </div>
++
++      {success && (
++        <div className="acct-banner ok" role="status">
++          <CheckCircle2 size={17} />
++          <span>{success}</span>
++        </div>
++      )}
++      {error && (
++        <div className="acct-banner err" role="alert">
++          <AlertCircle size={17} />
++          <span>{error}</span>
++        </div>
++      )}
++
++      <form onSubmit={handleSubmit(onSubmit)} noValidate style={{ maxWidth: 520 }}>
++        {fields.map(({ name, label, show, toggle, auto }) => (
++          <label key={name} className="acct-field">
++            <span className="lb">{label}</span>
++            <div className="acct-pw">
++              <input
++                {...register(name)}
++                type={show ? "text" : "password"}
++                autoComplete={auto}
++                className={`acct-input pw ${errors[name] ? "err" : ""}`}
++              />
++              <button type="button" onClick={toggle} className="acct-eye" aria-label={show ? "Hide password" : "Show password"}>
++                {show ? <EyeOff size={18} /> : <Eye size={18} />}
++              </button>
++            </div>
++            {errors[name] && <p className="acct-msg">{errors[name]?.message}</p>}
++          </label>
++        ))}
++
++        <div className="acct-actions">
++          <button type="submit" disabled={isLoading} className="btn-paper">
++            {isLoading ? <Loader2 size={16} className="animate-spin" /> : <Lock size={16} />}
++            Update password
++          </button>
++        </div>
++      </form>
++    </section>
++  );
++}
+diff --git a/app/(shop)/account/profile/page.tsx b/app/(shop)/account/profile/page.tsx
+index f781026..89ce944 100644
+--- a/app/(shop)/account/profile/page.tsx
++++ b/app/(shop)/account/profile/page.tsx
+@@ -1,128 +1,122 @@
+-"use client";
+-
+-import { useState, useEffect } from "react";
+-import { useForm } from "react-hook-form";
+-import { zodResolver } from "@hookform/resolvers/zod";
+-import { z } from "zod";
+-import { Loader2, Save, User } from "lucide-react";
+-
+-const schema = z.object({
+-  name: z.string().min(2, "Name must be at least 2 characters"),
+-  phone: z.string().optional(),
+-});
+-
+-type FormData = z.infer<typeof schema>;
+-
+-export default function ProfilePage() {
+-  const [isLoading, setIsLoading] = useState(false);
+-  const [isFetching, setIsFetching] = useState(true);
+-  const [success, setSuccess] = useState("");
+-  const [error, setError] = useState("");
+-
+-  const {
+-    register,
+-    handleSubmit,
+-    reset,
+-    formState: { errors },
+-  } = useForm<FormData>({ resolver: zodResolver(schema) });
+-
+-  useEffect(() => {
+-    fetch("/api/account/profile")
+-      .then((r) => r.json())
+-      .then((data) => {
+-        if (data.success) reset(data.data);
+-      })
+-      .finally(() => setIsFetching(false));
+-  }, [reset]);
+-
+-  const onSubmit = async (data: FormData) => {
+-    setIsLoading(true);
+-    setSuccess("");
+-    setError("");
+-
+-    const res = await fetch("/api/account/profile", {
+-      method: "PATCH",
+-      headers: { "Content-Type": "application/json" },
+-      body: JSON.stringify(data),
+-    });
+-
+-    const result = await res.json();
+-    if (res.ok) {
+-      setSuccess("Profile updated successfully!");
+-    } else {
+-      setError(result.error || "Something went wrong.");
+-    }
+-    setIsLoading(false);
+-  };
+-
+-  if (isFetching) {
+-    return (
+-      <div className="flex items-center justify-center h-48">
+-        <Loader2 className="w-8 h-8 text-[#C8FF1F] animate-spin" />
+-      </div>
+-    );
+-  }
+-
+-  return (
+-    <div className="bg-[#1D2244] rounded-2xl border border-[rgba(201,198,214,0.14)] p-6">
+-      <div className="flex items-center gap-3 mb-6">
+-        <div className="w-10 h-10 bg-[#C8FF1F]/10 rounded-full flex items-center justify-center">
+-          <User className="w-5 h-5 text-[#C8FF1F]" />
+-        </div>
+-        <h2 className="text-lg font-bold text-[#C9C6D6]">Profile Information</h2>
+-      </div>
+-
+-      {success && (
+-        <div className="mb-4 p-3 bg-[#C8FF1F]/10 border border-[#C8FF1F]/20 rounded-lg">
+-          <p className="text-[#C8FF1F] text-sm">{success}</p>
+-        </div>
+-      )}
+-
+-      {error && (
+-        <div className="mb-4 p-3 bg-red-500/10 border border-red-500/20 rounded-lg">
+-          <p className="text-red-400 text-sm">{error}</p>
+-        </div>
+-      )}
+-
+-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+-        <div>
+-          <label className="block text-sm font-medium text-[#C9C6D6] mb-1">
+-            Full Name
+-          </label>
+-          <input
+-            {...register("name")}
+-            className="w-full bg-[#161A35] border border-[rgba(201,198,214,0.14)] rounded-lg px-4 py-3 text-[#C9C6D6] placeholder-[#9995AD] focus:outline-none focus:border-[#C8FF1F] focus:shadow-sps-glow-sm transition-colors"
+-          />
+-          {errors.name && (
+-            <p className="text-red-400 text-xs mt-1">{errors.name.message}</p>
+-          )}
+-        </div>
+-
+-        <div>
+-          <label className="block text-sm font-medium text-[#C9C6D6] mb-1">
+-            Phone Number
+-          </label>
+-          <input
+-            {...register("phone")}
+-            type="tel"
+-            placeholder="+92 300 1234567"
+-            className="w-full bg-[#161A35] border border-[rgba(201,198,214,0.14)] rounded-lg px-4 py-3 text-[#C9C6D6] placeholder-[#9995AD] focus:outline-none focus:border-[#C8FF1F] focus:shadow-sps-glow-sm transition-colors"
+-          />
+-        </div>
+-
+-        <button
+-          type="submit"
+-          disabled={isLoading}
+-          className="flex items-center justify-center gap-2 bg-[#C8FF1F] hover:bg-[#B4EA10] disabled:opacity-50 text-[#161A35] font-bold py-3 px-6 rounded-full hover:shadow-sps-glow transition-colors w-full sm:w-auto"
+-        >
+-          {isLoading ? (
+-            <Loader2 className="w-4 h-4 animate-spin" />
+-          ) : (
+-            <Save className="w-4 h-4" />
+-          )}
+-          Save Changes
+-        </button>
+-      </form>
+-    </div>
+-  );
+-}
+\ No newline at end of file
++"use client";
++
++import { useState, useEffect } from "react";
++import { useForm } from "react-hook-form";
++import { zodResolver } from "@hookform/resolvers/zod";
++import { z } from "zod";
++import { Loader2, Save, CheckCircle2, AlertCircle } from "lucide-react";
++
++const schema = z.object({
++  name: z.string().min(2, "Name must be at least 2 characters"),
++  phone: z.string().optional(),
++});
++
++type FormData = z.infer<typeof schema>;
++
++export default function ProfilePage() {
++  const [isLoading, setIsLoading] = useState(false);
++  const [isFetching, setIsFetching] = useState(true);
++  const [success, setSuccess] = useState("");
++  const [error, setError] = useState("");
++
++  const {
++    register,
++    handleSubmit,
++    reset,
++    formState: { errors },
++  } = useForm<FormData>({ resolver: zodResolver(schema) });
++
++  useEffect(() => {
++    fetch("/api/account/profile")
++      .then((r) => r.json())
++      .then((data) => {
++        if (data.success) reset(data.data);
++      })
++      .finally(() => setIsFetching(false));
++  }, [reset]);
++
++  const onSubmit = async (data: FormData) => {
++    setIsLoading(true);
++    setSuccess("");
++    setError("");
++
++    const res = await fetch("/api/account/profile", {
++      method: "PATCH",
++      headers: { "Content-Type": "application/json" },
++      body: JSON.stringify(data),
++    });
++
++    const result = await res.json();
++    if (res.ok) {
++      setSuccess("Profile updated successfully!");
++    } else {
++      setError(result.error || "Something went wrong.");
++    }
++    setIsLoading(false);
++  };
++
++  if (isFetching) {
++    return (
++      <div className="acct-card">
++        <div className="acct-skel" style={{ height: 22, width: 160, marginBottom: 26 }} />
++        <div className="acct-skel" style={{ height: 52, marginBottom: 18 }} />
++        <div className="acct-skel" style={{ height: 52, marginBottom: 26 }} />
++        <div className="acct-skel" style={{ height: 46, width: 170, borderRadius: 999 }} />
++      </div>
++    );
++  }
++
++  return (
++    <section className="acct-card">
++      <div className="acct-sec-h">
++        <div>
++          <p className="eyebrow">Personal information</p>
++          <h2>
++            Tell us who’s <em>studying.</em>
++          </h2>
++        </div>
++      </div>
++
++      {success && (
++        <div className="acct-banner ok" role="status">
++          <CheckCircle2 size={17} />
++          <span>{success}</span>
++        </div>
++      )}
++      {error && (
++        <div className="acct-banner err" role="alert">
++          <AlertCircle size={17} />
++          <span>{error}</span>
++        </div>
++      )}
++
++      <form onSubmit={handleSubmit(onSubmit)} noValidate>
++        <div className="acct-form-grid">
++          <label className="acct-field">
++            <span className="lb">Full name</span>
++            <input {...register("name")} className={`acct-input ${errors.name ? "err" : ""}`} autoComplete="name" />
++            {errors.name && <p className="acct-msg">{errors.name.message}</p>}
++          </label>
++
++          <label className="acct-field">
++            <span className="lb">Phone number</span>
++            <input
++              {...register("phone")}
++              type="tel"
++              placeholder="+92 300 1234567"
++              className="acct-input"
++              autoComplete="tel"
++            />
++          </label>
++        </div>
++
++        <div className="acct-actions">
++          <button type="submit" disabled={isLoading} className="btn-paper">
++            {isLoading ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />}
++            Save changes
++          </button>
++        </div>
++      </form>
++    </section>
++  );
++}
+diff --git a/app/(shop)/account/wishlist/page.tsx b/app/(shop)/account/wishlist/page.tsx
+index 183cbb7..17be2f3 100644
+--- a/app/(shop)/account/wishlist/page.tsx
++++ b/app/(shop)/account/wishlist/page.tsx
+@@ -1,195 +1,153 @@
+-"use client";
+-
+-import { useState, useEffect } from "react";
+-import Link from "next/link";
+-import { Heart, ShoppingCart, Trash2, Loader2, ArrowRight } from "lucide-react";
+-import { formatPrice, calculateDiscount } from "@/lib/utils";
+-import { useCartStore } from "@/store/cart";
+-import { useWishlistStore } from "@/store/wishlist";
+-
+-interface WishlistItem {
+-  id: string;
+-  productId: string;
+-  product: {
+-    id: string;
+-    name: string;
+-    slug: string;
+-    regularPrice: number;
+-    salePrice?: number;
+-    isActive: boolean;
+-    media: { url: string; alt?: string }[];
+-    variants: { stock: number }[];
+-  };
+-}
+-
+-export default function WishlistPage() {
+-  const [items, setItems] = useState<WishlistItem[]>([]);
+-  const [isLoading, setIsLoading] = useState(true);
+-  const [removingId, setRemovingId] = useState<string | null>(null);
+-  const { addItem } = useCartStore();
+-  const { removeItem: removeFromLocalWishlist } = useWishlistStore();
+-
+-  useEffect(() => {
+-    fetchWishlist();
+-  }, []);
+-
+-  async function fetchWishlist() {
+-    setIsLoading(true);
+-    const res = await fetch("/api/account/wishlist");
+-    const data = await res.json();
+-    if (data.success) setItems(data.data);
+-    setIsLoading(false);
+-  }
+-
+-  async function removeItem(productId: string, wishlistId: string) {
+-    setRemovingId(wishlistId);
+-    await fetch("/api/account/wishlist", {
+-      method: "DELETE",
+-      headers: { "Content-Type": "application/json" },
+-      body: JSON.stringify({ productId }),
+-    });
+-    removeFromLocalWishlist(productId);
+-    setItems((prev) => prev.filter((i) => i.id !== wishlistId));
+-    setRemovingId(null);
+-  }
+-
+-  function addToCart(item: WishlistItem) {
+-    const product = item.product;
+-    addItem({
+-      id: product.id,
+-      productId: product.id,
+-      name: product.name,
+-      unitPrice: product.salePrice || product.regularPrice,
+-      quantity: 1,
+-      image: product.media[0]?.url || "",
+-    });
+-  }
+-
+-  if (isLoading) {
+-    return (
+-      <div className="flex items-center justify-center h-48 bg-[#1D2244] rounded-2xl border border-[rgba(201,198,214,0.14)]">
+-        <Loader2 className="w-8 h-8 text-[#C8FF1F] animate-spin" />
+-      </div>
+-    );
+-  }
+-
+-  return (
+-    <div className="bg-[#1D2244] rounded-2xl border border-[rgba(201,198,214,0.14)] p-6">
+-      <div className="flex items-center gap-3 mb-6">
+-        <div className="w-10 h-10 bg-red-400/10 rounded-full flex items-center justify-center">
+-          <Heart className="w-5 h-5 text-red-400" />
+-        </div>
+-        <h2 className="text-lg font-bold text-[#C9C6D6]">
+-          My Wishlist ({items.length})
+-        </h2>
+-      </div>
+-
+-      {items.length === 0 ? (
+-        <div className="text-center py-16">
+-          <Heart className="w-16 h-16 text-[#9995AD] mx-auto mb-4" />
+-          <p className="text-[#C9C6D6] text-lg mb-2">Your wishlist is empty</p>
+-          <p className="text-[#9995AD] text-sm mb-6">
+-            Save products you love to buy them later
+-          </p>
+-          <Link
+-            href="/products"
+-            className="inline-flex items-center gap-2 bg-[#C8FF1F] hover:bg-[#B4EA10] text-[#161A35] font-bold py-3 px-8 rounded-full text-sm transition-colors hover:shadow-sps-glow"
+-          >
+-            Browse Products <ArrowRight className="w-4 h-4" />
+-          </Link>
+-        </div>
+-      ) : (
+-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+-          {items.map((item) => {
+-            const product = item.product;
+-            const totalStock = product.variants.reduce(
+-              (sum, v) => sum + v.stock,
+-              0
+-            );
+-            const isOutOfStock =
+-              product.variants.length > 0 && totalStock === 0;
+-            const discount = product.salePrice
+-              ? calculateDiscount(product.regularPrice, product.salePrice)
+-              : 0;
+-
+-            return (
+-              <div
+-                key={item.id}
+-                className="bg-[#101329] border border-[rgba(201,198,214,0.14)] rounded-xl overflow-hidden group"
+-              >
+-                <Link href={`/products/${product.slug}`}>
+-                  <div className="relative aspect-square overflow-hidden bg-[#161A35]">
+-                    {product.media[0] ? (
+-                      <img
+-                        src={product.media[0].url}
+-                        alt={product.media[0].alt || product.name}
+-                        className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+-                      />
+-                    ) : (
+-                      <div className="w-full h-full flex items-center justify-center">
+-                        <ShoppingCart className="w-8 h-8 text-[#9995AD]" />
+-                      </div>
+-                    )}
+-                    {discount > 0 && (
+-                      <div className="absolute top-2 left-2 bg-[#C8FF1F] text-[#161A35] text-xs font-bold px-2 py-0.5 rounded-full">
+-                        -{discount}%
+-                      </div>
+-                    )}
+-                    {isOutOfStock && (
+-                      <div className="absolute inset-0 bg-[#161A35]/75 flex items-center justify-center">
+-                        <span className="text-white font-bold text-sm bg-[#161A35]/85 px-3 py-1 rounded-full">
+-                          Out of Stock
+-                        </span>
+-                      </div>
+-                    )}
+-                  </div>
+-                </Link>
+-
+-                <div className="p-3">
+-                  <Link href={`/products/${product.slug}`}>
+-                    <h3 className="text-[#C9C6D6] font-medium text-sm line-clamp-2 hover:text-[#C8FF1F] transition-colors mb-2">
+-                      {product.name}
+-                    </h3>
+-                  </Link>
+-
+-                  <div className="flex items-center gap-2 mb-3">
+-                    <span className="text-[#C9C6D6] font-bold text-sm">
+-                      {formatPrice(product.salePrice || product.regularPrice)}
+-                    </span>
+-                    {product.salePrice && (
+-                      <span className="text-[#9995AD] text-xs line-through">
+-                        {formatPrice(product.regularPrice)}
+-                      </span>
+-                    )}
+-                  </div>
+-
+-                  <div className="flex gap-2">
+-                    <button
+-                      onClick={() => addToCart(item)}
+-                      disabled={isOutOfStock}
+-                      className="flex-1 flex items-center justify-center gap-1.5 bg-[#C8FF1F] hover:bg-[#B4EA10] disabled:bg-[#252B54] disabled:text-[#9995AD] text-[#161A35] font-bold py-2 rounded-lg text-xs transition-colors min-h-[44px]"
+-                    >
+-                      <ShoppingCart className="w-3.5 h-3.5" />
+-                      {isOutOfStock ? "Out of Stock" : "Add to Cart"}
+-                    </button>
+-                    <button
+-                      onClick={() => removeItem(product.id, item.id)}
+-                      disabled={removingId === item.id}
+-                      className="w-11 h-11 flex items-center justify-center text-[#C9C6D6] hover:text-red-400 hover:bg-[#1D2244] rounded-lg transition-colors"
+-                    >
+-                      {removingId === item.id ? (
+-                        <Loader2 className="w-4 h-4 animate-spin" />
+-                      ) : (
+-                        <Trash2 className="w-4 h-4" />
+-                      )}
+-                    </button>
+-                  </div>
+-                </div>
+-              </div>
+-            );
+-          })}
+-        </div>
+-      )}
+-    </div>
+-  );
+-}
+\ No newline at end of file
++"use client";
++
++import { useState, useEffect } from "react";
++import Link from "next/link";
++import { Heart, ShoppingBag, Trash2, Loader2, ArrowRight } from "lucide-react";
++import { formatPrice, calculateDiscount } from "@/lib/utils";
++import { useCartStore } from "@/store/cart";
++import { useWishlistStore } from "@/store/wishlist";
++
++interface WishlistItem {
++  id: string;
++  productId: string;
++  product: {
++    id: string;
++    name: string;
++    slug: string;
++    regularPrice: number;
++    salePrice?: number;
++    isActive: boolean;
++    media: { url: string; alt?: string }[];
++    variants: { stock: number }[];
++  };
++}
++
++export default function WishlistPage() {
++  const [items, setItems] = useState<WishlistItem[]>([]);
++  const [isLoading, setIsLoading] = useState(true);
++  const [removingId, setRemovingId] = useState<string | null>(null);
++  const { addItem } = useCartStore();
++  const { removeItem: removeFromLocalWishlist } = useWishlistStore();
++
++  useEffect(() => {
++    fetchWishlist();
++  }, []);
++
++  async function fetchWishlist() {
++    setIsLoading(true);
++    const res = await fetch("/api/account/wishlist");
++    const data = await res.json();
++    if (data.success) setItems(data.data);
++    setIsLoading(false);
++  }
++
++  async function removeItem(productId: string, wishlistId: string) {
++    setRemovingId(wishlistId);
++    await fetch("/api/account/wishlist", {
++      method: "DELETE",
++      headers: { "Content-Type": "application/json" },
++      body: JSON.stringify({ productId }),
++    });
++    removeFromLocalWishlist(productId);
++    setItems((prev) => prev.filter((i) => i.id !== wishlistId));
++    setRemovingId(null);
++  }
++
++  function addToCart(item: WishlistItem) {
++    const product = item.product;
++    addItem({
++      id: product.id,
++      productId: product.id,
++      name: product.name,
++      unitPrice: product.salePrice || product.regularPrice,
++      quantity: 1,
++      image: product.media[0]?.url || "",
++    });
++  }
++
++  if (isLoading) {
++    return (
++      <div className="acct-wish">
++        {[0, 1, 2].map((i) => (
++          <div key={i} className="acct-skel" style={{ height: 380 }} />
++        ))}
++      </div>
++    );
++  }
++
++  if (items.length === 0) {
++    return (
++      <section className="acct-card acct-empty">
++        <div className="badge-ic"><Heart size={34} /></div>
++        <h3>
++          Your wishlist is <em>empty.</em>
++        </h3>
++        <p>Save the papers and notes you love, and come back to them whenever you’re ready.</p>
++        <Link href="/products" className="btn-paper">
++          Browse products <ArrowRight size={16} />
++        </Link>
++      </section>
++    );
++  }
++
++  return (
++    <div>
++      <p className="acct-sub">
++        {items.length} saved {items.length === 1 ? "item" : "items"}
++      </p>
++      <div className="acct-wish">
++        {items.map((item, i) => {
++          const product = item.product;
++          const totalStock = product.variants.reduce((sum, v) => sum + v.stock, 0);
++          const isOutOfStock = product.variants.length > 0 && totalStock === 0;
++          const discount = product.salePrice
++            ? calculateDiscount(product.regularPrice, product.salePrice)
++            : 0;
++
++          return (
++            <article key={item.id} className="acct-prod acct-in" style={{ ["--d" as string]: Math.min(i, 8) }}>
++              <Link href={`/products/${product.slug}`} className="pic">
++                {product.media[0] ? (
++                  // eslint-disable-next-line @next/next/no-img-element
++                  <img src={product.media[0].url} alt={product.media[0].alt || product.name} />
++                ) : (
++                  <span className="ph"><ShoppingBag size={34} /></span>
++                )}
++                {discount > 0 && <span className="badge">-{discount}%</span>}
++                {isOutOfStock && <span className="sold">Sold out</span>}
++              </Link>
++
++              <div className="body">
++                <h3>
++                  <Link href={`/products/${product.slug}`}>{product.name}</Link>
++                </h3>
++                <div className="price">
++                  <b>{formatPrice(product.salePrice || product.regularPrice)}</b>
++                  {product.salePrice && <s>{formatPrice(product.regularPrice)}</s>}
++                </div>
++                <div className="row">
++                  <button
++                    onClick={() => addToCart(item)}
++                    disabled={isOutOfStock}
++                    className="btn-paper sm"
++                  >
++                    <ShoppingBag size={15} />
++                    {isOutOfStock ? "Sold out" : "Add to bag"}
++                  </button>
++                  <button
++                    onClick={() => removeItem(product.id, item.id)}
++                    disabled={removingId === item.id}
++                    className="acct-iconbtn"
++                    aria-label="Remove from wishlist"
++                  >
++                    {removingId === item.id ? <Loader2 size={16} className="animate-spin" /> : <Trash2 size={16} />}
++                  </button>
++                </div>
++              </div>
++            </article>
++          );
++        })}
++      </div>
++    </div>
++  );
++}
+diff --git a/components/shared/AccountSidebar.tsx b/components/shared/AccountSidebar.tsx
+index a4e98e2..81c3986 100644
+--- a/components/shared/AccountSidebar.tsx
++++ b/components/shared/AccountSidebar.tsx
+@@ -1,84 +1,83 @@
+-
+-"use client";
+-
+-import { useEffect, useState } from "react";
+-import Link from "next/link";
+-import { usePathname } from "next/navigation";
+-import { signOut } from "next-auth/react";
+-import {
+-  User,
+-  Lock,
+-  MapPin,
+-  ShoppingBag,
+-  Heart,
+-  LogOut,
+-  TrendingUp,
+-  ChevronRight
+-} from "lucide-react";
+-
+-const baseLinks = [
+-  { href: "/account/profile", label: "Profile", icon: User },
+-  { href: "/account/password", label: "Change Password", icon: Lock },
+-  { href: "/account/addresses", label: "Addresses", icon: MapPin },
+-  { href: "/account/orders", label: "My Orders", icon: ShoppingBag },
+-  { href: "/account/wishlist", label: "Wishlist", icon: Heart },
+-];
+-
+-export default function AccountSidebar() {
+-  const pathname = usePathname();
+-  const [isAffiliate, setIsAffiliate] = useState(false);
+-
+-  useEffect(() => {
+-    fetch("/api/affiliate/me", { cache: "no-store" })
+-      .then((res) => res.json())
+-      .then((data) => {
+-        if (data.success && data.data) {
+-          setIsAffiliate(true);
+-        }
+-      })
+-      .catch(() => {});
+-  }, []);
+-
+-  const links = [...baseLinks];
+-  if (isAffiliate) {
+-    links.push({ href: "/affiliate/dashboard", label: "Affiliate Portal", icon: TrendingUp });
+-  }
+-
+-  return (
+-    <aside className="w-full md:w-64 shrink-0">
+-      <div className="bg-[#1D2244] rounded-2xl border border-[rgba(201,198,214,0.14)] overflow-hidden">
+-        <nav className="flex flex-col p-2 gap-1 md:gap-0">
+-          {links.map(({ href, label, icon: Icon }) => (
+-            <Link
+-              key={href}
+-              href={href}
+-              className={`flex items-center justify-between px-4 py-4 md:py-3 rounded-xl text-sm font-medium transition-colors ${
+-                pathname === href
+-                  ? "bg-[#C8FF1F]/10 text-[#C8FF1F]"
+-                  : "text-[#C9C6D6] hover:text-[#C9C6D6] hover:bg-[#252B54]"
+-              }`}
+-            >
+-              <div className="flex items-center gap-3">
+-                <Icon className="w-5 h-5 md:w-4 md:h-4" />
+-                <span className="text-base md:text-sm">{label}</span>
+-              </div>
+-              <ChevronRight className="w-5 h-5 md:hidden text-[#9995AD]" />
+-            </Link>
+-          ))}
+-
+-          <button
+-            onClick={() => signOut({ callbackUrl: "/" })}
+-            className="w-full flex items-center justify-between px-4 py-4 md:py-3 rounded-xl text-sm font-medium text-red-400 hover:bg-red-400/10 transition-colors md:mt-1"
+-          >
+-            <div className="flex items-center gap-3">
+-              <LogOut className="w-5 h-5 md:w-4 md:h-4" />
+-              <span className="text-base md:text-sm">Sign Out</span>
+-            </div>
+-            <ChevronRight className="w-5 h-5 md:hidden text-red-400/50" />
+-          </button>
+-        </nav>
+-      </div>
+-    </aside>
+-  );
+-}
+-
+\ No newline at end of file
++"use client";
++
++import { useEffect, useState } from "react";
++import Link from "next/link";
++import { usePathname } from "next/navigation";
++import { signOut } from "next-auth/react";
++import { ChevronRight, LogOut, BookOpen } from "lucide-react";
++
++const baseLinks = [
++  { href: "/account/profile", label: "Profile", num: "I" },
++  { href: "/account/password", label: "Change Password", num: "II" },
++  { href: "/account/addresses", label: "Addresses", num: "III" },
++  { href: "/account/orders", label: "My Orders", num: "IV" },
++  { href: "/account/wishlist", label: "Wishlist", num: "V" },
++];
++
++export default function AccountSidebar({
++  user,
++}: {
++  user?: { name: string | null; email: string | null };
++}) {
++  const pathname = usePathname();
++  const [isAffiliate, setIsAffiliate] = useState(false);
++
++  useEffect(() => {
++    fetch("/api/affiliate/me", { cache: "no-store" })
++      .then((res) => res.json())
++      .then((data) => {
++        if (data.success && data.data) setIsAffiliate(true);
++      })
++      .catch(() => {});
++  }, []);
++
++  const links = [...baseLinks];
++  if (isAffiliate) links.push({ href: "/affiliate/dashboard", label: "Affiliate Portal", num: "VI" });
++
++  const display = user?.name?.trim() || user?.email?.split("@")[0] || "Reader";
++  const initial = display.charAt(0).toUpperCase();
++
++  return (
++    <aside>
++      <Link href="/account" className="acct-id" aria-label="Account overview">
++        <span className="acct-ribbon" aria-hidden="true" />
++        <span className="acct-avatar" aria-hidden="true">{initial}</span>
++        <span style={{ minWidth: 0 }}>
++          <span className="nm" style={{ display: "block" }}>{display}</span>
++          {user?.email && <span className="em" style={{ display: "block" }}>{user.email}</span>}
++        </span>
++      </Link>
++
++      <nav className="acct-nav" aria-label="Account sections">
++        <p className="eyebrow toc" style={{ color: "var(--dim)" }}>Contents</p>
++        <Link
++          href="/account"
++          className="acct-link"
++          aria-current={pathname === "/account" ? "page" : undefined}
++        >
++          <span className="num"><BookOpen size={16} /></span>
++          <span>Overview</span>
++          <ChevronRight size={16} className="chev" />
++        </Link>
++        {links.map(({ href, label, num }) => (
++          <Link
++            key={href}
++            href={href}
++            className="acct-link"
++            aria-current={pathname === href || pathname.startsWith(href + "/") ? "page" : undefined}
++          >
++            <span className="num">{num}.</span>
++            <span>{label}</span>
++            <ChevronRight size={16} className="chev" />
++          </Link>
++        ))}
++
++        <button type="button" onClick={() => signOut({ callbackUrl: "/" })} className="acct-link out">
++          <span className="num"><LogOut size={15} /></span>
++          <span>Sign Out</span>
++          <ChevronRight size={16} className="chev" />
++        </button>
++      </nav>
++    </aside>
++  );
++}
+diff --git a/components/shop/ShopShell.tsx b/components/shop/ShopShell.tsx
+index c18c701..1f6a29b 100644
+--- a/components/shop/ShopShell.tsx
++++ b/components/shop/ShopShell.tsx
+@@ -70,6 +70,19 @@ export default function ShopShell({ children, portals }: ShopShellProps) {
+     );
+   }
+ 
++  // Account area: same cream bookshop chrome as the landing page
++  if (pathname.startsWith("/account")) {
++    return (
++      <div className="shop-bookshop min-h-screen">
++        <BookshopHeader />
++        <main>{children}</main>
++        <BookshopFooter />
++        <BookshopCartDrawer />
++        {portals}
++      </div>
++    );
++  }
++
+   return (
+     <div className="bg-[#161A35] min-h-screen">
+       <SiteHeader />

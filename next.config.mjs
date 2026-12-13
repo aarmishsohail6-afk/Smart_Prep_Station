@@ -1,0 +1,87 @@
+/** @type {import('next').NextConfig} */
+const nextConfig = {
+  eslint: {
+    ignoreDuringBuilds: true,
+  },
+  typescript: {
+    ignoreBuildErrors: true,
+  },
+  images: {
+    formats: ["image/avif", "image/webp"],
+    remotePatterns: [
+      { protocol: "https", hostname: "res.cloudinary.com" },
+      { protocol: "https", hostname: "images.unsplash.com" },
+      { protocol: "https", hostname: "lh3.googleusercontent.com" },
+    ],
+    deviceSizes: [640, 750, 828, 1080, 1200, 1920],
+    imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
+    minimumCacheTTL: 86400, // 24 hours image CDN cache
+  },
+  compress: true,
+  poweredByHeader: false,
+  webpack: (config, { dev }) => {
+    if (dev) {
+      // Avoid Windows PackFileCacheStrategy ENOENT (.pack.gz) errors while still emitting all server chunks
+      config.cache = false;
+    }
+    return config;
+  },
+  async headers() {
+    return [
+      {
+        // 1. Immutable Browser & CDN Cache for hashed static bundles in production only;
+        //    in dev mode Next.js reuses filenames so caching immutable breaks hot updates.
+        source: "/_next/static/:path*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value:
+              process.env.NODE_ENV === "production"
+                ? "public, max-age=31536000, immutable"
+                : "no-store, must-revalidate",
+          },
+        ],
+      },
+      {
+        // 2. Optimized Image Cache for Next.js image optimizer output
+        source: "/_next/image/:path*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=86400, s-maxage=604800, stale-while-revalidate=86400",
+          },
+        ],
+      },
+      {
+        // 3. Static assets in public folder (images, fonts, icons, favicon)
+        source: "/(images|fonts|icons|favicon.ico)/:path*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=31536000, immutable",
+          },
+        ],
+      },
+      {
+        // 4. Global Security Headers for performance and safety
+        source: "/:path*",
+        headers: [
+          {
+            key: "X-Content-Type-Options",
+            value: "nosniff",
+          },
+          {
+            key: "X-Frame-Options",
+            value: "SAMEORIGIN",
+          },
+          {
+            key: "Referrer-Policy",
+            value: "strict-origin-when-cross-origin",
+          },
+        ],
+      },
+    ];
+  },
+};
+
+export default nextConfig;

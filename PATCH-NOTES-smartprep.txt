@@ -1,0 +1,3 @@
+Policy book patch (book + 4 policy pages only). Does NOT touch your header, footer, announcement bar or bookshop.css.
+Files: components/policy/{PolicyBook.tsx,policy-book.css,policyBookScene.ts}, lib/policies.ts,
+       app/(shop)/{privacy,refund-policy,shipping-policy,terms}/page.tsx

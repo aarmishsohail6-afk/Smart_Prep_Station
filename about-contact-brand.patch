@@ -1,0 +1,491 @@
+diff --git a/app/(shop)/about-contact.css b/app/(shop)/about-contact.css
+new file mode 100644
+index 0000000..cc772aa
+--- /dev/null
++++ b/app/(shop)/about-contact.css
+@@ -0,0 +1,61 @@
++/* About + Contact in the Marginalia brand. Scoped to .shop-bookshop (tokens live in shop/bookshop.css). */
++.shop-bookshop .ac{padding:clamp(56px,8vw,110px) var(--pad) clamp(70px,10vw,140px);max-width:1180px;margin:0 auto}
++.shop-bookshop .ac-eyebrow{font:500 11px/1 var(--font-sans);letter-spacing:.2em;text-transform:uppercase;color:var(--accent)}
++.shop-bookshop .ac-h1{font:400 clamp(40px,5.6vw,84px)/.97 var(--font-serif);letter-spacing:-.025em;margin:18px 0 22px;color:var(--ink);text-wrap:balance}
++.shop-bookshop .ac-h1 i,.shop-bookshop .ac-h2 i{color:var(--accent)}
++.shop-bookshop .ac-h2{font:400 clamp(30px,3.6vw,52px)/1 var(--font-serif);letter-spacing:-.02em;color:var(--ink)}
++.shop-bookshop .ac-lede{max-width:62ch;color:var(--dim);font-size:clamp(16px,1.4vw,19px);line-height:1.6;text-wrap:pretty}
++.shop-bookshop .ac-rise>*{animation:ac-rise 1.1s var(--ease) both}
++.shop-bookshop .ac-rise>*:nth-child(2){animation-delay:.12s}.shop-bookshop .ac-rise>*:nth-child(3){animation-delay:.24s}
++@keyframes ac-rise{0%{opacity:0;filter:blur(5px);transform:translateY(14px)}}
++@keyframes ac-card{0%{opacity:0;transform:translateY(14%) rotateY(40deg)}}
++.shop-bookshop .ac-hr{height:1px;background:var(--line);border:0;margin:clamp(48px,7vw,96px) 0}
++/* mission / vision */
++.shop-bookshop .ac-two{display:grid;grid-template-columns:1fr 1fr;gap:clamp(30px,6vw,100px)}
++.shop-bookshop .ac-two h2{font:400 clamp(28px,3vw,42px)/1 var(--font-serif);letter-spacing:-.02em;margin:14px 0 14px}
++.shop-bookshop .ac-two p{color:var(--dim);line-height:1.65}
++.shop-bookshop .ac-two>div{position:relative;padding-top:22px;border-top:1px solid var(--line)}
++.shop-bookshop .ac-two>div:before{content:"";position:absolute;top:-1px;left:0;width:46px;height:2px;background:var(--accent);transition:width .8s var(--ease)}
++.shop-bookshop .ac-two>div:hover:before{width:100%}
++/* values */
++.shop-bookshop .ac-head{display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:space-between;margin-bottom:clamp(26px,3vw,44px)}
++.shop-bookshop .ac-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(16px,2.4vw,30px);perspective:1300px}
++.shop-bookshop .ac-card{padding:26px 22px 28px;border-radius:18px;background:radial-gradient(80% 70% at 50% 30%,color-mix(in srgb,var(--page) 90%,#fff),var(--paper-2));box-shadow:inset 0 0 0 1px var(--line);animation:ac-card 1.3s var(--ease) both;animation-delay:calc(var(--k,0)*70ms);transition:transform .7s var(--ease),box-shadow .5s}
++.shop-bookshop .ac-card:hover{transform:translateY(-6px) rotateY(-4deg);box-shadow:inset 0 0 0 1px var(--line),0 24px 40px -22px rgba(var(--shadow-warm),.5)}
++.shop-bookshop .ac-ico{width:44px;height:44px;border-radius:999px;display:grid;place-items:center;color:var(--accent);box-shadow:inset 0 0 0 1px var(--line);background:color-mix(in srgb,var(--page) 55%,transparent);margin-bottom:18px;transition:background .35s,color .35s}
++.shop-bookshop .ac-card:hover .ac-ico{background:var(--accent);color:var(--page)}
++.shop-bookshop .ac-card h3{font:400 clamp(20px,1.7vw,24px)/1.15 var(--font-serif);letter-spacing:-.005em;margin-bottom:8px;color:var(--ink)}
++.shop-bookshop .ac-card p{color:var(--dim);font-size:14px;line-height:1.6}
++/* buttons (match login pills) */
++.shop-bookshop .ac-btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:46px;padding:0 24px;border-radius:999px;background:var(--ink);color:var(--page);font:500 13.5px var(--font-sans);border:0;cursor:pointer;text-decoration:none;transition:background-color .35s,transform .35s var(--ease)}
++.shop-bookshop .ac-btn:hover{background:var(--accent);transform:translateY(-2px)}
++.shop-bookshop .ac-btn:disabled{opacity:.45;pointer-events:none}
++.shop-bookshop .ac-link{background:none;border:0;padding:0;cursor:pointer;color:var(--accent);font:500 13.5px var(--font-sans);text-decoration:underline;text-underline-offset:3px}
++/* contact */
++.shop-bookshop .ac-cgrid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.5fr);gap:clamp(24px,4vw,60px);margin-top:clamp(34px,5vw,64px);align-items:start}
++.shop-bookshop .ac-info{display:grid;gap:14px}
++.shop-bookshop .ac-row{display:flex;gap:16px;align-items:flex-start;padding:20px;border-radius:18px;box-shadow:inset 0 0 0 1px var(--line);background:color-mix(in srgb,var(--page) 60%,transparent);animation:ac-rise 1s var(--ease) both;animation-delay:calc(var(--k,0)*90ms + .2s);transition:background .4s,transform .5s var(--ease)}
++.shop-bookshop .ac-row:hover{background:var(--page);transform:translateX(4px)}
++.shop-bookshop .ac-row h3{font:500 11px/1 var(--font-sans);letter-spacing:.2em;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
++.shop-bookshop .ac-row p{font:400 clamp(17px,1.4vw,20px)/1.3 var(--font-serif);color:var(--ink)}
++.shop-bookshop .ac-soc{display:flex;gap:10px}
++.shop-bookshop .ac-soc a{width:40px;height:40px;border-radius:999px;display:grid;place-items:center;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line);background:color-mix(in srgb,var(--page) 55%,transparent);transition:background .35s,color .35s,transform .35s var(--ease)}
++.shop-bookshop .ac-soc a:hover{background:var(--accent);color:var(--page);transform:translateY(-2px)}
++.shop-bookshop .ac-form{padding:clamp(24px,3.4vw,44px);border-radius:22px;background:var(--page);box-shadow:inset 0 0 0 1px var(--line),0 30px 60px -34px rgba(var(--shadow-warm),.5);animation:ac-rise 1.1s var(--ease) .15s both}
++.shop-bookshop .ac-form form{display:grid;gap:16px}
++.shop-bookshop .ac-f2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
++.shop-bookshop .ac-form label{display:block;font:500 11px/1 var(--font-sans);letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin-bottom:9px;transition:color .35s}
++.shop-bookshop .ac-form div:focus-within>label{color:var(--accent)}
++.shop-bookshop .ac-form input,.shop-bookshop .ac-form textarea{width:100%;border:0;border-radius:14px;padding:14px 18px;background:color-mix(in srgb,var(--paper-bg) 70%,transparent);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);font:400 15px/1.5 var(--font-sans);transition:box-shadow .35s,background .35s}
++.shop-bookshop .ac-form textarea{resize:none}
++.shop-bookshop .ac-form input::placeholder,.shop-bookshop .ac-form textarea::placeholder{color:var(--dim);opacity:.75}
++.shop-bookshop .ac-form input:focus,.shop-bookshop .ac-form textarea:focus{outline:0;background:var(--page);box-shadow:inset 0 0 0 1.5px var(--accent)}
++.shop-bookshop .ac-err{color:#a33a2a;font-size:13px}
++.shop-bookshop .ac-ok{text-align:center;padding:clamp(30px,5vw,60px) 0;animation:ac-rise 1s var(--ease) both}
++.shop-bookshop .ac-ok svg{color:var(--accent);margin:0 auto 14px}
++.shop-bookshop .ac-ok h3{font:italic 300 clamp(30px,3.4vw,44px)/1.05 var(--font-serif);letter-spacing:-.02em;margin-bottom:10px}
++.shop-bookshop .ac-ok p{color:var(--dim)}
++@media (max-width:989px){.shop-bookshop .ac-grid{grid-template-columns:repeat(2,1fr)}}
++@media (max-width:759px){.shop-bookshop .ac-two,.shop-bookshop .ac-cgrid,.shop-bookshop .ac-f2{grid-template-columns:1fr}}
++@media (max-width:520px){.shop-bookshop .ac-grid{grid-template-columns:1fr}}
++@media (prefers-reduced-motion:reduce){.shop-bookshop .ac *{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+diff --git a/app/(shop)/about/page.tsx b/app/(shop)/about/page.tsx
+index c54230c..267ef14 100644
+--- a/app/(shop)/about/page.tsx
++++ b/app/(shop)/about/page.tsx
+@@ -1,6 +1,7 @@
+ import type { Metadata } from "next";
+ import Link from "next/link";
+ import { ArrowRight, Heart, Target, Users, BookOpen } from "lucide-react";
++import "../about-contact.css";
+ 
+ export const metadata: Metadata = {
+   title: "About Us | SmartPrep Station",
+@@ -33,75 +34,59 @@ const VALUES = [
+ 
+ export default function AboutPage() {
+   return (
+-    <div className="bg-[#161A35]">
++    <div className="ac">
+       {/* Intro */}
+-      <section className="py-12 md:py-16 border-b border-[rgba(201,198,214,0.14)]">
+-        <div className="max-w-4xl mx-auto px-4">
+-          <h1
+-            className="text-3xl md:text-5xl font-bold text-[#C9C6D6] mb-5 tracking-[-0.02em]"
+-            style={{ textWrap: "balance" }}
+-          >
+-            Empowering Students to Ace Their Exams
+-          </h1>
+-          <p className="text-[#C9C6D6] text-base md:text-lg leading-relaxed" style={{ textWrap: "pretty" }}>
+-            SmartPrep Station was built around a straightforward goal: giving Grade 9-12 students direct access to structured AKU-EB (Aga Khan University Examination Board) study materials — including past papers, comprehensive notes, and detailed SLO guides.
+-          </p>
+-        </div>
++      <section className="ac-rise">
++        <h1 className="ac-h1">
++          Empowering Students to Ace Their <i>Exams</i>
++        </h1>
++        <p className="ac-lede">
++          SmartPrep Station was built around a straightforward goal: giving Grade 9-12 students direct access to structured AKU-EB (Aga Khan University Examination Board) study materials — including past papers, comprehensive notes, and detailed SLO guides.
++        </p>
+       </section>
+ 
++      <hr className="ac-hr" />
++
+       {/* Mission & Vision */}
+-      <section className="py-12 md:py-16 border-b border-[rgba(201,198,214,0.14)] bg-[#101329]">
+-        <div className="max-w-4xl mx-auto px-4">
+-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12">
+-            <div>
+-              <h2 className="text-xl md:text-2xl font-bold text-[#C9C6D6] mb-3">Our Mission</h2>
+-              <p className="text-[#C9C6D6] leading-relaxed text-sm md:text-base">
+-                To make reliable, syllabus-accurate AKU-EB preparation materials accessible across Pakistan. With past papers, concise revision notes, and SLO guides, every student can study with clarity.
+-              </p>
+-            </div>
+-            <div>
+-              <h2 className="text-xl md:text-2xl font-bold text-[#C9C6D6] mb-3">Our Vision</h2>
+-              <p className="text-[#C9C6D6] leading-relaxed text-sm md:text-base">
+-                To be Pakistan&apos;s most dependable academic resource store — known for practical study packs and tools that tangibly help students prepare, practice, and score higher.
+-              </p>
+-            </div>
+-          </div>
++      <section className="ac-two">
++        <div>
++          <h2>Our Mission</h2>
++          <p>
++            To make reliable, syllabus-accurate AKU-EB preparation materials accessible across Pakistan. With past papers, concise revision notes, and SLO guides, every student can study with clarity.
++          </p>
++        </div>
++        <div>
++          <h2>Our Vision</h2>
++          <p>
++            To be Pakistan&apos;s most dependable academic resource store — known for practical study packs and tools that tangibly help students prepare, practice, and score higher.
++          </p>
+         </div>
+       </section>
+ 
+-      {/* Values */}
+-      <section className="py-12 md:py-16">
+-        <div className="max-w-6xl mx-auto px-4">
+-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+-            <h2 className="text-2xl md:text-3xl font-bold text-[#C9C6D6] tracking-[-0.01em]">
+-              What We Stand For
+-            </h2>
+-            <Link
+-              href="/products"
+-              className="inline-flex items-center gap-2 bg-[#C8FF1F] hover:bg-[#B4EA10] text-[#161A35] font-semibold py-2.5 px-5 rounded-lg text-sm transition-colors w-fit"
+-            >
+-              Browse Study Materials <ArrowRight className="w-4 h-4" strokeWidth={2} />
+-            </Link>
+-          </div>
++      <hr className="ac-hr" />
+ 
+-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+-            {VALUES.map(({ icon: Icon, title, description }) => (
+-              <div
+-                key={title}
+-                className="bg-[#1D2244] border border-[rgba(201,198,214,0.14)] rounded-xl p-5 flex flex-col gap-3"
+-              >
+-                <Icon className="w-5 h-5 text-[#C8FF1F]" strokeWidth={1.5} />
+-                <div>
+-                  <h3 className="text-[#C9C6D6] font-semibold text-base mb-1">{title}</h3>
+-                  <p className="text-[#C9C6D6] text-sm leading-relaxed">
+-                    {description}
+-                  </p>
+-                </div>
+-              </div>
+-            ))}
+-          </div>
++      {/* Values */}
++      <section>
++        <div className="ac-head">
++          <h2 className="ac-h2">
++            What We Stand <i>For</i>
++          </h2>
++          <Link href="/products" className="ac-btn">
++            Browse Study Materials <ArrowRight className="w-4 h-4" strokeWidth={1.8} />
++          </Link>
++        </div>
++        <div className="ac-grid">
++          {VALUES.map(({ icon: Icon, title, description }, k) => (
++            <div key={title} className="ac-card" style={{ ["--k" as string]: k }}>
++              <span className="ac-ico">
++                <Icon className="w-5 h-5" strokeWidth={1.5} />
++              </span>
++              <h3>{title}</h3>
++              <p>{description}</p>
++            </div>
++          ))}
+         </div>
+       </section>
+     </div>
+   );
+-}
+\ No newline at end of file
++}
+diff --git a/app/(shop)/contact/ContactClient.tsx b/app/(shop)/contact/ContactClient.tsx
+index 558f58b..d7d53ec 100644
+--- a/app/(shop)/contact/ContactClient.tsx
++++ b/app/(shop)/contact/ContactClient.tsx
+@@ -3,6 +3,7 @@
+ import { useState } from "react";
+ import { Mail, Phone, MapPin, Loader2, CheckCircle2 } from "lucide-react";
+ import { FaWhatsapp, FaInstagram } from "react-icons/fa";
++import "../about-contact.css";
+ 
+ export default function ContactPage() {
+   const [formData, setFormData] = useState({
+@@ -42,171 +43,132 @@ export default function ContactPage() {
+     }
+   }
+ 
+-  return (
+-    <div className="bg-[#161A35]">
+-      <div className="max-w-6xl mx-auto px-4 py-12 md:py-16">
+-        <div className="mb-10">
+-          <h1 className="text-3xl md:text-4xl font-bold text-[#C9C6D6] mb-2 tracking-[-0.02em]">
+-            Get in Touch
+-          </h1>
+-          <p className="text-[#C9C6D6] text-sm md:text-base">
+-            Have a question about study packs, delivery, or bulk school orders? Send us a message.
+-          </p>
+-        </div>
++  const info = [
++    { Icon: Mail, title: "Email Us", text: "smartprepstation@gmail.com" },
++    { Icon: Phone, title: "Call or WhatsApp", text: "+92 334 3520477" },
++    { Icon: MapPin, title: "Location", text: "I. I. Chundrigar Road, Karachi, Pakistan" },
++  ];
+ 
+-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 md:gap-8">
+-          {/* Contact Info */}
+-          <div className="space-y-4">
+-            <div className="bg-[#1D2244] border border-[rgba(201,198,214,0.14)] rounded-xl p-5 flex items-start gap-3.5">
+-              <Mail className="w-5 h-5 text-[#C8FF1F] shrink-0 mt-0.5" strokeWidth={1.5} />
+-              <div>
+-                <h3 className="text-[#C9C6D6] font-semibold text-sm">Email Us</h3>
+-                <p className="text-[#C9C6D6] text-sm mt-1">smartprepstation@gmail.com</p>
+-              </div>
+-            </div>
+-
+-            <div className="bg-[#1D2244] border border-[rgba(201,198,214,0.14)] rounded-xl p-5 flex items-start gap-3.5">
+-              <Phone className="w-5 h-5 text-[#C8FF1F] shrink-0 mt-0.5" strokeWidth={1.5} />
+-              <div>
+-                <h3 className="text-[#C9C6D6] font-semibold text-sm">Call or WhatsApp</h3>
+-                <p className="text-[#C9C6D6] text-sm mt-1 tabular-nums">+92 334 3520477</p>
+-              </div>
+-            </div>
++  return (
++    <div className="ac">
++      <div className="ac-rise">
++        <h1 className="ac-h1">
++          Get in <i>Touch</i>
++        </h1>
++        <p className="ac-lede">
++          Have a question about study packs, delivery, or bulk school orders? Send us a message.
++        </p>
++      </div>
+ 
+-            <div className="bg-[#1D2244] border border-[rgba(201,198,214,0.14)] rounded-xl p-5 flex items-start gap-3.5">
+-              <MapPin className="w-5 h-5 text-[#C8FF1F] shrink-0 mt-0.5" strokeWidth={1.5} />
++      <div className="ac-cgrid">
++        {/* Contact Info */}
++        <div className="ac-info">
++          {info.map(({ Icon, title, text }, k) => (
++            <div key={title} className="ac-row" style={{ ["--k" as string]: k }}>
++              <Icon className="w-5 h-5 shrink-0" style={{ color: "var(--accent)", marginTop: 2 }} strokeWidth={1.5} />
+               <div>
+-                <h3 className="text-[#C9C6D6] font-semibold text-sm">Location</h3>
+-                <p className="text-[#C9C6D6] text-sm mt-1">
+-                  I. I. Chundrigar Road, Karachi, Pakistan
+-                </p>
++                <h3>{title}</h3>
++                <p className="tabular-nums">{text}</p>
+               </div>
+             </div>
++          ))}
+ 
+-            <div className="bg-[#1D2244] border border-[rgba(201,198,214,0.14)] rounded-xl p-5">
+-              <h3 className="text-[#C9C6D6] font-semibold text-sm mb-3">Follow Us</h3>
+-              <div className="flex gap-3">
++          <div className="ac-row" style={{ ["--k" as string]: 3 }}>
++            <div>
++              <h3>Follow Us</h3>
++              <div className="ac-soc">
+                 <a
+                   href="https://api.whatsapp.com/send/?phone=923343520477&text=Hi%21+I+have+a+question+about+a+product%2Fitem+in+your+store.+Can+you+help+me%3F&type=phone_number&app_absent=0"
+                   aria-label="WhatsApp"
+-                  className="w-9 h-9 bg-[#101329] rounded-lg flex items-center justify-center text-[#C9C6D6] hover:text-[#C8FF1F] transition-colors"
+                 >
+                   <FaWhatsapp size={16} />
+                 </a>
+                 <a
+                   href="https://www.instagram.com/smartprep_station?stkn=dXZpamQzbXJ2c3Rj"
+                   aria-label="Instagram"
+-                  className="w-9 h-9 bg-[#101329] rounded-lg flex items-center justify-center text-[#C9C6D6] hover:text-[#C8FF1F] transition-colors"
+                 >
+                   <FaInstagram size={16} />
+                 </a>
+               </div>
+             </div>
+           </div>
++        </div>
+ 
+-          {/* Form */}
+-          <div className="lg:col-span-2 bg-[#1D2244] border border-[rgba(201,198,214,0.14)] rounded-xl p-6 md:p-8">
+-            {isSuccess ? (
+-              <div className="text-center py-12">
+-                <CheckCircle2 className="w-12 h-12 text-[#C8FF1F] mx-auto mb-4" strokeWidth={1.5} />
+-                <h3 className="text-xl font-bold text-[#C9C6D6] mb-2">
+-                  Message Sent
+-                </h3>
+-                <p className="text-[#C9C6D6] text-sm">
+-                  Thank you for reaching out. We will reply within 24 hours.
+-                </p>
+-                <button
+-                  onClick={() => setIsSuccess(false)}
+-                  className="mt-6 text-[#C8FF1F] hover:text-[#B4EA10] text-sm font-medium"
+-                >
+-                  Send another message
+-                </button>
+-              </div>
+-            ) : (
+-              <form onSubmit={handleSubmit} className="space-y-4">
+-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+-                  <div>
+-                    <label htmlFor="contact-name" className="block text-sm text-[#C9C6D6] mb-1.5">
+-                      Your Name
+-                    </label>
+-                    <input
+-                      id="contact-name"
+-                      name="name"
+-                      autoComplete="name"
+-                      value={formData.name}
+-                      onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+-                      placeholder="Full name"
+-                      required
+-                      className="w-full bg-[#161A35] border border-[rgba(201,198,214,0.14)] rounded-lg px-4 py-2.5 text-[#C9C6D6] placeholder-[#9995AD] focus:outline-none focus:border-[#C8FF1F] text-sm"
+-                    />
+-                  </div>
+-                  <div>
+-                    <label htmlFor="contact-email" className="block text-sm text-[#C9C6D6] mb-1.5">
+-                      Your Email
+-                    </label>
+-                    <input
+-                      id="contact-email"
+-                      name="email"
+-                      type="email"
+-                      autoComplete="email"
+-                      value={formData.email}
+-                      onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+-                      placeholder="you@example.com"
+-                      required
+-                      className="w-full bg-[#161A35] border border-[rgba(201,198,214,0.14)] rounded-lg px-4 py-2.5 text-[#C9C6D6] placeholder-[#9995AD] focus:outline-none focus:border-[#C8FF1F] text-sm"
+-                    />
+-                  </div>
+-                </div>
+-
++        {/* Form */}
++        <div className="ac-form">
++          {isSuccess ? (
++            <div className="ac-ok">
++              <CheckCircle2 className="w-12 h-12" strokeWidth={1.5} />
++              <h3>Message Sent</h3>
++              <p>Thank you for reaching out. We will reply within 24 hours.</p>
++              <button onClick={() => setIsSuccess(false)} className="ac-link" style={{ marginTop: 22 }}>
++                Send another message
++              </button>
++            </div>
++          ) : (
++            <form onSubmit={handleSubmit}>
++              <div className="ac-f2">
+                 <div>
+-                  <label htmlFor="contact-subject" className="block text-sm text-[#C9C6D6] mb-1.5">
+-                    Subject
+-                  </label>
++                  <label htmlFor="contact-name">Your Name</label>
+                   <input
+-                    id="contact-subject"
+-                    name="subject"
+-                    value={formData.subject}
+-                    onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
+-                    placeholder="Order inquiry, syllabus question, etc."
++                    id="contact-name"
++                    name="name"
++                    autoComplete="name"
++                    value={formData.name}
++                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
++                    placeholder="Full name"
+                     required
+-                    className="w-full bg-[#161A35] border border-[rgba(201,198,214,0.14)] rounded-lg px-4 py-2.5 text-[#C9C6D6] placeholder-[#9995AD] focus:outline-none focus:border-[#C8FF1F] text-sm"
+                   />
+                 </div>
+-
+                 <div>
+-                  <label htmlFor="contact-message" className="block text-sm text-[#C9C6D6] mb-1.5">
+-                    Message
+-                  </label>
+-                  <textarea
+-                    id="contact-message"
+-                    name="message"
+-                    value={formData.message}
+-                    onChange={(e) => setFormData({ ...formData, message: e.target.value })}
+-                    rows={5}
+-                    placeholder="Write your message..."
++                  <label htmlFor="contact-email">Your Email</label>
++                  <input
++                    id="contact-email"
++                    name="email"
++                    type="email"
++                    autoComplete="email"
++                    value={formData.email}
++                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
++                    placeholder="you@example.com"
+                     required
+-                    className="w-full bg-[#161A35] border border-[rgba(201,198,214,0.14)] rounded-lg px-4 py-2.5 text-[#C9C6D6] placeholder-[#9995AD] focus:outline-none focus:border-[#C8FF1F] text-sm resize-none"
+                   />
+                 </div>
++              </div>
++
++              <div>
++                <label htmlFor="contact-subject">Subject</label>
++                <input
++                  id="contact-subject"
++                  name="subject"
++                  value={formData.subject}
++                  onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
++                  placeholder="Order inquiry, syllabus question, etc."
++                  required
++                />
++              </div>
+ 
+-                {error && <p className="text-red-400 text-sm">{error}</p>}
++              <div>
++                <label htmlFor="contact-message">Message</label>
++                <textarea
++                  id="contact-message"
++                  name="message"
++                  value={formData.message}
++                  onChange={(e) => setFormData({ ...formData, message: e.target.value })}
++                  rows={5}
++                  placeholder="Write your message..."
++                  required
++                />
++              </div>
+ 
+-                <button
+-                  type="submit"
+-                  disabled={isLoading}
+-                  className="w-full flex items-center justify-center gap-2 bg-[#C8FF1F] hover:bg-[#B4EA10] disabled:opacity-50 text-[#161A35] font-semibold py-3 rounded-lg transition-colors active:scale-[0.97]"
+-                >
+-                  {isLoading ? (
+-                    <Loader2 className="w-5 h-5 animate-spin" />
+-                  ) : (
+-                    "Send Message"
+-                  )}
+-                </button>
+-              </form>
+-            )}
+-          </div>
++              {error && <p className="ac-err">{error}</p>}
++
++              <button type="submit" disabled={isLoading} className="ac-btn" style={{ width: "100%" }}>
++                {isLoading ? <Loader2 className="w-5 h-5 animate-spin" /> : "Send Message"}
++              </button>
++            </form>
++          )}
+         </div>
+       </div>
+     </div>
+   );
+-}
+\ No newline at end of file
++}
+diff --git a/components/shop/ShopShell.tsx b/components/shop/ShopShell.tsx
+index 1c555f8..c188dca 100644
+--- a/components/shop/ShopShell.tsx
++++ b/components/shop/ShopShell.tsx
+@@ -18,7 +18,8 @@ interface ShopShellProps {
+ 
+ export default function ShopShell({ children, portals }: ShopShellProps) {
+   const pathname = usePathname();
+-  const isBookshopHome = pathname === "/shop";
++  const isBookshopHome =
++    pathname === "/shop" || pathname === "/about" || pathname === "/contact";
+ 
+   if (isBookshopHome) {
+     return (

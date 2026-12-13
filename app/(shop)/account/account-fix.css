@@ -1,0 +1,5 @@
+/* Headings written as  Saved<em>addresses.</em>  lose the space between the plain and the italic
+   words (JSX drops a line break). A collapsible space before the italic part brings it back, and
+   collapses into the existing one where the space is already there, so nothing doubles up. */
+.acct-fix :is(h1, h2, h3, h4) :is(em, i, [class*="italic"])::before { content: " "; white-space: pre-wrap; }
+.acct-fix :is(h1, h2, h3, h4) > :is(em, i, [class*="italic"]):first-child::before { content: none; }

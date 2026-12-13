@@ -1,0 +1,8 @@
+diff --git a/components/catalog/Catalog.tsx b/components/catalog/Catalog.tsx
+--- a/components/catalog/Catalog.tsx
++++ b/components/catalog/Catalog.tsx
+@@ -4,3 +4,4 @@
+   return (
++    <div className="cg-root">
+     <div className="bk">
+       <div className="cg-rise">

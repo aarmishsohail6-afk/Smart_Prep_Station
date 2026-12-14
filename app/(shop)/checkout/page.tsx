@@ -1,5 +1,7 @@
 "use client";
 
+import PackOverlay, { warmPackAnimation } from "@/components/shop/PackOverlay";
+import type { PackItem } from "@/lib/packAnimation";
 import "../marginalia-pages.css";
 import "../checkout.css";
 import PaymentStep from "@/components/shop/PaymentStep";
@@ -24,9 +26,11 @@ export default function CheckoutPage() {
   const { currentStep, setStep } = useCheckoutStore();
   const [mounted, setMounted] = useState(false);
   const [orderPlaced, setOrderPlaced] = useState(false);
+  const [pack, setPack] = useState<{ items: PackItem[]; href: string } | null>(null);
 
   useEffect(() => {
     setMounted(true);
+    warmPackAnimation(); // preload so the packing animation starts instantly
   }, []);
 
   useEffect(() => {
@@ -67,6 +71,7 @@ export default function CheckoutPage() {
   }, [currentStep]);
 
   if (!mounted) return null;
+  if (pack) return <PackOverlay items={pack.items} onDone={() => router.push(pack.href)} />;
   if (items.length === 0) return null;
 
   return (
@@ -114,6 +119,7 @@ export default function CheckoutPage() {
                 <ReviewStep
                   onBack={() => setStep("payment")}
                   onOrderPlaced={() => setOrderPlaced(true)}
+                  onPack={(its, href) => setPack({ items: its, href })}
                 />
               )}
             </div>

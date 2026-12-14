@@ -48,36 +48,22 @@ export default function OrderConfirmationPage() {
   const params = useParams();
   const orderId = params.orderId as string;
 
-  // Initialize immediately from sessionStorage to eliminate any loading flicker/delay
-  const [order, setOrder] = useState<Order | null>(() => {
-    if (typeof window !== "undefined") {
-      try {
-        const cached = sessionStorage.getItem(`order_conf_${orderId}`);
-        if (cached) {
-          const parsed = JSON.parse(cached);
-          if (parsed && (parsed.id === orderId || parsed.orderNumber)) {
-            return parsed;
-          }
-        }
-      } catch {}
-    }
-    return null;
-  });
+  // Server and first client render must match, so start empty and read the cached order after mount.
+  const [order, setOrder] = useState<Order | null>(null);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
 
-  const [isLoading, setIsLoading] = useState<boolean>(() => {
-    if (typeof window !== "undefined") {
-      try {
-        const cached = sessionStorage.getItem(`order_conf_${orderId}`);
-        if (cached) {
-          const parsed = JSON.parse(cached);
-          if (parsed && (parsed.id === orderId || parsed.orderNumber)) {
-            return false;
-          }
+  useEffect(() => {
+    try {
+      const cached = sessionStorage.getItem(`order_conf_${orderId}`);
+      if (cached) {
+        const parsed = JSON.parse(cached);
+        if (parsed && (parsed.id === orderId || parsed.orderNumber)) {
+          setOrder(parsed);
+          setIsLoading(false);
         }
-      } catch {}
-    }
-    return true;
-  });
+      }
+    } catch {}
+  }, [orderId]);
 
   const confettiFired = useRef(false);
 

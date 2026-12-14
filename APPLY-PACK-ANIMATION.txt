@@ -1,0 +1,4 @@
+Unzip at the repo root (Smart_Prep_Station/). Adds:
+  lib/packAnimation.ts
+  components/shop/PackOverlay.tsx
+Preview: render <PackOverlay items={[{image, name}]} onDone={...} /> and call warmPackAnimation() in ShopShell on mount.

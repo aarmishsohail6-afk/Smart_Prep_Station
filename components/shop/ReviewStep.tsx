@@ -9,9 +9,10 @@ import { Loader2, MapPin, Phone, Mail, CreditCard, FileText } from "lucide-react
 import { useUIStore } from "@/store/ui";
 
 
-export default function ReviewStep({ onBack, onOrderPlaced }: { 
+export default function ReviewStep({ onBack, onOrderPlaced, onPack }: { 
   onBack: () => void;
   onOrderPlaced: () => void;
+  onPack?: (items: { image?: string; name?: string }[], href: string) => void;
 }) {
   const router = useRouter();
 
@@ -52,7 +53,7 @@ export default function ReviewStep({ onBack, onOrderPlaced }: {
       });
 
       const data = await res.json();
-
+      const packItems = items.map((i) => ({ image: i.image, name: i.name }));
 
       if (res.ok) {
         onOrderPlaced();
@@ -74,7 +75,13 @@ export default function ReviewStep({ onBack, onOrderPlaced }: {
           title: "Order Placed Successfully! 🎉",
           message: "Order " + data.data.orderNumber + " confirmed.",
         });
-        router.push("/order-confirmation/" + data.data.orderId);
+        const href = "/order-confirmation/" + data.data.orderId;
+        if (onPack) {
+          // one book per cart line, so the box shows what was bought (the cart is cleared above)
+          onPack(packItems, href);
+        } else {
+          router.push(href);
+        }
       } else {
         if (data.unavailableItems) {
           const list = data.unavailableItems

@@ -7,12 +7,14 @@ import { useCartStore } from "@/store/cart";
 import { useCheckoutStore } from "@/store/checkout";
 import { Loader2, MapPin, Phone, Mail, CreditCard, FileText } from "lucide-react";
 import { useUIStore } from "@/store/ui";
+import { formatPrice } from "@/lib/utils";
+import type { ReceiptData } from "@/components/shop/PackReceipt";
 
 
 export default function ReviewStep({ onBack, onOrderPlaced, onPack }: { 
   onBack: () => void;
   onOrderPlaced: () => void;
-  onPack?: (items: { image?: string; name?: string }[], href: string) => void;
+  onPack?: (items: { image?: string; name?: string; productId?: string }[], href: string, receipt?: ReceiptData) => void;
 }) {
   const router = useRouter();
 
@@ -53,7 +55,7 @@ export default function ReviewStep({ onBack, onOrderPlaced, onPack }: {
       });
 
       const data = await res.json();
-      const packItems = items.map((i) => ({ image: i.image, name: i.name }));
+      const packItems = items.map((i) => ({ image: i.image, name: i.name, productId: i.productId }));
 
       if (res.ok) {
         onOrderPlaced();
@@ -78,7 +80,18 @@ export default function ReviewStep({ onBack, onOrderPlaced, onPack }: {
         const href = "/order-confirmation/" + data.data.orderId;
         if (onPack) {
           // one book per cart line, so the box shows what was bought (the cart is cleared above)
-          onPack(packItems, href);
+          const o = data.data?.order ?? {};
+          const subtotal = Number(o.subtotal ?? items.reduce((a, i) => a + i.unitPrice * i.quantity, 0));
+          const shipping = Number(o.shippingCost ?? deliveryFee ?? 0);
+          const discount = Number(o.discount ?? 0);
+          const tax = Number(o.tax ?? 0);
+          onPack(packItems, href, {
+            orderNumber: String(data.data?.orderNumber ?? o.orderNumber ?? ""),
+            lines: items.map((i) => ({ qty: i.quantity, name: i.name, amt: i.unitPrice * i.quantity })),
+            subtotal, shipping, discount, tax, fmt: formatPrice,
+            payment: paymentMethod === "CASH_ON_DELIVERY" ? "Cash on Delivery" : String(paymentMethod).replace(/_/g, " "),
+            total: Number(o.total ?? Math.max(subtotal + shipping + tax - discount, 0)),
+          });
         } else {
           router.push(href);
         }

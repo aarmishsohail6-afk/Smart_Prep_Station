@@ -1,13 +1,12 @@
 /**
  * "Packing your order" scene (box part): a kraft box opens, the bought books slide in, the flaps fold
- * shut, white "Smart Prep Station" tape seals it, then the box slides to the left (room for the receipt).
+ * shut, plain white tape seals it, then the box slides to the left (room for the receipt).
  *
  * Everything is a pure function of time (`render(t)`), so the overlay can play, pause or jump to the
- * end with no state to untangle. The WebGL renderer, textures and book model are created once and
+ * end with no state to untangle. The WebGL renderer and textures are created once and
  * shared; `preparePack(items)` builds the per-order scene ahead of time so "Place order" only starts
  * the clock.
  */
-import { loadBookGltf } from "@/lib/bookModel";
 import type * as TT from "three";
 
 type THREE = typeof import("three");
@@ -16,6 +15,9 @@ export interface PackItem {
   /** cover image url (cart item image) */
   image?: string;
   name?: string;
+  productId?: string;
+  /** bundle products drop several copies into the box */
+  isBundle?: boolean;
 }
 
 export interface PackController {
@@ -34,13 +36,18 @@ const L = 32; // box length (x) – the tape runs along this
 const W = 26; // box width  (z)
 const H = 13; // box height (y)
 const T = 0.35; // cardboard thickness
-const FLAP_OPEN_MAJOR = (122 * Math.PI) / 180;
-const FLAP_OPEN_MINOR = (104 * Math.PI) / 180;
-const BOOK_LONG = 21; // longest book edge in scene units
-const BOOK_THICK_K = 2.0; // thicken the slim shelf model so a stack reads as books
-const MAX_BOOKS = 6;
+// open angles, measured from closed. The front flap folds right down so it never hides the books.
+const FLAP_OPEN_FRONT = (208 * Math.PI) / 180;
+const FLAP_OPEN_BACK = (112 * Math.PI) / 180;
+const FLAP_OPEN_MINOR = (128 * Math.PI) / 180;
+const FLAP_T = 0.16; // major flaps sit (nearly) flush, so the shut box reads as one solid
+const BOOK_H = 20; // cover height in scene units
+const BUNDLE_COPIES = 6; // every bundle line shows its own stack of copies
+const MAX_BOOKS = 40;
 const TAPE_W = 4.4;
-const TAPE_DROP = 7.5; // how far the tape wraps down each end wall
+const TAPE_DROP = 6; // how far the tape wraps down each end wall
+const LOGO_SRC = "/images/logo.png";
+const LOGO_FACE_W = 0.52; // logo width as a share of the front face
 const YAW_START = -0.4;
 const YAW_END = -0.2;
 const FOV = 28;
@@ -51,8 +58,10 @@ const T_DROP = [0, 0.9];
 const T_OPEN_MINOR = [0.7, 1.5];
 const T_OPEN_MAJOR = [1.0, 1.9];
 const T_BOOKS = 2.1;
+const BOOK_DUR = 0.95;
 const T_CLOSE_MINOR = [0, 0.8]; // offsets from closeAt
-const T_CLOSE_MAJOR = [0.5, 1.4];
+const T_CLOSE_BACK = [0.45, 1.25];
+const T_CLOSE_FRONT = [0.75, 1.65];
 const T_TAPE_LEN = 1.5;
 const T_SLIDE_LEN = 1.4;
 const T_END_HOLD = 0.6;
@@ -63,7 +72,6 @@ const seg = (t: number, a: number, b: number) => clamp((t - a) / (b - a));
 const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
 const inOut = (k: number) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
 const outCubic = (k: number) => 1 - Math.pow(1 - k, 3);
-const inCubic = (k: number) => k * k * k;
 const outBack = (k: number, s = 1.1) => 1 + (s + 1) * Math.pow(k - 1, 3) + s * Math.pow(k - 1, 2);
 
 /* ───────────────────────── shared (built once) ───────────────────────── */
@@ -73,8 +81,7 @@ interface Shared {
   canvas: HTMLCanvasElement;
   env: TT.Texture;
   kraft: TT.CanvasTexture;
-  book: TT.Object3D;
-  tape: TT.CanvasTexture;
+  logo: TT.Texture | null;
   blob: TT.CanvasTexture;
 }
 
@@ -98,10 +105,27 @@ function canvas2d(w: number, h: number) {
   return { c, g: c.getContext("2d")! };
 }
 
+/** Cover / logo loader. Falls back to Next's same-origin optimiser if a direct CORS load fails. */
+function loadTexture(THREE: THREE, url: string, timeoutMs = 4000): Promise<TT.Texture | null> {
+  const loader = new THREE.TextureLoader();
+  loader.setCrossOrigin("anonymous");
+  const attempt = (src: string) =>
+    new Promise<TT.Texture | null>((res) => loader.load(src, res, undefined, () => res(null)));
+  const load = attempt(url).then((t) =>
+    t || !/^https?:/.test(url) ? t : attempt(`/_next/image?url=${encodeURIComponent(url)}&w=640&q=85`),
+  );
+  return Promise.race([load, new Promise<null>((res) => setTimeout(() => res(null), timeoutMs))]).then((t) => {
+    if (t) {
+      t.colorSpace = THREE.SRGBColorSpace;
+      t.anisotropy = 8;
+    }
+    return t;
+  });
+}
+
 async function buildShared(): Promise<Shared> {
-  const [THREE, { GLTFLoader }, { RoomEnvironment }] = await Promise.all([
+  const [THREE, { RoomEnvironment }] = await Promise.all([
     import("three"),
-    import("three/examples/jsm/loaders/GLTFLoader.js"),
     import("three/examples/jsm/environments/RoomEnvironment.js"),
   ]);
 
@@ -112,7 +136,6 @@ async function buildShared(): Promise<Shared> {
   renderer.toneMappingExposure = 1.05;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  renderer.localClippingEnabled = true;
   const canvas = renderer.domElement;
   canvas.style.cssText = "display:block;width:100%;height:100%";
 
@@ -134,26 +157,6 @@ async function buildShared(): Promise<Shared> {
   kraft.wrapS = kraft.wrapT = THREE.RepeatWrapping;
   kraft.anisotropy = 8;
 
-  // white packing tape with brand text
-  const t = canvas2d(1024, 128);
-  t.g.fillStyle = "#f7f4ee";
-  t.g.fillRect(0, 0, 1024, 128);
-  t.g.fillStyle = "rgba(0,0,0,0.05)";
-  t.g.fillRect(0, 0, 1024, 6);
-  t.g.fillRect(0, 122, 1024, 6);
-  t.g.fillStyle = "#3a2a1c";
-  t.g.font = "700 46px 'Helvetica Neue', Arial, sans-serif";
-  t.g.textAlign = "center";
-  t.g.textBaseline = "middle";
-  const label = "SMART PREP STATION";
-  (t.g as unknown as { letterSpacing: string }).letterSpacing = "6px";
-  t.g.fillText(label, 256, 66);
-  t.g.fillText(label, 768, 66);
-  const tape = new THREE.CanvasTexture(t.c);
-  tape.colorSpace = THREE.SRGBColorSpace;
-  tape.wrapS = THREE.RepeatWrapping;
-  tape.anisotropy = 8;
-
   // soft contact shadow
   const b = canvas2d(256, 256);
   const gr = b.g.createRadialGradient(128, 128, 10, 128, 128, 128);
@@ -163,15 +166,39 @@ async function buildShared(): Promise<Shared> {
   b.g.fillRect(0, 0, 256, 256);
   const blob = new THREE.CanvasTexture(b.c);
 
-  const gltf = await loadBookGltf(new GLTFLoader());
-  return { THREE, renderer, canvas, env, kraft, tape, blob, book: gltf.scene };
+  const logo = await loadTexture(THREE, LOGO_SRC);
+  return { THREE, renderer, canvas, env, kraft, logo, blob };
+}
+
+/* ───────────────────────── bundle lookup ───────────────────────── */
+let bundleP: Promise<Set<string>> | null = null;
+
+/** Ids of products flagged "bundle deal" in the admin. Cached; an empty set if the request fails. */
+export function preloadBundleIds(): Promise<Set<string>> {
+  if (!bundleP) {
+    bundleP = fetch("/api/products?isBundleDeal=true&limit=100")
+      .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+      .then((j) => new Set<string>((Array.isArray(j.data) ? j.data : j.data?.products ?? []).map((p: { id: string }) => p.id)))
+      .catch(() => {
+        bundleP = null;
+        return new Set<string>();
+      });
+  }
+  return bundleP;
 }
 
 /* ───────────────────────── per-order scene ───────────────────────── */
 export async function preparePack(items: PackItem[]): Promise<PackController> {
-  const S = await preloadPackAssets();
+  const [S, bundles] = await Promise.all([preloadPackAssets(), preloadBundleIds()]);
+  items = items.map((it) => ({ ...it, isBundle: it.isBundle ?? bundles.has(it.productId ?? "") }));
   const { THREE: TH, renderer, canvas } = S;
-  const list = (items.length ? items : [{}]).slice(0, MAX_BOOKS);
+  // one book per cart line; bundles become a stack of identical copies
+  const lines = items.length ? items : [{} as PackItem];
+  const list = lines
+    .flatMap((it) =>
+      Array<PackItem>(it.isBundle ? BUNDLE_COPIES : 1).fill(it),
+    )
+    .slice(0, MAX_BOOKS);
   const n = list.length;
 
   const scene = new TH.Scene();
@@ -226,139 +253,155 @@ export async function preparePack(items: PackItem[]): Promise<PackController> {
   };
   box.add(bottom, innerFloor, wallZ(1), wallZ(-1), wallX(1), wallX(-1));
 
-  const flapMat = track(new TH.MeshStandardMaterial({ map: S.kraft, roughness: 0.92, color: 0xf0dcc0 }));
-  const mkFlap = (w: number, d: number) => {
-    const m = cube(w, T, d, flapMat);
-    return m;
-  };
-  const majorD = W / 2 - 0.05;
-  const minorD = W / 2 - T - 0.1;
+  // Major flaps: same footprint and material as the walls, so no stepped "plates" once shut.
   const major = (s: number) => {
     const g = new TH.Group();
-    g.position.set(0, H + T, s * (W / 2));
-    const m = mkFlap(L - 0.1, majorD);
-    m.position.set(0, T / 2, -s * (majorD / 2));
+    g.position.set(0, H, s * (W / 2));
+    const d = W / 2 - 0.02;
+    const m = cube(L, FLAP_T, d, kraftMat);
+    m.position.set(0, FLAP_T / 2, -s * (d / 2));
     g.add(m);
     box.add(g);
     return g;
   };
+  // Minor flaps tuck just under the rim, fully hidden when closed.
+  const minorD = W / 2 - T - 0.1;
   const minor = (s: number) => {
     const g = new TH.Group();
-    g.position.set(s * (L / 2), H, 0);
-    const m = mkFlap(minorD, W - 2 * T - 0.1);
-    m.position.set(-s * (minorD / 2), T / 2, 0);
+    g.position.set(s * (L / 2 - T), H - FLAP_T - 0.02, 0);
+    const m = cube(minorD, FLAP_T, W - 2 * T - 0.1, innerMat);
+    m.position.set(-s * (minorD / 2), 0, 0);
     g.add(m);
     box.add(g);
     return g;
   };
   const majorP = major(1), majorN = major(-1), minorP = minor(1), minorN = minor(-1);
 
-  /* ── tape (three pieces drawn in sequence via clipping planes) ── */
-  const DROP = TAPE_DROP;
-  const tapeY = H + 2 * T + 0.06;
-  const mkTape = (len: number, geo?: TT.BufferGeometry) => {
-    const tex = S.tape.clone();
-    tex.needsUpdate = true;
-    tex.repeat.set(len / 26, 1);
-    track(tex);
-    const plane = new TH.Plane(new TH.Vector3(1, 0, 0), 1e3);
+  /* ── logo: printed flat on the front face, lower-centre ── */
+  if (S.logo) {
+    const img = S.logo.image as { width: number; height: number };
+    const lw = L * LOGO_FACE_W;
+    const lh = (lw * img.height) / img.width;
     const mat = track(
       new TH.MeshStandardMaterial({
-        map: tex, roughness: 0.35, metalness: 0, side: TH.DoubleSide, clippingPlanes: [plane],
+        map: S.logo, transparent: true, opacity: 0.92, roughness: 0.92, depthWrite: false,
         polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
       }),
     );
-    const mesh = new TH.Mesh(geo ?? track(new TH.PlaneGeometry(len, TAPE_W)), mat);
+    const mesh = new TH.Mesh(track(new TH.PlaneGeometry(lw, lh)), mat);
+    mesh.position.set(0, H * 0.36, W / 2 + 0.02);
     mesh.receiveShadow = true;
-    mesh.visible = false;
     box.add(mesh);
-    return { mesh, plane };
-  };
-  const tapeA = mkTape(DROP, track(new TH.PlaneGeometry(TAPE_W, DROP)));
-  tapeA.mesh.position.set(-(L / 2) - 0.06, tapeY - DROP / 2 - 0.0, 0);
-  tapeA.mesh.rotation.y = -Math.PI / 2;
-  tapeA.mesh.geometry.rotateZ(Math.PI / 2);
-  const tapeB = mkTape(L);
-  tapeB.mesh.rotation.x = -Math.PI / 2;
-  tapeB.mesh.position.set(0, tapeY, 0);
-  const tapeC = mkTape(DROP, track(new TH.PlaneGeometry(TAPE_W, DROP)));
-  tapeC.mesh.position.set(L / 2 + 0.06, tapeY - DROP / 2, 0);
-  tapeC.mesh.rotation.y = Math.PI / 2;
-  tapeC.mesh.geometry.rotateZ(Math.PI / 2);
-  // plane normals/constants are in world space; the box only translates in x, so we offset by box.x
-
-  /* ── books ── */
-  const book = S.book;
-  const bb = new TH.Box3().setFromObject(book);
-  const size = bb.getSize(new TH.Vector3());
-  const center = bb.getCenter(new TH.Vector3());
-  const dims = [size.x, size.y, size.z];
-  const order = [0, 1, 2].sort((a, b) => dims[b] - dims[a]);
-  const [aL, aM, aS] = order; // long, middle, short local axes
-  const unit = [new TH.Vector3(1, 0, 0), new TH.Vector3(0, 1, 0), new TH.Vector3(0, 0, 1)];
-  const cols: TT.Vector3[] = [new TH.Vector3(), new TH.Vector3(), new TH.Vector3()];
-  cols[aL] = new TH.Vector3(1, 0, 0);
-  cols[aS] = new TH.Vector3(0, 1, 0);
-  cols[aM] = new TH.Vector3(0, 0, 1);
-  const rot = new TH.Matrix4().makeBasis(cols[0], cols[1], cols[2]);
-  if (rot.determinant() < 0) {
-    cols[aM].multiplyScalar(-1);
-    rot.makeBasis(cols[0], cols[1], cols[2]);
   }
-  void unit;
-  const s = BOOK_LONG / dims[aL];
-  const bookL = BOOK_LONG;
-  const bookD = dims[aM] * s;
-  let bookT = dims[aS] * s * BOOK_THICK_K;
-  bookT = Math.min(bookT, (H - 2.2) / n);
-  const thickScale = bookT / (dims[aS] * s);
 
-  const loader = new TH.TextureLoader();
-  loader.setCrossOrigin("anonymous");
-
-  const books: TT.Group[] = [];
-  list.forEach((it, i) => {
-    const holder = new TH.Group();
-    const inner = new TH.Group();
-    const model = book.clone(true);
-    model.position.copy(center).multiplyScalar(-1);
-    const orient = new TH.Group();
-    orient.add(model);
-    orient.quaternion.setFromRotationMatrix(rot);
-    // scale along the *output* axes: x = long, z = middle, y = short (thickened)
-    orient.scale.set(s, s * thickScale, s);
-    inner.add(orient);
-    holder.add(inner);
-    model.traverse((o) => {
-      const m = o as TT.Mesh;
-      if (m.isMesh) m.castShadow = m.receiveShadow = true;
-    });
-    if (it.image) {
-      const tex = loader.load(it.image, undefined, undefined, () => {});
-      tex.colorSpace = TH.SRGBColorSpace;
-      track(tex);
-      const cover = new TH.Mesh(
-        track(new TH.PlaneGeometry(bookD * 0.96, bookL * 0.96)),
-        track(new TH.MeshStandardMaterial({ map: tex, roughness: 0.6, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 })),
-      );
-      cover.quaternion
-        .setFromAxisAngle(new TH.Vector3(0, 1, 0), -Math.PI / 2)
-        .multiply(new TH.Quaternion().setFromAxisAngle(new TH.Vector3(1, 0, 0), -Math.PI / 2));
-      cover.position.y = bookT / 2 + 0.02;
-      holder.add(cover);
+  /* ── tape: ONE ribbon (down the left end, across the top, down the right end) ── */
+  const top = H + FLAP_T + 0.05;
+  const ex = L / 2 + 0.05;
+  const r = 0.14; // tiny fold radius that still clears the cardboard edge
+  const path: [number, number, number, number][] = []; // x, y, normal x, normal y
+  const line = (x0: number, y0: number, x1: number, y1: number, nx: number, ny: number) => {
+    for (let i = 0; i <= 40; i++) path.push([lerp(x0, x1, i / 40), lerp(y0, y1, i / 40), nx, ny]);
+  };
+  const fold = (cx: number, cy: number, a0: number, a1: number) => {
+    for (let i = 1; i < 8; i++) {
+      const a = lerp(a0, a1, i / 8);
+      path.push([cx + r * Math.cos(a), cy + r * Math.sin(a), Math.cos(a), Math.sin(a)]);
     }
-    holder.visible = false;
-    box.add(holder);
-    books.push(holder);
-    void i;
+  };
+  line(-ex, top - TAPE_DROP, -ex, top - r, -1, 0);
+  fold(-ex + r, top - r, Math.PI, Math.PI / 2);
+  line(-ex + r, top, ex - r, top, 0, 1);
+  fold(ex - r, top - r, Math.PI / 2, 0);
+  line(ex, top - r, ex, top - TAPE_DROP, 1, 0);
+  const pos: number[] = [], nor: number[] = [], idx: number[] = [], dist: number[] = [0];
+  path.forEach(([x, y, nx, ny], i) => {
+    pos.push(x, y, -TAPE_W / 2, x, y, TAPE_W / 2);
+    nor.push(nx, ny, 0, nx, ny, 0);
+    if (i) {
+      dist.push(dist[i - 1] + Math.hypot(x - path[i - 1][0], y - path[i - 1][1]));
+      const a = (i - 1) * 2;
+      idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
+    }
+  });
+  const tapeGeo = track(new TH.BufferGeometry());
+  tapeGeo.setAttribute("position", new TH.Float32BufferAttribute(pos, 3));
+  tapeGeo.setAttribute("normal", new TH.Float32BufferAttribute(nor, 3));
+  tapeGeo.setIndex(idx);
+  const tape = new TH.Mesh(
+    tapeGeo,
+    track(new TH.MeshStandardMaterial({ color: 0xf8f7f3, roughness: 0.3, side: TH.DoubleSide })),
+  );
+  tape.receiveShadow = true;
+  box.add(tape);
+
+  /* ── books: cover on top, upright to the viewer ── */
+  const bookT = Math.min(1.9, (H - 2.6) / n);
+  const textures = new Map<string, Promise<TT.Texture | null>>();
+  const coverFor = async (it: PackItem) => {
+    let tex: TT.Texture | null = null;
+    if (it.image) {
+      if (!textures.has(it.image)) textures.set(it.image, loadTexture(TH, it.image));
+      tex = await textures.get(it.image)!;
+    }
+    if (!tex) {
+      // no usable image: typeset a simple cover with the product name
+      const { c, g } = canvas2d(512, 688);
+      g.fillStyle = "#1f3a4d";
+      g.fillRect(0, 0, 512, 688);
+      g.fillStyle = "#faf5ea";
+      g.textAlign = "center";
+      g.font = "700 44px Arial, sans-serif";
+      let row = "", y = 240;
+      for (const word of (it.name || "Smart Prep Station").split(" ")) {
+        if (row && g.measureText(`${row} ${word}`).width > 420) {
+          g.fillText(row, 256, y);
+          row = word;
+          y += 58;
+        } else row = row ? `${row} ${word}` : word;
+      }
+      g.fillText(row, 256, y);
+      tex = new TH.CanvasTexture(c);
+      tex.colorSpace = TH.SRGBColorSpace;
+    }
+    return tex;
+  };
+  const covers = await Promise.all(list.map(coverFor));
+  const paperMat = track(new TH.MeshStandardMaterial({ color: 0xeee6d2, roughness: 0.9 }));
+  const boardMat = track(new TH.MeshStandardMaterial({ color: 0x2b3440, roughness: 0.7 }));
+
+  const books = covers.map((tex) => {
+    track(tex);
+    const img = tex.image as { width: number; height: number };
+    const own = img.width / img.height;
+    const aspect = clamp(own, 0.66, 0.85);
+    // centre-crop instead of stretching when the image isn't book-shaped
+    tex.repeat.set(Math.min(1, aspect / own), Math.min(1, own / aspect));
+    tex.offset.set((1 - tex.repeat.x) / 2, (1 - tex.repeat.y) / 2);
+    const w = BOOK_H * aspect;
+    const coverMat = track(new TH.MeshBasicMaterial({ map: tex, toneMapped: false }));
+    const g = new TH.Group();
+    const skin = bookT * 0.14;
+    const front = new TH.Mesh(
+      track(new TH.BoxGeometry(w, skin, BOOK_H)),
+      [boardMat, boardMat, coverMat, boardMat, boardMat, boardMat],
+    );
+    front.position.y = (bookT - skin) / 2;
+    const back = cube(w, skin, BOOK_H, boardMat);
+    back.position.y = -(bookT - skin) / 2;
+    const pages = cube(w - 0.5, bookT - 2 * skin, BOOK_H - 0.5, paperMat);
+    const spine = cube(0.3, bookT, BOOK_H, boardMat);
+    spine.position.x = -w / 2 + 0.15;
+    g.add(front, back, pages, spine);
+    g.visible = false;
+    box.add(g);
+    return g;
   });
 
   /* ── timeline ── */
   const slot = Math.min(0.55, 2.4 / n);
-  const bookDur = 1.1;
-  const booksEnd = T_BOOKS + (n - 1) * slot + bookDur;
+  const booksEnd = T_BOOKS + (n - 1) * slot + BOOK_DUR;
   const closeAt = booksEnd + 0.25;
-  const tapeAt = closeAt + T_CLOSE_MAJOR[1] + 0.25;
+  const tapeAt = closeAt + T_CLOSE_FRONT[1] + 0.25;
   const slideAt = tapeAt + T_TAPE_LEN + 0.35;
   const duration = slideAt + T_SLIDE_LEN + T_END_HOLD;
 
@@ -385,54 +428,35 @@ export async function preparePack(items: PackItem[]): Promise<PackController> {
     blobMesh.material.opacity = seg(t, 0, 0.8);
     box.rotation.y = lerp(YAW_START, YAW_END, inOut(seg(t, 0, duration)));
 
-    // flaps
+    // flaps: sides first, then back, then front
     const oMin = outCubic(seg(t, T_OPEN_MINOR[0], T_OPEN_MINOR[1]));
-    const oMaj = outBack(seg(t, T_OPEN_MAJOR[0], T_OPEN_MAJOR[1]), 0.6);
-    const cMin = inOut(seg(t, closeAt + T_CLOSE_MINOR[0], closeAt + T_CLOSE_MINOR[1]));
-    const cMaj = inOut(seg(t, closeAt + T_CLOSE_MAJOR[0], closeAt + T_CLOSE_MAJOR[1]));
-    const minorA = FLAP_OPEN_MINOR * oMin * (1 - cMin);
-    const majorA = FLAP_OPEN_MAJOR * oMaj * (1 - cMaj);
+    const oMaj = outCubic(seg(t, T_OPEN_MAJOR[0], T_OPEN_MAJOR[1]));
+    const shut = (r: number[]) => inOut(seg(t, closeAt + r[0], closeAt + r[1]));
+    // a small springy lift as each big flap lands, like real card
+    const bounce = (r: number[]) => Math.sin(seg(t, closeAt + r[1], closeAt + r[1] + 0.28) * Math.PI) * 0.05;
+    const minorA = FLAP_OPEN_MINOR * oMin * (1 - shut(T_CLOSE_MINOR));
     minorP.rotation.z = -minorA;
     minorN.rotation.z = minorA;
-    majorP.rotation.x = majorA;
-    majorN.rotation.x = -majorA;
+    majorP.rotation.x = FLAP_OPEN_FRONT * oMaj * (1 - shut(T_CLOSE_FRONT)) + bounce(T_CLOSE_FRONT);
+    majorN.rotation.x = -(FLAP_OPEN_BACK * oMaj * (1 - shut(T_CLOSE_BACK)) + bounce(T_CLOSE_BACK));
 
-    // books: slide in horizontally above the rim, then settle down into the box
+    // books: drop from above, lined up over the opening before they reach the rim
     books.forEach((g, i) => {
-      const k = (t - (T_BOOKS + i * slot)) / bookDur;
+      const k = seg(t, T_BOOKS + i * slot, T_BOOKS + i * slot + BOOK_DUR);
       g.visible = k > 0;
       if (!g.visible) return;
-      const slide = outCubic(seg(k, 0, 0.55));
-      const drop = inCubic(seg(k, 0.5, 1));
-      g.position.x = lerp(L * 1.9, 0, slide);
-      g.position.y = lerp(H + bookL * 0.35, rest(i), drop) + Math.sin(slide * Math.PI) * 0;
-      g.position.z = 0;
-      g.rotation.y = lerp(0.18, 0, slide);
-      g.rotation.z = lerp(0.06, 0, drop);
+      const align = outCubic(seg(k, 0, 0.5));
+      const jx = Math.sin(i * 2.3) * 0.35; // slightly untidy, so copies read as a stack
+      const jz = Math.cos(i * 1.7) * 0.3;
+      g.position.set(lerp(6, jx, align), lerp(H + 20, rest(i), inOut(k)), lerp(5, jz, align));
+      g.rotation.set(lerp(0.3, 0, align), lerp(0.25, Math.sin(i * 3.1) * 0.035, align), lerp(-0.1, 0, align));
     });
 
-    // tape
-    const pT = inOut(seg(t, tapeAt, tapeAt + T_TAPE_LEN)) * (2 * DROP + L);
-    const pa = clamp(pT / DROP);
-    const pb = clamp((pT - DROP) / L);
-    const pc = clamp((pT - DROP - L) / DROP);
-    tapeA.mesh.visible = pa > 0;
-    tapeB.mesh.visible = pb > 0;
-    tapeC.mesh.visible = pc > 0;
-    const top = tapeY + DROP * 0;
-    // A: rises from bottom to top corner (keep y <= front)
-    tapeA.plane.normal.set(0, -1, 0);
-    tapeA.plane.constant = box.position.y + (top - DROP) + DROP * pa;
-    // B: runs left to right (keep x <= front)
-    // C: runs down the right end (keep y >= front)
-    tapeC.plane.normal.set(0, 1, 0);
-    tapeC.plane.constant = -(box.position.y + top - DROP * pc);
-    // box has a yaw, so clip B along its own axis instead of world x
-    const ang = box.rotation.y;
-    const dirx = Math.cos(ang), dirz = -Math.sin(ang);
-    tapeB.plane.normal.set(-dirx, 0, -dirz);
-    tapeB.plane.constant = dirx * boxX + (-L / 2 + L * pb);
-    // end-wall pieces: clip along the wall's vertical axis (unaffected by yaw)
+    // tape unrolls along the single ribbon
+    const laid = inOut(seg(t, tapeAt, tapeAt + T_TAPE_LEN)) * dist[dist.length - 1];
+    const segs = dist.findIndex((d) => d >= laid);
+    tape.visible = laid > 0;
+    tapeGeo.setDrawRange(0, (segs < 0 ? dist.length - 1 : segs) * 6);
     renderer.render(scene, camera);
   };
 
@@ -448,8 +472,9 @@ export async function preparePack(items: PackItem[]): Promise<PackController> {
     const half = Math.tan((FOV * Math.PI) / 360);
     const needW = 82; // world width that must stay visible (box + slide to the left)
     const dist = Math.max(100, needW / (2 * half * camera.aspect), 56 / (2 * half));
-    camera.position.set(-4, dist * 0.36, dist);
-    camera.lookAt(-4, 6, 0);
+    // higher viewpoint and target: see into the box, with the box sitting lower on screen
+    camera.position.set(-4, dist * 0.62, dist * 0.9);
+    camera.lookAt(-4, 13, 0);
     camera.updateProjectionMatrix();
   };
 

@@ -1,5 +1,7 @@
 export const RECEIPT_CSS = `
 .rcpt{position:absolute;inset:0;pointer-events:none;--thermal:#34302d;--mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,monospace;--u:1}
+.rcpt{overflow:hidden}
+.rcpt .slotclip{position:absolute;left:0;top:0;right:0;height:0;overflow:hidden;pointer-events:none}
 .rcpt *{box-sizing:border-box;margin:0;padding:0}
 .rcpt .rc-gl{position:absolute;left:0;top:0;width:100%;height:100%;display:block;pointer-events:none}
 .rcpt .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}

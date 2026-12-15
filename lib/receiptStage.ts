@@ -106,12 +106,11 @@ export function createReceiptStage(root: HTMLElement, data: ReceiptData): Receip
   // ------------------------------------------------ approval block (printed after the summary)
   function block() {
     const seed0 = hash(data.orderNumber);
-    const code = "AUTH " + (seed0 * 7919 % 1000000).toString(36).toUpperCase().padStart(4, "0").slice(-4) + (seed0 % 97).toString(36).toUpperCase();
     let bars = "", x = 0, seed = seed0;
     while (x < 230) { seed = (seed * 9301 + 49297) % 233280; const w = 1.2 + (seed % 4) * 1.1; if (x + w > 232) break; bars += `<rect x="${x.toFixed(1)}" y="0" width="${w.toFixed(1)}" height="30"/>`; x += w + 1.4 + (seed % 3) * 1.2; }
     const frag = document.createElement("div"); frag.className = "r-block";
     frag.innerHTML = `<p class="r-rule ln" aria-hidden="true">----------------------------------------------</p>
-      <p class="r-ok ln"><span>CONFIRMED</span><span>${code}</span></p>
+      <p class="r-ok ln"><span>CONFIRMED</span></p>
       <svg class="r-bar ln" viewBox="0 0 232 30" preserveAspectRatio="none" aria-hidden="true" fill="currentColor">${bars}</svg>
       <p class="r-thanks ln">THANK YOU · SEE YOU SOON</p>`;
     frag.querySelectorAll(".ln").forEach((n) => n.classList.add("wet"));

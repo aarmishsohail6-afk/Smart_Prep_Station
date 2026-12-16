@@ -28,6 +28,8 @@ export interface PackController {
   mount: (host: HTMLElement) => void;
   unmount: () => void;
   render: (t: number) => void;
+  /** 0 → 1: the finished box keeps sliding left until it is off screen */
+  setExit: (k: number) => void;
   dispose: () => void;
 }
 
@@ -52,6 +54,7 @@ const YAW_START = -0.4;
 const YAW_END = -0.2;
 const FOV = 28;
 const SLIDE_LEFT = -24; // final x of the box
+const EXIT_LEFT = -130; // extra slide when the box leaves the screen after the receipt
 
 /** timeline (seconds) */
 const T_DROP = [0, 0.9];
@@ -414,6 +417,7 @@ export async function preparePack(items: PackItem[]): Promise<PackController> {
     : t < slideAt ? "Sealing it with care…"
     : "Ready to ship!";
 
+  let exitK = 0;
   const render = (t: number) => {
     // drop-in
     const d = outBack(seg(t, T_DROP[0], T_DROP[1]), 0.7);
@@ -422,7 +426,7 @@ export async function preparePack(items: PackItem[]): Promise<PackController> {
 
     // slide to the left at the end
     const sl = inOut(seg(t, slideAt, slideAt + T_SLIDE_LEN));
-    const boxX = lerp(0, SLIDE_LEFT, sl);
+    const boxX = lerp(0, SLIDE_LEFT, sl) + exitK * EXIT_LEFT;
     box.position.x = boxX;
     blobMesh.position.x = boxX;
     blobMesh.material.opacity = seg(t, 0, 0.8);
@@ -502,6 +506,10 @@ export async function preparePack(items: PackItem[]): Promise<PackController> {
     render(t) {
       lastT = t;
       render(t);
+    },
+    setExit(k) {
+      exitK = Math.max(0, Math.min(1, k));
+      render(lastT);
     },
     dispose() {
       ctl.unmount();

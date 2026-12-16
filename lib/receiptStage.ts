@@ -7,7 +7,7 @@
  */
 import { createRenderer } from "@/lib/receiptGl";
 
-export interface ReceiptLine { qty: number; name: string; amt: number }
+export interface ReceiptLine { qty: number; name: string; amt: number; variant?: string | null }
 export interface ReceiptData {
   orderNumber: string;
   lines: ReceiptLine[];
@@ -39,7 +39,7 @@ export function receiptHtml(d: ReceiptData) {
   const p2 = (n: number) => String(n).padStart(2, "0");
   const stamp = `${p2(now.getDate())} ${M[now.getMonth()]} ${now.getFullYear()}   ${p2(now.getHours())}:${p2(now.getMinutes())}`;
   const MAX = 6;
-  const rows = d.lines.slice(0, MAX).map((l) => `<tr class="ln"><td>${l.qty}</td><td>${esc(l.name)}</td><td>${esc(d.fmt(l.amt))}</td></tr>`);
+  const rows = d.lines.slice(0, MAX).map((l) => `<tr class="ln"><td>${l.qty}</td><td>${esc(l.name)}${l.variant ? `<span class="vr">${esc(l.variant)}</span>` : ""}</td><td>${esc(d.fmt(l.amt))}</td></tr>`);
   if (d.lines.length > MAX) rows.push(`<tr class="ln"><td></td><td>+ ${d.lines.length - MAX} more item(s)</td><td></td></tr>`);
   const tot = (k: string, v: string) => `<div class="ln"><dt>${k}</dt><dd>${esc(v)}</dd></div>`;
   return `
@@ -72,6 +72,7 @@ export function receiptHtml(d: ReceiptData) {
 }
 
 export function createReceiptStage(root: HTMLElement, data: ReceiptData): ReceiptStage {
+  root.classList.remove("no-gl", "ready", "torn"); // a stage disposed on this same element must not leave the CSS fallback behind
   root.innerHTML = receiptHtml(data);
   root.style.opacity = "0"; // hidden until start(); set before the class so no fade-out flash
   root.classList.add("rcpt");
@@ -82,10 +83,12 @@ export function createReceiptStage(root: HTMLElement, data: ReceiptData): Receip
 
   const S: any = { phase: "boot", L: 0, L0: 0, L1: 0, curl: 0, Rc: RC, RcT: RC, tilt: [0, 0], tiltT: [0, 0], light: [-0.42, -0.62, 0.66], lightX: 0, lightXT: 0, printing: false, torn: null, stubL: 6.5, led: "ready", ledT0: 0, lines: [], warm: 0 };
   const G: any = { W: 1, H: 1, u: 1, dpr: 1, cx: 0, left: 0, slot: 0, pcy: 0, hw: 0, hh: 0 };
+  let disposed = false;
   let renderer: any = null;
   try { renderer = createRenderer(el.canvas); } catch (e) { renderer = null; }
   if (!renderer) root.classList.add("no-gl");
-  el.canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); renderer = null; root.classList.add("no-gl"); layout(); draw(performance.now()); });
+  const onLost = (e: Event) => { e.preventDefault(); if (disposed) return; renderer = null; root.classList.add("no-gl"); layout(); draw(performance.now()); };
+  el.canvas.addEventListener("webglcontextlost", onLost);
 
   // thermal ink speckle (mask on the DOM text)
   {
@@ -147,7 +150,7 @@ export function createReceiptStage(root: HTMLElement, data: ReceiptData): Receip
   }
 
   // ------------------------------------------------ scheduler (sleeps at rest)
-  let raf = 0, last = 0, disposed = false;
+  let raf = 0, last = 0;
   const tasks = new Set<any>();
   function kick() { if (!raf && !disposed) raf = requestAnimationFrame(frame); }
   function frame(now: number) {
@@ -293,7 +296,37 @@ export function createReceiptStage(root: HTMLElement, data: ReceiptData): Receip
     settled = true;
     await new Promise<void>((res) => { const chk = () => { if (disposed || !tasks.has(tick)) res(); else setTimeout(chk, 60); }; chk(); });
     kick();
+    root.classList.add("interactive");
+    swing = true; S.swingT = { rz: -1, dx: 0, dy: -10, rx: 0 };
   }
+
+  // ------------------------------------------------ cursor swing: the sheet leans and swings a little towards the pointer
+  let swing = false;
+  const swingState = { x: 0, y: 0 };
+  function onPointer(e: PointerEvent) {
+    if (!swing || RM || disposed) return;
+    const r = root.getBoundingClientRect();
+    const nx = Math.max(-1, Math.min(1, ((e.clientX - r.left) / r.width - 0.5) * 2));
+    const ny = Math.max(-1, Math.min(1, ((e.clientY - r.top) / r.height - 0.5) * 2));
+    swingState.x = nx; swingState.y = ny;
+    S.tiltT[0] = nx * 0.16; S.tiltT[1] = ny * 0.10; S.lightXT = nx * 0.25;
+    S.swingT = { rz: -1 - nx * 1.6, dx: nx * 7, dy: -10 + ny * 3.5, rx: ny * 2.2 };
+    startSwing();
+  }
+  function onLeave() { S.tiltT[0] = S.tiltT[1] = 0; S.lightXT = 0; S.swingT = { rz: -1, dx: 0, dy: -10, rx: 0 }; startSwing(); }
+  let swingTask: any = null;
+  function startSwing() {
+    const T = S.torn; if (!T || !S.swingT) { kick(); return; }
+    T.k = 55; T.c = 8.5;
+    if (!swingTask) {
+      swingTask = (dt: number) => { T._t = { ...S.swingT, dz: 0 }; T._v = T._v || {}; for (const k in T._t) if (T._v[k] === undefined) T._v[k] = 0; const a = runSprings(T, dt); if (!a) swingTask = null; return a; };
+      tasks.add(swingTask);
+    }
+    kick();
+  }
+  window.addEventListener("pointermove", onPointer, { passive: true });
+  window.addEventListener("pointerleave", onLeave);
+  document.addEventListener("mouseleave", onLeave);
 
   // ------------------------------------------------ boot (hidden, so "start" has zero delay) and run
   let resolveDone: () => void; const done = new Promise<void>((r) => (resolveDone = r));
@@ -330,6 +363,8 @@ export function createReceiptStage(root: HTMLElement, data: ReceiptData): Receip
     done,
     dispose() {
       disposed = true; cancelAnimationFrame(raf); ro.disconnect(); tasks.clear();
+      el.canvas.removeEventListener("webglcontextlost", onLost);
+      window.removeEventListener("pointermove", onPointer); window.removeEventListener("pointerleave", onLeave);
       try { renderer && el.canvas.getContext("webgl2")?.getExtension("WEBGL_lose_context")?.loseContext(); } catch (e) {}
       root.innerHTML = "";
     },

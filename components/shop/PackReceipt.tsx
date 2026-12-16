@@ -23,7 +23,7 @@ export default function PackReceipt({ data, stageRef }: { data: ReceiptData; sta
   return (
     <>
       <style>{RECEIPT_CSS}</style>
-      <div ref={host} className="absolute inset-0" aria-hidden />
+      <div ref={host} style={{ position: "absolute", inset: 0 }} />
     </>
   );
 }

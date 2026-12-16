@@ -247,7 +247,7 @@ export default function InvoiceDocument({
                 <View style={styles.colName}>
                   <Text style={styles.valueText}>{item.productName}</Text>
                   {item.variantName && (
-                    <Text style={[styles.labelText, { marginTop: 2, color: "#161A35" }]}>
+                    <Text style={{ marginTop: 2, fontSize: 8, color: "#6B6880" }}>
                       {item.variantName}
                     </Text>
                   )}

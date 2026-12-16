@@ -1,26 +1,21 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { useSession } from "next-auth/react";
 import { useCartStore } from "@/store/cart";
 import { useCheckoutStore } from "@/store/checkout";
 import { Loader2, MapPin, Phone, Mail, CreditCard, FileText } from "lucide-react";
 import { useUIStore } from "@/store/ui";
-import { formatPrice } from "@/lib/utils";
+import { formatPrice, formatDate } from "@/lib/utils";
+import type { ConfirmInfo } from "@/components/shop/PackOverlay";
 import type { ReceiptData } from "@/components/shop/PackReceipt";
 
 
 export default function ReviewStep({ onBack, onOrderPlaced, onPack }: { 
   onBack: () => void;
   onOrderPlaced: () => void;
-  onPack?: (items: { image?: string; name?: string; productId?: string }[], href: string, receipt?: ReceiptData) => void;
+  onPack: (items: { image?: string; name?: string; productId?: string }[], receipt: ReceiptData, confirm: ConfirmInfo) => void;
 }) {
-  const router = useRouter();
-
-  useEffect(() => {
-    router.prefetch("/order-confirmation");
-  }, [router]);
   const { data: session } = useSession();
   const { items: cartItems, buyNowItem, clearCart, setBuyNowItem } = useCartStore();
   const items = buyNowItem ? [buyNowItem] : cartItems;
@@ -59,11 +54,6 @@ export default function ReviewStep({ onBack, onOrderPlaced, onPack }: {
 
       if (res.ok) {
         onOrderPlaced();
-        if (data.data?.order && typeof window !== "undefined") {
-          try {
-            sessionStorage.setItem("order_conf_" + data.data.orderId, JSON.stringify(data.data.order));
-          } catch {}
-        }
         if (buyNowItem) { setBuyNowItem(null); } else { clearCart(); }
         reset();
 
@@ -77,24 +67,33 @@ export default function ReviewStep({ onBack, onOrderPlaced, onPack }: {
           title: "Order Placed Successfully! 🎉",
           message: "Order " + data.data.orderNumber + " confirmed.",
         });
-        const href = "/order-confirmation/" + data.data.orderId;
-        if (onPack) {
-          // one book per cart line, so the box shows what was bought (the cart is cleared above)
-          const o = data.data?.order ?? {};
-          const subtotal = Number(o.subtotal ?? items.reduce((a, i) => a + i.unitPrice * i.quantity, 0));
-          const shipping = Number(o.shippingCost ?? deliveryFee ?? 0);
-          const discount = Number(o.discount ?? 0);
-          const tax = Number(o.tax ?? 0);
-          onPack(packItems, href, {
-            orderNumber: String(data.data?.orderNumber ?? o.orderNumber ?? ""),
-            lines: items.map((i) => ({ qty: i.quantity, name: i.name, amt: i.unitPrice * i.quantity })),
-            subtotal, shipping, discount, tax, fmt: formatPrice,
+        // the packing scene is the order confirmation page: box, receipt, then the order details
+        const o = data.data?.order ?? {};
+        const subtotal = Number(o.subtotal ?? items.reduce((a, i) => a + i.unitPrice * i.quantity, 0));
+        const shippingCost = Number(o.shippingCost ?? deliveryFee ?? 0);
+        const discount = Number(o.discount ?? 0);
+        const tax = Number(o.tax ?? 0);
+        const orderNumber = String(data.data?.orderNumber ?? o.orderNumber ?? "");
+        const placed = o.createdAt ? new Date(o.createdAt) : new Date();
+        const eta = new Date(placed); eta.setDate(eta.getDate() + 12);
+        onPack(
+          packItems,
+          {
+            orderNumber,
+            lines: items.map((i) => ({ qty: i.quantity, name: i.name, amt: i.unitPrice * i.quantity, variant: i.variant ?? null })),
+            subtotal, shipping: shippingCost, discount, tax, fmt: formatPrice,
             payment: paymentMethod === "CASH_ON_DELIVERY" ? "Cash on Delivery" : String(paymentMethod).replace(/_/g, " "),
-            total: Number(o.total ?? Math.max(subtotal + shipping + tax - discount, 0)),
-          });
-        } else {
-          router.push(href);
-        }
+            total: Number(o.total ?? Math.max(subtotal + shippingCost + tax - discount, 0)),
+          },
+          {
+            orderId: String(data.data?.orderId ?? o.id ?? ""),
+            orderNumber,
+            placedOn: formatDate(placed),
+            estimatedDelivery: formatDate(eta),
+            addressName: shipping.fullName,
+            addressLine: `${shipping.address}, ${shipping.city}, ${shipping.country} - ${shipping.postalCode}`,
+          }
+        );
       } else {
         if (data.unavailableItems) {
           const list = data.unavailableItems
@@ -195,4 +194,4 @@ export default function ReviewStep({ onBack, onOrderPlaced, onPack }: {
       </div>
     </div>
   );
-}
+}

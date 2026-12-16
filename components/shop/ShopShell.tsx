@@ -22,8 +22,7 @@ export default function ShopShell({ children, portals }: ShopShellProps) {
   const pathname = usePathname();
   const isBookshopHome = pathname === "/shop";
   // Pages that share the bookshop look (cream paper, landing header and footer)
-  const isPaperPage = isBookshopHome || ["/faq", "/track-order", "/contact", "/refund-policy", "/shipping-policy", "/privacy", "/terms", "/checkout"].includes(pathname)
-    || pathname.startsWith("/order-confirmation/");
+  const isPaperPage = isBookshopHome || ["/faq", "/track-order", "/contact", "/refund-policy", "/shipping-policy", "/privacy", "/terms", "/checkout"].includes(pathname);
   useEffect(() => {
     if (isBookshopHome) prefetchBookModel().catch(() => {});
   }, [isBookshopHome]);

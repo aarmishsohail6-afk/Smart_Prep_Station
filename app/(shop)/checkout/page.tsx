@@ -1,6 +1,6 @@
 "use client";
 
-import PackOverlay, { warmPackAnimation } from "@/components/shop/PackOverlay";
+import PackOverlay, { warmPackAnimation, type ConfirmInfo } from "@/components/shop/PackOverlay";
 import type { PackItem } from "@/lib/packAnimation";
 import type { ReceiptData } from "@/components/shop/PackReceipt";
 import "../marginalia-pages.css";
@@ -27,7 +27,7 @@ export default function CheckoutPage() {
   const { currentStep, setStep } = useCheckoutStore();
   const [mounted, setMounted] = useState(false);
   const [orderPlaced, setOrderPlaced] = useState(false);
-  const [pack, setPack] = useState<{ items: PackItem[]; href: string; receipt?: ReceiptData } | null>(null);
+  const [pack, setPack] = useState<{ items: PackItem[]; receipt: ReceiptData; confirm: ConfirmInfo } | null>(null);
 
   useEffect(() => {
     setMounted(true);
@@ -72,7 +72,7 @@ export default function CheckoutPage() {
   }, [currentStep]);
 
   if (!mounted) return null;
-  if (pack) return <PackOverlay items={pack.items} receipt={pack.receipt} onDone={() => router.push(pack.href)} />;
+  if (pack) return <PackOverlay items={pack.items} receipt={pack.receipt} confirm={pack.confirm} />;
   if (items.length === 0) return null;
 
   return (
@@ -120,7 +120,7 @@ export default function CheckoutPage() {
                 <ReviewStep
                   onBack={() => setStep("payment")}
                   onOrderPlaced={() => setOrderPlaced(true)}
-                  onPack={(its, href, receipt) => setPack({ items: its, href, receipt })}
+                  onPack={(its, receipt, confirm) => setPack({ items: its, receipt, confirm })}
                 />
               )}
             </div>
@@ -135,4 +135,4 @@ export default function CheckoutPage() {
       </div>
     </div>
   );
-}
+}

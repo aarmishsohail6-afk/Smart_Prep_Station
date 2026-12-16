@@ -8,6 +8,8 @@
  * the clock.
  */
 import type * as TT from "three";
+import { loadBookGltf } from "@/lib/bookModel";
+import { coverOf, modelOf } from "@/components/catalog/modelViewer";
 
 type THREE = typeof import("three");
 
@@ -215,27 +217,80 @@ async function buildShared(): Promise<Shared> {
   return { THREE, renderer, canvas, env, kraft, faces, logo, blob };
 }
 
-/* ───────────────────────── bundle lookup ───────────────────────── */
-let bundleP: Promise<Set<string>> | null = null;
+/* ───────────────────────── product lookup ───────────────────────── */
+type ProductInfo = { model?: string; cover?: string; isBundle: boolean };
+let productsP: Promise<Map<string, ProductInfo>> | null = null;
 
-/** Ids of products flagged "bundle deal" in the admin. Cached; an empty set if the request fails. */
-export function preloadBundleIds(): Promise<Set<string>> {
-  if (!bundleP) {
-    bundleP = fetch("/api/products?isBundleDeal=true&limit=100")
+/** id → 3D model, cover and bundle flag, resolved the same way the product page does it. */
+export function preloadBundleIds(): Promise<Map<string, ProductInfo>> {
+  if (!productsP) {
+    productsP = fetch("/api/products?limit=100")
       .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
-      .then((j) => new Set<string>((Array.isArray(j.data) ? j.data : j.data?.products ?? []).map((p: { id: string }) => p.id)))
+      .then((j) => {
+        const list = Array.isArray(j.data) ? j.data : j.data?.products ?? [];
+        return new Map<string, ProductInfo>(
+          list.map((p: any) => {
+            const media = [...(p.media ?? []), ...(p.modelUrl ? [{ url: p.modelUrl, type: "MODEL_3D" }] : [])];
+            const q = { slug: p.slug as string, media };
+            return [p.id, { model: modelOf(q), cover: coverOf(q), isBundle: Boolean(p.isBundleDeal) }];
+          }),
+        );
+      })
       .catch(() => {
-        bundleP = null;
-        return new Set<string>();
+        productsP = null;
+        return new Map<string, ProductInfo>();
       });
   }
-  return bundleP;
+  return productsP;
+}
+
+/** The product's own .glb with all its materials; otherwise book.glb wearing the cover (as on the product page). */
+async function loadProductBook(THREE: THREE, model: string | undefined, cover: string | undefined, aniso: number) {
+  const { GLTFLoader } = await import("three/examples/jsm/loaders/GLTFLoader.js");
+  let scene: TT.Object3D | null = null;
+  let own = false;
+  if (model) {
+    try {
+      scene = (await new GLTFLoader().loadAsync(model)).scene;
+      own = true;
+    } catch {}
+  }
+  if (!scene) scene = (await loadBookGltf(new GLTFLoader())).scene;
+  const tex = !own && cover ? await loadTexture(THREE, cover) : null;
+
+  const box = new THREE.Box3().setFromObject(scene);
+  const size = box.getSize(new THREE.Vector3());
+  const center = box.getCenter(new THREE.Vector3());
+
+  scene.traverse((o) => {
+    const mesh = o as TT.Mesh;
+    if (!mesh.isMesh) return;
+    mesh.castShadow = mesh.receiveShadow = true;
+    const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+    mats.forEach((m) => {
+      const mat = m as TT.MeshStandardMaterial;
+      if (tex && mat.name === "Cover_Print") {
+        const img = tex.image as { width: number; height: number };
+        const k = Math.min(1, img.width / img.height / (size.x / size.y || 0.708));
+        tex.flipY = false;
+        tex.repeat.set(k, 1);
+        tex.offset.set((1 - k) / 2, 0);
+        mat.map = tex;
+      }
+      // keep the printed colours true and sharp at a slant
+      mat.toneMapped = false;
+      if (mat.map) mat.map.anisotropy = aniso;
+      mat.needsUpdate = true;
+    });
+  });
+  scene.position.sub(center);
+  return { scene, size };
 }
 
 /* ───────────────────────── per-order scene ───────────────────────── */
 export async function preparePack(items: PackItem[]): Promise<PackController> {
-  const [S, bundles] = await Promise.all([preloadPackAssets(), preloadBundleIds()]);
-  items = items.map((it) => ({ ...it, isBundle: it.isBundle ?? bundles.has(it.productId ?? "") }));
+  const [S, products] = await Promise.all([preloadPackAssets(), preloadBundleIds()]);
+  items = items.map((it) => ({ ...it, isBundle: it.isBundle ?? products.get(it.productId ?? "")?.isBundle ?? false }));
   const { THREE: TH, renderer, canvas } = S;
   // one book per cart line; bundles become a stack of identical copies
   const lines = items.length ? items : [{} as PackItem];
@@ -387,64 +442,47 @@ export async function preparePack(items: PackItem[]): Promise<PackController> {
   tape.receiveShadow = true;
   box.add(tape);
 
-  /* ── books: cover on top, upright to the viewer ── */
-  const bookT = Math.min(1.9, (H - 2.6) / n);
-  const textures = new Map<string, Promise<TT.Texture | null>>();
-  const coverFor = async (it: PackItem) => {
-    let tex: TT.Texture | null = null;
-    if (it.image) {
-      if (!textures.has(it.image)) textures.set(it.image, loadTexture(TH, it.image));
-      tex = await textures.get(it.image)!;
-    }
-    if (!tex) {
-      // no usable image: typeset a simple cover with the product name
-      const { c, g } = canvas2d(512, 688);
-      g.fillStyle = "#2a2521";
-      g.fillRect(0, 0, 512, 688);
-      g.fillStyle = "#faf5ea";
-      g.textAlign = "center";
-      g.font = "700 44px Arial, sans-serif";
-      let row = "", y = 240;
-      for (const word of (it.name || "Smart Prep Station").split(" ")) {
-        if (row && g.measureText(`${row} ${word}`).width > 420) {
-          g.fillText(row, 256, y);
-          row = word;
-          y += 58;
-        } else row = row ? `${row} ${word}` : word;
-      }
-      g.fillText(row, 256, y);
-      tex = new TH.CanvasTexture(c);
-      tex.colorSpace = TH.SRGBColorSpace;
-    }
-    return tex;
+  /* ── books: the product page's 3D model, lying cover up ── */
+  const aniso = renderer.capabilities.getMaxAnisotropy();
+  const models = new Map<string, ReturnType<typeof loadProductBook>>();
+  const modelFor = (it: PackItem) => {
+    const info = products.get(it.productId ?? "");
+    // cover-art path doubles as a hint: /models/<name>.jpg sits next to <name>.glb
+    const model = info?.model ?? (it.image ? modelOf({ slug: "", media: [{ url: it.image }] }) : undefined);
+    const cover = it.image || info?.cover;
+    const key = `${model ?? ""}|${cover ?? ""}`;
+    if (!models.has(key)) models.set(key, loadProductBook(TH, model, cover, aniso));
+    return models.get(key)!;
   };
-  const covers = await Promise.all(list.map(coverFor));
-  const paperMat = track(new TH.MeshStandardMaterial({ color: 0xeee6d2, roughness: 0.9 }));
-  const boardMat = track(new TH.MeshStandardMaterial({ color: 0x2a2521, roughness: 0.7 }));
+  const loaded = await Promise.all(list.map(modelFor));
 
-  const books = covers.map((tex) => {
-    track(tex);
-    const img = tex.image as { width: number; height: number };
-    const own = img.width / img.height;
-    const aspect = clamp(own, 0.66, 0.85);
-    // centre-crop instead of stretching when the image isn't book-shaped
-    tex.repeat.set(Math.min(1, aspect / own), Math.min(1, own / aspect));
-    tex.offset.set((1 - tex.repeat.x) / 2, (1 - tex.repeat.y) / 2);
-    const w = BOOK_H * aspect;
-    const coverMat = track(new TH.MeshBasicMaterial({ map: tex, toneMapped: false }));
+  loaded.forEach(({ scene: source }) =>
+    source.traverse((o) => {
+      const mesh = o as TT.Mesh;
+      if (!mesh.isMesh) return;
+      track(mesh.geometry);
+      (Array.isArray(mesh.material) ? mesh.material : [mesh.material]).forEach((m) => {
+        Object.values(m).forEach((v) => (v as TT.Texture | null)?.isTexture && track(v as TT.Texture));
+        track(m);
+      });
+    }),
+  );
+
+  // real proportions; books are only thinned when the stack would not fit in the box
+  const maxT = (H - 2.6) / n;
+  const thickness = loaded.map(({ size }) => Math.min((size.z * BOOK_H) / size.y, maxT));
+
+  const books = loaded.map(({ scene: source, size }, i) => {
+    const k = BOOK_H / size.y;
+    const model = source.clone(true);
+    const fitted = new TH.Group();
+    fitted.add(model);
+    fitted.scale.set(k, k, thickness[i] / size.z);
+    const flat = new TH.Group();
+    flat.add(fitted);
+    flat.rotation.x = -Math.PI / 2; // cover (+z) faces up
     const g = new TH.Group();
-    const skin = bookT * 0.14;
-    const front = new TH.Mesh(
-      track(new TH.BoxGeometry(w, skin, BOOK_H)),
-      [boardMat, boardMat, coverMat, boardMat, boardMat, boardMat],
-    );
-    front.position.y = (bookT - skin) / 2;
-    const back = cube(w, skin, BOOK_H, boardMat);
-    back.position.y = -(bookT - skin) / 2;
-    const pages = cube(w - 0.5, bookT - 2 * skin, BOOK_H - 0.5, paperMat);
-    const spine = cube(0.3, bookT, BOOK_H, boardMat);
-    spine.position.x = -w / 2 + 0.15;
-    g.add(front, back, pages, spine);
+    g.add(flat);
     g.visible = false;
     box.add(g);
     return g;
@@ -458,7 +496,7 @@ export async function preparePack(items: PackItem[]): Promise<PackController> {
   const slideAt = tapeAt + T_TAPE_LEN + 0.35;
   const duration = slideAt + T_SLIDE_LEN + T_END_HOLD;
 
-  const rest = (i: number) => T + 0.06 + bookT * (i + 0.5);
+  const rest = (i: number) => T + 0.06 + thickness.slice(0, i).reduce((a, v) => a + v, 0) + thickness[i] / 2;
 
   const captionAt = (t: number) =>
     t < T_OPEN_MAJOR[1] ? "Getting your box ready…"

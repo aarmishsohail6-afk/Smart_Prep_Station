@@ -149,7 +149,7 @@ vec4 printer(vec2 p, float paperSh){
   float top = c.y - b.y;
   float yt = (p.y - top)/(2.*b.y);
   float xs = (p.x - c.x)/b.x;
-  vec3 col = mix(vec3(.172, .158, .150), vec3(.066, .062, .058), smoothstep(.05, 1., yt));
+  vec3 col = mix(vec3(.235, .200, .174), vec3(.122, .102, .088), smoothstep(.05, 1., yt));
   // the rounded top turns up to the key light: a broad soft band, brighter towards the left
   float tb = 1. - smoothstep(0., r*1.15, p.y - top);
   col += vec3(.19, .18, .17)*tb*tb*(.55 + .45*clamp(.6 - xs*.5, 0., 1.));
@@ -198,7 +198,7 @@ void main(){
     vec4 b = printer(p, 0.); if (b.a <= 0.) discard; o = b; return;
   }
   vec2 c = uBox.xy, b = uBox.zw;
-  float pr = boxSh(p, c - b + vec2(14., 26.)*uU, c + b + vec2(-14., 30.)*uU, 24.*uU)*.34
+  float pr = boxSh(p, c - b + vec2(14., 26.)*uU, c + b + vec2(-14., 12.)*uU, 12.*uU)*.34
            + boxSh(p, c - b + vec2(6., 8.)*uU, c + b + vec2(-6., 7.)*uU, 6.*uU)*.30;
   vec2 q = rot(-uPT.x)*(p - uPiv - uPT.yz) + uPiv;
   float lf = 1. + uLift;
@@ -207,6 +207,8 @@ void main(){
            + boxSh(q, uLR.xy + vec2(30., 26.)*uU, uLR.zw + vec2(30., 26.)*uU, 12.*uU)*.26;
   pa *= uPA;
   float a = 1. - (1. - pr)*(1. - pa);
+  // ease every shadow out before the canvas edge, so it never ends in a hard line
+  a *= smoothstep(0., 30.*uU, uRes.y - p.y) * smoothstep(0., 20.*uU, p.x) * smoothstep(0., 20.*uU, uRes.x - p.x);
   vec4 col = vec4(vec3(.26, .19, .13)*a, a);
   vec4 body = printer(p, pa);
   o = body + col*(1. - body.a);

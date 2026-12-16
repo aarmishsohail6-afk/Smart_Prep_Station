@@ -173,7 +173,7 @@ export function createReceiptStage(root: HTMLElement, data: ReceiptData): Receip
     switch (S.led) {
       case "busy": { const on = Math.sin(t * PI * 2 * 3.2) > -0.2 ? 1 : .18; return [1, .66, .24, on]; }
       case "off": return [0, 0, 0, 0];
-      default: return [.38, 1, .62, 1];
+      default: return [.85, .70, .48, 1];
     }
   }
 

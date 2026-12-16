@@ -63,7 +63,7 @@ export default function PackOverlay({
     let finished = false;
     function finish() {
       finished = true;
-      setCaption("All done, thank you!");
+      setCaption("");
       setBtn(true); // 1. the invoice button pops up above the receipt
       later(() => { // 2. the box slides away to the left
         const t0 = performance.now(), ms = 1000;

@@ -52,6 +52,6 @@ export const RECEIPT_CSS = `
 .rcpt.no-gl .torn .pbg {-webkit-mask: linear-gradient(#000 0 0) top / 100% calc(100% - 6px) no-repeat, conic-gradient(from 135deg at 50% 100%, #000 90deg, #0000 0) bottom / calc(var(--u) * 18.18px) 8px repeat-x; mask: linear-gradient(#000 0 0) top / 100% calc(100% - 6px) no-repeat, conic-gradient(from 135deg at 50% 100%, #000 90deg, #0000 0) bottom / calc(var(--u) * 18.18px) 8px repeat-x;}
 .rcpt.no-gl .cssprinter {display: block; position: absolute; border-radius: calc(var(--u) * 30px); background: linear-gradient(180deg, #3a3532 0%, #2a2624 9%, #1d1b19 40%, #121110 100%); box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .22), inset 0 -10px 18px rgba(0, 0, 0, .35), 0 28px 40px -14px rgba(60, 40, 25, .45), 0 6px 10px rgba(60, 40, 25, .25);}
 .rcpt .cp-slot {position: absolute; height: 7px; border-radius: 4px; background: linear-gradient(#070606, #151312); box-shadow: 0 1.5px 0 rgba(255, 255, 255, .2);}
-.rcpt .cp-led {position: absolute; width: 11px; height: 11px; border-radius: 50%; background: #5cf59a; box-shadow: 0 0 10px 2px rgba(92, 245, 154, .55);}
+.rcpt .cp-led {position: absolute; width: 11px; height: 11px; border-radius: 50%; background: #d8c3a3; box-shadow: 0 0 10px 2px rgba(216, 195, 163, .55);}
 .rcpt .cp-led[data-s="busy"] {background: #ffb547; box-shadow: 0 0 10px 2px rgba(255, 181, 71, .55);}
 .rcpt .cp-led[data-s="error"] {background: #ff5a4a; box-shadow: 0 0 10px 2px rgba(255, 90, 74, .55);}`;

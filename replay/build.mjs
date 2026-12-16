@@ -12,6 +12,9 @@ const shim = { name: "shim", setup(b) {
 const out = await build({ entryPoints: [resolve(root, "replay/entry.tsx")], bundle: true, write: false, format: "iife", minify: true, jsx: "automatic",
   alias: { "@": root }, plugins: [shim], define: { "process.env.NODE_ENV": '"production"' }, loader: { ".png": "dataurl" }, nodePaths: [resolve(root, "node_modules"), process.env.REPLAY_NODE_PATH || ""].filter(Boolean), logLevel: "warning" });
 let js = out.outputFiles[0].text.split('"/images/logo.png"').join(JSON.stringify(logo));
+// box photos are built from a template string, so map them at load time
+const box = Object.fromEntries(["front", "back", "side", "top"].map((n) => [`/images/box/${n}.png`, "data:image/png;base64," + readFileSync(resolve(root, `public/images/box/${n}.png`)).toString("base64")]));
+js = `{const m=${JSON.stringify(box)},d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,"src");Object.defineProperty(HTMLImageElement.prototype,"src",{...d,set(v){d.set.call(this,m[v]||v)}})}` + js;
 const css = ["app/(shop)/shop/bookshop.css", "app/(shop)/checkout.css", "app/(shop)/marginalia-pages.css"].map((f) => readFileSync(resolve(root, f), "utf8")).join("\n");
 const util = `*{box-sizing:border-box}body{margin:0}h1,h2,p,dl,dd,dt{margin:0}a{color:inherit;text-decoration:none}
 .flex{display:flex}.items-center{align-items:center}.gap-2{gap:8px}.gap-3{gap:12px}.mb-2{margin-bottom:8px}.w-4{width:16px}.h-4{height:16px}.w-5{width:20px}.h-5{height:20px}.font-medium{font-weight:500}.text-sm{font-size:14px}.tabular-nums{font-variant-numeric:tabular-nums}.animate-spin{animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}

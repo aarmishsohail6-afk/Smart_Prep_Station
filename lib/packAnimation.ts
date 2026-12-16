@@ -77,6 +77,46 @@ const inOut = (k: number) => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2,
 const outCubic = (k: number) => 1 - Math.pow(1 - k, 3);
 const outBack = (k: number, s = 1.1) => 1 + (s + 1) * Math.pow(k - 1, 3) + s * Math.pow(k - 1, 2);
 
+type Face = "front" | "back" | "side" | "top";
+
+/** Cardboard photos taken from the low-poly box model, re-laid to this box's proportions so nothing stretches. */
+async function boxFaces(THREE: THREE, fallback: TT.Texture): Promise<Record<Face, TT.Texture>> {
+  const load = (n: Face) =>
+    new Promise<HTMLImageElement | null>((res) => {
+      const img = new Image();
+      img.onload = () => res(img);
+      img.onerror = () => res(null);
+      img.src = `/images/box/${n}.png`;
+    });
+  const [front, back, side, top] = await Promise.all([load("front"), load("back"), load("side"), load("top")]);
+  const make = (img: HTMLImageElement | null, w: number, h: number, paint: (g: CanvasRenderingContext2D, i: HTMLImageElement) => void) => {
+    if (!img) return fallback;
+    const { c, g } = canvas2d(w, h);
+    paint(g, img);
+    // pull the photo toward the site's oak / paper palette, keeping its grain
+    g.globalCompositeOperation = "saturation";
+    g.fillStyle = "rgba(128,128,128,0.35)";
+    g.fillRect(0, 0, w, h);
+    g.globalCompositeOperation = "soft-light";
+    g.fillStyle = "rgba(216,195,163,0.6)";
+    g.fillRect(0, 0, w, h);
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = 8;
+    return t;
+  };
+  return {
+    front: make(front, 1024, 416, (g, i) => {
+      g.drawImage(i, 0, 70, 256, 104, 0, 0, 1024, 416); // plain board
+      g.drawImage(i, 6, 7, 88, 56, 40, 36, 157, 100); // barcode
+      g.drawImage(i, 174, 8, 54, 54, 876, 36, 100, 100); // recycle mark
+    }),
+    back: make(back, 1024, 416, (g, i) => g.drawImage(i, 0, 40, 256, 104, 0, 0, 1024, 416)),
+    side: make(side, 832, 416, (g, i) => g.drawImage(i, 0, 190, 256, 128, 0, 0, 832, 416)),
+    top: make(top, 512, 1024, (g, i) => g.drawImage(i, 0, 0, 512, 1024)),
+  };
+}
+
 /* ───────────────────────── shared (built once) ───────────────────────── */
 interface Shared {
   THREE: THREE;
@@ -84,6 +124,7 @@ interface Shared {
   canvas: HTMLCanvasElement;
   env: TT.Texture;
   kraft: TT.CanvasTexture;
+  faces: Record<Face, TT.Texture>;
   logo: TT.Texture | null;
   blob: TT.CanvasTexture;
 }
@@ -170,7 +211,8 @@ async function buildShared(): Promise<Shared> {
   const blob = new THREE.CanvasTexture(b.c);
 
   const logo = await loadTexture(THREE, LOGO_SRC);
-  return { THREE, renderer, canvas, env, kraft, logo, blob };
+  const faces = await boxFaces(THREE, kraft);
+  return { THREE, renderer, canvas, env, kraft, faces, logo, blob };
 }
 
 /* ───────────────────────── bundle lookup ───────────────────────── */
@@ -220,9 +262,11 @@ export async function preparePack(items: PackItem[]): Promise<PackController> {
   const disposables: { dispose: () => void }[] = [];
   const track = <X extends { dispose: () => void }>(x: X) => (disposables.push(x), x);
 
-  const kraftMat = track(new TH.MeshStandardMaterial({ map: S.kraft, roughness: 0.92, metalness: 0 }));
-  const innerMat = track(new TH.MeshStandardMaterial({ color: 0xa9804d, roughness: 1 }));
-  const cube = (w: number, h: number, d: number, m: TT.Material) => {
+  const card = (map: TT.Texture, color = 0xffffff) =>
+    track(new TH.MeshStandardMaterial({ map, bumpMap: map, bumpScale: 0.6, color, roughness: 0.95, metalness: 0 }));
+  const frontMat = card(S.faces.front), backMat = card(S.faces.back), sideMat = card(S.faces.side), topMat = card(S.faces.top);
+  const innerMat = card(S.faces.side, 0xc4ad92);
+  const cube = (w: number, h: number, d: number, m: TT.Material | TT.Material[]) => {
     const mesh = new TH.Mesh(track(new TH.BoxGeometry(w, h, d)), m);
     mesh.castShadow = mesh.receiveShadow = true;
     return mesh;
@@ -240,17 +284,17 @@ export async function preparePack(items: PackItem[]): Promise<PackController> {
   /* ── box ── */
   const box = new TH.Group();
   scene.add(box);
-  const bottom = cube(L, T, W, kraftMat);
+  const bottom = cube(L, T, W, sideMat);
   bottom.position.y = T / 2;
   const innerFloor = cube(L - 2 * T, 0.05, W - 2 * T, innerMat);
   innerFloor.position.y = T + 0.03;
   const wallZ = (s: number) => {
-    const m = cube(L, H, T, kraftMat);
+    const m = cube(L, H, T, s > 0 ? frontMat : backMat);
     m.position.set(0, H / 2, s * (W / 2 - T / 2));
     return m;
   };
   const wallX = (s: number) => {
-    const m = cube(T, H, W - 2 * T, kraftMat);
+    const m = cube(T, H, W - 2 * T, sideMat);
     m.position.set(s * (L / 2 - T / 2), H / 2, 0);
     return m;
   };
@@ -261,8 +305,14 @@ export async function preparePack(items: PackItem[]): Promise<PackController> {
     const g = new TH.Group();
     g.position.set(0, H, s * (W / 2));
     const d = W / 2 - 0.02;
-    const m = cube(L, FLAP_T, d, kraftMat);
+    // +y is the outside of the flap once shut: the two flaps share one top photo, seam in the middle
+    const m = cube(L, FLAP_T, d, [topMat, topMat, topMat, innerMat, topMat, topMat]);
     m.position.set(0, FLAP_T / 2, -s * (d / 2));
+    const at = m.geometry.attributes.position, uv = m.geometry.attributes.uv;
+    for (let i = 0; i < at.count; i++) {
+      const z = s * (W / 2) + m.position.z + at.getZ(i); // z on the shut box
+      uv.setXY(i, 0.5 + z / W, 0.5 + at.getX(i) / L);
+    }
     g.add(m);
     box.add(g);
     return g;
@@ -332,7 +382,7 @@ export async function preparePack(items: PackItem[]): Promise<PackController> {
   tapeGeo.setIndex(idx);
   const tape = new TH.Mesh(
     tapeGeo,
-    track(new TH.MeshStandardMaterial({ color: 0xf8f7f3, roughness: 0.3, side: TH.DoubleSide })),
+    track(new TH.MeshStandardMaterial({ color: 0x9c4a2f, roughness: 0.45, side: TH.DoubleSide })),
   );
   tape.receiveShadow = true;
   box.add(tape);
@@ -349,7 +399,7 @@ export async function preparePack(items: PackItem[]): Promise<PackController> {
     if (!tex) {
       // no usable image: typeset a simple cover with the product name
       const { c, g } = canvas2d(512, 688);
-      g.fillStyle = "#1f3a4d";
+      g.fillStyle = "#2a2521";
       g.fillRect(0, 0, 512, 688);
       g.fillStyle = "#faf5ea";
       g.textAlign = "center";
@@ -370,7 +420,7 @@ export async function preparePack(items: PackItem[]): Promise<PackController> {
   };
   const covers = await Promise.all(list.map(coverFor));
   const paperMat = track(new TH.MeshStandardMaterial({ color: 0xeee6d2, roughness: 0.9 }));
-  const boardMat = track(new TH.MeshStandardMaterial({ color: 0x2b3440, roughness: 0.7 }));
+  const boardMat = track(new TH.MeshStandardMaterial({ color: 0x2a2521, roughness: 0.7 }));
 
   const books = covers.map((tex) => {
     track(tex);

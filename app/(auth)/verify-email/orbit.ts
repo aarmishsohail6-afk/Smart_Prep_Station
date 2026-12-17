@@ -82,17 +82,6 @@ export function startOrbit(row: HTMLDivElement | null) {
       await Promise.all(end.map((a) => a.finished));
       row.classList.remove("orbiting");
 
-      if (ok) {
-        // The dots melt into the stroke as it draws
-        slots.forEach((s) =>
-          s.animate([{ opacity: 1 }, { opacity: 0 }], {
-            duration: 350,
-            delay: 250,
-            fill: "forwards",
-          })
-        );
-      }
-
       if (!ok) {
         [...gather, ...end].forEach((a) => a.cancel());
         slots.forEach((s) => (s.style.transformOrigin = ""));

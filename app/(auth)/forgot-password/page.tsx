@@ -58,15 +58,8 @@ export default function ForgotPasswordPage() {
     <div className="auth-marginalia">
       <SiteHeader withPortals />
 
-      <main className="m-stage is-split">
-        <div
-          className="w-full max-w-[460px] p-8 sm:p-10 rounded-[22px]"
-          style={{
-            background: "var(--page)",
-            boxShadow:
-              "0 30px 60px -28px rgba(var(--shadow-warm), 0.45), inset 0 0 0 1px var(--line)",
-          }}
-        >
+      <main className="m-stage is-verify">
+        <section className="m-verify-panel w-full max-w-[460px]">
           {!isSuccess ? (
             <>
               <div className="m-eyebrow">Password recovery</div>
@@ -152,7 +145,7 @@ export default function ForgotPasswordPage() {
               Back to sign in
             </Link>
           </div>
-        </div>
+        </section>
       </main>
     </div>
   );

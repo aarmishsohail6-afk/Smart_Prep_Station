@@ -6,7 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { signIn } from "next-auth/react";
 import { Eye, EyeOff, Loader2, RefreshCw } from "lucide-react";
 import SiteHeader from "@/components/layout/SiteHeader";
-import { closeBookTo } from "./bookClose";
+import { peelToLoadedPage } from "./peelToShop";
 import { evaluatePassword, generateStrongPassword } from "@/lib/password";
 import "@/app/(auth)/auth-marginalia.css";
 
@@ -153,8 +153,8 @@ export default function AuthSplitCard({ initialMode }: AuthSplitCardProps) {
         const sessionRes = await fetch("/api/auth/session");
         const session = await sessionRes.json();
         const dest = session?.user?.role === "ADMIN" ? "/admin" : callbackUrl;
-        // The login page closes like a book, then the destination shows behind it
-        closeBookTo(stageRef.current, () => {
+        // Corner peel, starting only after the destination has loaded
+        peelToLoadedPage(stageRef.current, () => {
           router.push(dest);
           router.refresh();
         });

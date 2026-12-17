@@ -21,7 +21,7 @@ const poly = (p: Pt[]) =>
     : "polygon(" + p.map(([x, y]) => `${x.toFixed(1)}px ${y.toFixed(1)}px`).join(",") + ")";
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
-export function peelTo(stage: HTMLElement, onDone: () => void, ms = 1500) {
+export function peelTo(stage: HTMLElement, onDone: () => void, ms = 1500, revealLive = false) {
   if (running) return; // plays once, even on double-click or Strict Mode
   running = true;
   const W = window.innerWidth, H = window.innerHeight;
@@ -35,9 +35,14 @@ export function peelTo(stage: HTMLElement, onDone: () => void, ms = 1500) {
   const flap = document.createElement("div");
   flap.style.cssText = `position:absolute;left:0;top:0;width:${W}px;height:${H}px;transform-origin:0 0`;
   shell.appendChild(flap);
-  document.body.append(under, shell);
-  stage.style.position = "relative";
-  stage.style.zIndex = "1";
+  // revealLive: the real next page is already underneath, so no blank sheet is added
+  if (revealLive) {
+    document.body.append(shell);
+  } else {
+    document.body.append(under, shell);
+    stage.style.position = "relative";
+    stage.style.zIndex = "1";
+  }
 
   const draw = (s: number) => {
     const C: Pt = [W, 0], C2: Pt = [W - s * W * 1.6, s * H * 1.1];

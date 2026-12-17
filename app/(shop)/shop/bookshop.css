@@ -20,7 +20,7 @@
   --pad: clamp(18px, 4vw, 56px);
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-io: cubic-bezier(0.6, 0, 0.2, 1);
-  --hdr: 104px;
+  --hdr: 62px;
   --nav: 68px;
   --shadow-warm: 70, 48, 25;
 
@@ -934,9 +934,9 @@ html:has(.shop-bookshop) { scrollbar-color: #c9b598 #f3ede3; scrollbar-width: au
 @media (prefers-reduced-motion: reduce) { .shop-bookshop .bd-slot { animation: none; } }
 
 /* ---- Header: slightly bigger search / account / bag ---- */
-.shop-bookshop .icon-btn-paper { width: 46px; height: 46px; }
-.shop-bookshop .bag-pill { height: 46px; padding: 0 20px; }
-.shop-bookshop .bag-pill.is-empty { width: 46px; padding: 0; justify-content: center; gap: 0; }
+.shop-bookshop .icon-btn-paper { width: 40px; height: 40px; }
+.shop-bookshop .bag-pill { height: 40px; padding: 0 17px; }
+.shop-bookshop .bag-pill.is-empty { width: 40px; padding: 0; justify-content: center; gap: 0; }
 
 /* ---- Zoom / sideways scroll: never show the site's dark page colour behind the shop ---- */
 html:has(.shop-bookshop), body:has(.shop-bookshop) { background: #f3ede3; }
@@ -965,9 +965,9 @@ body:has(.shop-bookshop) { overflow-x: clip; max-width: 100%; }
 @keyframes bd-room { from { max-height: 0; } to { max-height: 70px; } }
 
 /* header: a touch taller, bigger logo and links */
-.shop-bookshop { --nav: 70px; }
-.shop-bookshop .brand-logo { height: clamp(34px, 3.6vw, 44px); }
-.shop-bookshop .nav-links a { font-size: 17px; }
+.shop-bookshop { --nav: 62px; }
+.shop-bookshop .brand-logo { height: clamp(28px, 3vw, 36px); }
+.shop-bookshop .nav-links a { font-size: 15.5px; }
 .shop-bookshop .nav-links { gap: clamp(22px, 3vw, 40px); }
 
 /* ---- Toast: dark pill, centred at the bottom (Toaster lives outside .shop-bookshop).
@@ -1010,3 +1010,17 @@ body:has(.shop-bookshop) { overflow-x: clip; max-width: 100%; }
 .shop-bookshop.site-hdr .hdr {
   position: relative;
 }
+
+/* Non-landing pages keep their own dark body between the shared header and footer */
+.shop-bookshop .shop-dark-main { background: #161A35; color: #C9C6D6; font-size: 16px; line-height: 1.5; }
+
+/* ---- Bag drawer: empty state + spine title truncation ---- */
+.shop-bookshop .bd-empty { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 12px; padding: 24px 32px 90px; }
+.shop-bookshop .bd-empty-icon { width: 96px; height: 96px; border-radius: 50%; display: grid; place-items: center; color: var(--accent); background: radial-gradient(closest-side, var(--page), color-mix(in srgb, var(--oak) 35%, var(--paper-2))); border: 1px solid var(--line); box-shadow: 0 18px 34px -18px rgba(var(--shadow-warm), 0.55); margin-bottom: 8px; }
+.shop-bookshop .bd-empty-icon svg { width: 40px; height: 40px; }
+.shop-bookshop .bd-empty p { font-size: 28px; margin: 0; }
+.shop-bookshop .bd-empty-sub { color: var(--dim); font-size: 14.5px; line-height: 1.6; max-width: 30ch; }
+.shop-bookshop .bd-empty-cta { margin-top: 10px; display: inline-flex; align-items: center; gap: 8px; height: 46px; padding: 0 24px; border-radius: 999px; background: var(--ink); color: var(--page); font-size: 14px; font-weight: 500; text-decoration: none; transition: background-color 0.3s, transform 0.35s var(--ease); }
+.shop-bookshop .bd-empty-cta:hover { background: var(--accent); transform: translateY(-1px); }
+.shop-bookshop .bd-st { justify-content: flex-start; }
+.shop-bookshop .bd-st > span { display: block; min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

@@ -149,7 +149,13 @@ export default function OpenBookModal({ book, origin, onClose }: OpenBookModalPr
             // beat 2 (bag): the closed cover leaves the reader and arcs to the bag icon
             const front = coverRef.current?.querySelector<HTMLElement>(".ob-front") ?? null;
             const rect = (front ?? coverRef.current)?.getBoundingClientRect();
-            if (rect && rect.width > 0) {
+            const snap = o?.snapshot?.() ?? null;
+            if (rect && rect.width > 0 && snap && snap.rect.height > 0) {
+              // same flyer as the direct add: the 3D model render, sized to the closed cover
+              const h = rect.height, w = (h * snap.rect.width) / snap.rect.height;
+              const from = new DOMRect(rect.left + rect.width / 2 - w / 2, rect.top, w, h);
+              flyToBag({ from, image: snap.url, model: true, onLand: bagLand });
+            } else if (rect && rect.width > 0) {
               flyToBag({ from: rect, image: book?.image, color: book?.spineColor, onLand: bagLand });
             } else bagLand();
             setOn(false);

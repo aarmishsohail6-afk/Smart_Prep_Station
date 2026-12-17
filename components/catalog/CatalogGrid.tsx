@@ -16,7 +16,7 @@ const RETURN_MS = 2600;
 
 export interface GridHandle {
   /** where product `slug` stands on screen, and a switch to hide the tile's book while the opened book is shown */
-  originFor: (slug: string) => { rect: () => DOMRect; hide: (h: boolean) => void } | null;
+  originFor: (slug: string) => { rect: () => DOMRect; hide: (h: boolean) => void; snapshot?: () => { url: string; rect: { left: number; top: number; width: number; height: number } } | null } | null;
 }
 
 /**
@@ -82,7 +82,7 @@ export default function CatalogGrid({
         const c = ctl.current;
         if (i < 0 || !c) return null;
         const o = c.originFor(i);
-        return { rect: () => { const r = o.rect(); return new DOMRect(r.left, r.top, r.width, r.height); }, hide: o.hide };
+        return { rect: () => { const r = o.rect(); return new DOMRect(r.left, r.top, r.width, r.height); }, hide: o.hide, snapshot: o.snapshot };
       },
     };
     return () => { handleRef.current = null; };

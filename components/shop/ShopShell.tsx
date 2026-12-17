@@ -1,10 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import SiteHeader from "@/components/layout/SiteHeader";
-import Footer from "@/components/layout/Footer";
 import {
-  BookshopAnnouncement,
   BookshopHeader,
   BookshopFooter,
 } from "@/components/shop/BookshopChrome";
@@ -22,7 +19,13 @@ export default function ShopShell({ children, portals }: ShopShellProps) {
   const pathname = usePathname();
   const isBookshopHome = pathname === "/shop";
   // Pages that share the bookshop look (cream paper, landing header and footer)
-  const isPaperPage = isBookshopHome || ["/faq", "/track-order", "/contact", "/refund-policy", "/shipping-policy", "/privacy", "/terms", "/checkout"].includes(pathname);
+  // Pages already in the cream paper look. Everything else keeps a dark body between the shared header and footer.
+  const isPaperPage =
+    isBookshopHome ||
+    pathname === "/products" ||
+    pathname.startsWith("/account") ||
+    pathname.startsWith("/order-confirmation") ||
+    ["/faq", "/track-order", "/contact", "/refund-policy", "/shipping-policy", "/privacy", "/terms", "/checkout"].includes(pathname);
   useEffect(() => {
     if (isBookshopHome) prefetchBookModel().catch(() => {});
   }, [isBookshopHome]);
@@ -59,24 +62,15 @@ export default function ShopShell({ children, portals }: ShopShellProps) {
     };
   }, [isBookshopHome]);
 
-  if (isPaperPage) {
-    return (
-      <div className="shop-bookshop min-h-screen">
-        <BookshopAnnouncement />
-        <BookshopHeader />
-        <main>{children}</main>
-        <BookshopFooter />
-        <BookshopCartDrawer />
-        {portals}
-      </div>
-    );
-  }
-
+  // Every shop page gets the exact same chrome as the landing page: header, footer,
+  // bag drawer, WhatsApp and scroll-to-top buttons. Pages that were not redesigned in the paper
+  // look keep their own dark body between the header and footer.
   return (
-    <div className="bg-[#161A35] min-h-screen">
-      <SiteHeader />
-      <main className="bg-[#161A35]">{children}</main>
-      <Footer />
+    <div className="shop-bookshop min-h-screen">
+      <BookshopHeader />
+      <main className={isPaperPage ? undefined : "shop-dark-main"}>{children}</main>
+      <BookshopFooter />
+      <BookshopCartDrawer />
       {portals}
     </div>
   );

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, ShoppingBag } from "lucide-react";
 import { useUIStore } from "@/store/ui";
 import { useCartStore, type CartItem } from "@/store/cart";
 import { FREE_SHIPPING_THRESHOLD } from "@/lib/constants";
@@ -17,8 +17,6 @@ const hash = (s: string) => {
   for (const ch of s) h = (h * 29 + ch.charCodeAt(0)) % 9973;
   return h;
 };
-/** "Physics — Past Papers" -> "Physics" */
-const subjectOf = (name: string) => name.split(/\s[—–-]\s/)[0].trim();
 
 export default function BookshopCartDrawer() {
   const isOpen = useUIStore((s) => s.isCartOpen);
@@ -86,9 +84,13 @@ export default function BookshopCartDrawer() {
 
         {list.length === 0 ? (
           <div className="bd-empty">
+            <div className="bd-empty-icon" aria-hidden="true">
+              <ShoppingBag strokeWidth={1.4} />
+            </div>
             <p className="serif">Your bag is empty.</p>
-            <Link href="/products" className="uline" onClick={close}>
-              Browse products
+            <span className="bd-empty-sub">Books you add will be stacked here, ready for checkout.</span>
+            <Link href="/products" className="bd-empty-cta" onClick={close}>
+              Browse products <ArrowRight size={16} />
             </Link>
           </div>
         ) : (
@@ -112,8 +114,7 @@ export default function BookshopCartDrawer() {
                       width: `${68 + (h % 5)}%`,
                     }}
                   >
-                    <span className="bd-tape">{subjectOf(it.name)}</span>
-                    <span className="bd-st">{it.name}</span>
+                    <span className="bd-st"><span>{it.name}</span></span>
                   </div>
                   </div>
                 );

@@ -200,7 +200,10 @@ export async function mountCardBooks(o: Opts): Promise<CardController> {
   };
   rafId = requestAnimationFrame(frame);
 
+  const snapRef: { fn?: (i: number, force?: boolean) => Snap | null } = {};
   const originFor = (i: number): BookOrigin => ({
+    // a transparent render of this book as it stands in its tile, even while it is hidden (used to fly it to the bag)
+    snapshot: () => snapRef.fn?.(i, true) ?? null,
     rect: () => {
       const r = localRect(groups[i]);
       const c = canvas.getBoundingClientRect();
@@ -213,10 +216,10 @@ export async function mountCardBooks(o: Opts): Promise<CardController> {
     originFor,
     setHover: (i, on) => { hoverGoal[i] = on ? 1 : 0; },
     setAway: (i, on) => { away[i] = on; if (on) { pres[i] = 0; groups[i].visible = false; } },
-    snapshot: (i) => {
+    snapshot: (snapRef.fn = (i: number, force?: boolean) => {
       try {
         const prev = groups.map((g) => g.visible);
-        groups.forEach((g, k) => (g.visible = k === i && prev[k]));
+        groups.forEach((g, k) => (g.visible = k === i && (!!force || prev[k])));
         renderer.render(scene, cam);
         const r = localRect(groups[i]);
         const pad = 2, d = renderer.getPixelRatio();
@@ -233,7 +236,7 @@ export async function mountCardBooks(o: Opts): Promise<CardController> {
       } catch {
         return null;
       }
-    },
+    }),
     dispose: () => {
       alive = false;
       cancelAnimationFrame(rafId);

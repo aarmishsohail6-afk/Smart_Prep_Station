@@ -58,27 +58,12 @@ export function flyToBag({ from, image, color, model, onLand }: FlyOptions): voi
   const y0 = from.top + from.height / 2;
   const x2 = t.left + t.width / 2;
   const y2 = t.top + t.height / 2;
-  // control point: halfway across, lifted well above both ends, so the path is a clear arc
-  // (the arc's top stays on screen: peakY is where the path actually crests)
-  const peakY = Math.max(36, Math.min(y0, y2) - 110);
-  const x1 = x0 + (x2 - x0) * 0.35;
-  // lift the control point until the curve's highest point is exactly peakY
-  const crest = (cy: number) => {
-    let m = Infinity;
-    for (let k = 0; k <= 40; k++) {
-      const e = k / 40, u = 1 - e;
-      m = Math.min(m, u * u * y0 + 2 * u * e * cy + e * e * y2);
-    }
-    return m;
-  };
-  let lo = -2000, hi = Math.min(y0, y2);
-  for (let k = 0; k < 24; k++) {
-    const mid = (lo + hi) / 2;
-    if (crest(mid) > peakY) hi = mid;
-    else lo = mid;
-  }
-  const y1 = (lo + hi) / 2;
-  const endScale = Math.max(0.06, Math.min(0.2, (t.height * 0.9) / from.height));
+  // gentle arc: the control point sits above the straight line but never above the bag itself,
+  // so the path bows sideways and up without ever leaving the top of the page
+  const x1 = x0 + (x2 - x0) * 0.2;
+  const y1 = Math.max(y2, y0 + (y2 - y0) * 0.75);
+  const midScale = Math.max(0.06, Math.min(1, 150 / from.height));
+  const endScale = Math.min(midScale, Math.max(0.06, Math.min(0.2, (t.height * 0.9) / from.height)));
 
   const flyer = document.createElement("div");
   flyer.className = "flyer";
@@ -108,18 +93,7 @@ export function flyToBag({ from, image, color, model, onLand }: FlyOptions): voi
     filter: model ? "drop-shadow(0 12px 14px rgba(70,48,25,.3))" : "none",
   } as Partial<CSSStyleDeclaration>);
 
-  // outline that stays visible after the body has gone see-through
-  const edge = document.createElement("div");
-  Object.assign(edge.style, {
-    position: "absolute",
-    inset: model ? "6% 8%" : "0",
-    border: "2px solid rgba(42,37,33,.9)",
-    borderRadius: "5px",
-    opacity: "0",
-    boxSizing: "border-box",
-  } as Partial<CSSStyleDeclaration>);
-
-  flyer.append(body, edge);
+  flyer.append(body);
   document.body.appendChild(flyer);
 
   const start = performance.now();
@@ -130,13 +104,12 @@ export function flyToBag({ from, image, color, model, onLand }: FlyOptions): voi
     const u = 1 - e;
     const x = u * u * x0 + 2 * u * e * x1 + e * e * x2;
     const y = u * u * y0 + 2 * u * e * y1 + e * e * y2;
-    const s = 1 + (endScale - 1) * e;
+    // shrink to a handy size early (a big book would otherwise hang half off the top of the page
+    // while it travels), then dive into the icon
+    const early = 1 - Math.pow(1 - clamp(p / 0.4), 3);
+    const s = p < 0.4 ? 1 + (midScale - 1) * early : midScale + (endScale - midScale) * ease(clamp((p - 0.4) / 0.6));
     const rot = -16 * Math.sin(Math.PI * Math.min(1, e * 1.1));
     flyer.style.transform = `translate(${x - x0}px, ${y - y0}px) scale(${s}) rotate(${rot}deg)`;
-    // body: solid -> see-through between 12% and 45% of the flight; outline fades in as it goes
-    const seeThrough = clamp((p - 0.12) / 0.33);
-    body.style.opacity = String(1 - 0.82 * seeThrough);
-    edge.style.opacity = String(seeThrough);
     // dropping into the icon
     flyer.style.opacity = String(p > 0.88 ? 1 - (p - 0.88) / 0.12 : 1);
     if (p < 1) raf = requestAnimationFrame(step);

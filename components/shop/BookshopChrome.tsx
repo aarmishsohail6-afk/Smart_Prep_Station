@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import FooterWord from "@/components/shop/FooterWord";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { Search, ShoppingBag, Menu, X, User } from "lucide-react";
 import { useUIStore } from "@/store/ui";
@@ -26,6 +26,26 @@ const NAV = [
   { label: "Bundle Deals", href: "/products?isBundleDeal=true" },
 ];
 
+function NavLinks({ active }: { active: boolean }) {
+  const pathname = usePathname();
+  const params = useSearchParams();
+  const qs = active ? params.toString() : "";
+  const isActive = (href: string) => {
+    if (!active) return false;
+    const [path, q = ""] = href.split("?");
+    return pathname === path && qs === q;
+  };
+  return (
+    <>
+      {NAV.map((n) => (
+        <Link key={n.label} href={n.href} className={isActive(n.href) ? "is-active" : ""}>
+          {n.label}
+        </Link>
+      ))}
+    </>
+  );
+}
+
 export function BookshopHeader() {
   const { data: session } = useSession();
   const { isMobileMenuOpen, openCart, openSearch, toggleMobileMenu } = useUIStore();
@@ -33,13 +53,6 @@ export function BookshopHeader() {
     s.items.reduce((acc, item) => acc + item.quantity, 0)
   );
   const [mounted, setMounted] = useState(false);
-  const pathname = usePathname();
-  const [qs, setQs] = useState("");
-  useEffect(() => setQs(window.location.search), [pathname]);
-  const isActive = (href: string) => {
-    const [path, q = ""] = href.split("?");
-    return pathname === path && qs.replace(/^\?/, "") === q;
-  };
 
   useEffect(() => {
     setMounted(true);
@@ -62,11 +75,9 @@ export function BookshopHeader() {
       </Link>
 
       <nav className="nav-links hidden md:flex" aria-label="Primary">
-        {NAV.map((n) => (
-          <Link key={n.label} href={n.href} className={isActive(n.href) ? "is-active" : ""}>
-            {n.label}
-          </Link>
-        ))}
+        <Suspense fallback={<NavLinks active={false} />}>
+          <NavLinks active />
+        </Suspense>
       </nav>
 
       <div className="hdr-acts">

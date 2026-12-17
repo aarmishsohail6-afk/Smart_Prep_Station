@@ -1,5 +1,4 @@
 import ShopShell from "@/components/shop/ShopShell";
-import CartDrawer from "@/components/layout/CartDrawer";
 import MobileNav from "@/components/layout/MobileNav";
 import SearchModal from "@/components/layout/SearchModal";
 import WishlistSync from "@/components/shared/WishlistSync";
@@ -23,7 +22,6 @@ export default function ShopLayout({
           <WishlistSync />
           <CartSync />
           <MobileNav />
-          <CartDrawer />
           <SearchModal />
           <ToastNotifications />
           <QuickViewModal />

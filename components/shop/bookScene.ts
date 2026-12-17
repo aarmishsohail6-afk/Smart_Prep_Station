@@ -19,6 +19,8 @@ export interface SceneItem {
 export interface BookOrigin {
   rect: () => { left: number; top: number; width: number; height: number };
   hide: (hidden: boolean) => void;
+  /** transparent render of the book as it stands in its tile (only some scenes provide it) */
+  snapshot?: () => { url: string; rect: { left: number; top: number; width: number; height: number } } | null;
 }
 
 export interface SceneController {

@@ -4,7 +4,7 @@
 .cg-root h1,.cg-root h2,.cg-root h3,.cg-root p{margin:0}
 .cg-root button,.cg-root input,.cg-root select{font:inherit}
 /* Book-style catalogue + opening-book product view. Scoped to .cg-root (tokens: shop/bookshop.css) */
-.cg-root .bk{padding:clamp(56px,8vw,110px) var(--pad) clamp(70px,10vw,140px);max-width:1360px;margin:0 auto}
+.cg-root .bk{padding:clamp(28px,4.4vw,60px) var(--pad) clamp(70px,10vw,140px);max-width:1360px;margin:0 auto}
 .cg-root .cg-eyebrow{font:500 11px/1 var(--font-sans);letter-spacing:.2em;text-transform:uppercase;color:var(--accent)}
 .cg-root .cg-h1{font:400 clamp(38px,5vw,76px)/.97 var(--font-serif);letter-spacing:-.025em;margin:16px 0 14px;color:var(--ink)}
 .cg-root .cg-h1 i{color:var(--accent)}

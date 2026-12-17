@@ -119,11 +119,11 @@ export default function ProductsPage() {
 
   function SortIcon({ field }: { field: SortField }) {
     if (sortField !== field)
-      return <ChevronDown className="w-3 h-3 text-[#C9C6D6]" />;
+      return <ChevronDown className="w-3 h-3 text-[#2a2521]" />;
     return sortOrder === "asc" ? (
-      <ChevronUp className="w-3 h-3 text-[#C8FF1F]" />
+      <ChevronUp className="w-3 h-3 text-[#9c4a2f]" />
     ) : (
-      <ChevronDown className="w-3 h-3 text-[#C8FF1F]" />
+      <ChevronDown className="w-3 h-3 text-[#9c4a2f]" />
     );
   }
 
@@ -194,10 +194,10 @@ export default function ProductsPage() {
     <div className="space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-[#C9C6D6]">Products</h1>
+        <h1 className="text-2xl font-bold text-[#2a2521]">Products</h1>
         <Link
           href="/admin/products/new"
-          className="flex items-center gap-2 bg-[#C8FF1F] hover:bg-[#B4EA10] text-[#161A35] font-bold py-2 px-4 rounded-lg text-sm transition-colors"
+          className="flex items-center gap-2 bg-[#2a2521] hover:bg-[#453d36] text-[#f3ede3] font-bold py-2 px-4 rounded-lg text-sm transition-colors"
         >
           <Plus className="w-4 h-4" />
           New Product
@@ -207,20 +207,20 @@ export default function ProductsPage() {
       {/* Search & Filter Bar */}
       <div className="flex gap-3 flex-wrap">
         <div className="relative flex-1 min-w-[200px]">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#C9C6D6]" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#2a2521]" />
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search products..."
-            className="w-full bg-[#1D2244] border border-[rgba(201,198,214,0.14)] rounded-lg pl-10 pr-4 py-2.5 text-[#C9C6D6] placeholder-[#9995AD]/50 focus:outline-none focus:border-[#C8FF1F] transition-colors text-sm"
+            className="w-full bg-[#fbf8f1] border border-[rgba(42,37,33,0.14)] rounded-lg pl-10 pr-4 py-2.5 text-[#2a2521] placeholder-[#7b7166]/50 focus:outline-none focus:border-[#9c4a2f] transition-colors text-sm"
           />
         </div>
         <button
           onClick={() => setShowFilters(!showFilters)}
           className={`flex items-center gap-2 border rounded-lg px-4 py-2.5 text-sm font-medium transition-colors ${
             showFilters
-              ? "border-[#C8FF1F] text-[#C8FF1F]"
-              : "border-[rgba(201,198,214,0.14)] text-[#C9C6D6] hover:text-[#C9C6D6]"
+              ? "border-[#9c4a2f] text-[#9c4a2f]"
+              : "border-[rgba(42,37,33,0.14)] text-[#2a2521] hover:text-[#2a2521]"
           }`}
         >
           <Filter className="w-4 h-4" />
@@ -230,13 +230,13 @@ export default function ProductsPage() {
 
       {/* Filter Panel */}
       {showFilters && (
-        <div className="bg-[#1D2244] border border-[rgba(201,198,214,0.14)] rounded-xl p-4 grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className="bg-[#fbf8f1] border border-[rgba(42,37,33,0.14)] rounded-xl p-4 grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div>
-            <label className="block text-xs text-[#C9C6D6] mb-1">Category</label>
+            <label className="block text-xs text-[#2a2521] mb-1">Category</label>
             <select
               value={categoryFilter}
               onChange={(e) => setCategoryFilter(e.target.value)}
-              className="w-full bg-[#1D2244] border border-[rgba(201,198,214,0.14)] rounded-lg px-3 py-2 text-[#C9C6D6] text-sm focus:outline-none focus:border-[#C8FF1F]"
+              className="w-full bg-[#fbf8f1] border border-[rgba(42,37,33,0.14)] rounded-lg px-3 py-2 text-[#2a2521] text-sm focus:outline-none focus:border-[#9c4a2f]"
             >
               <option value="">All Categories</option>
               {categories.map((c) => (
@@ -247,11 +247,11 @@ export default function ProductsPage() {
             </select>
           </div>
           <div>
-            <label className="block text-xs text-[#C9C6D6] mb-1">Status</label>
+            <label className="block text-xs text-[#2a2521] mb-1">Status</label>
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="w-full bg-[#1D2244] border border-[rgba(201,198,214,0.14)] rounded-lg px-3 py-2 text-[#C9C6D6] text-sm focus:outline-none focus:border-[#C8FF1F]"
+              className="w-full bg-[#fbf8f1] border border-[rgba(42,37,33,0.14)] rounded-lg px-3 py-2 text-[#2a2521] text-sm focus:outline-none focus:border-[#9c4a2f]"
             >
               <option value="">All Status</option>
               <option value="active">Active</option>
@@ -259,11 +259,11 @@ export default function ProductsPage() {
             </select>
           </div>
           <div>
-            <label className="block text-xs text-[#C9C6D6] mb-1">Stock</label>
+            <label className="block text-xs text-[#2a2521] mb-1">Stock</label>
             <select
               value={stockFilter}
               onChange={(e) => setStockFilter(e.target.value)}
-              className="w-full bg-[#1D2244] border border-[rgba(201,198,214,0.14)] rounded-lg px-3 py-2 text-[#C9C6D6] text-sm focus:outline-none focus:border-[#C8FF1F]"
+              className="w-full bg-[#fbf8f1] border border-[rgba(42,37,33,0.14)] rounded-lg px-3 py-2 text-[#2a2521] text-sm focus:outline-none focus:border-[#9c4a2f]"
             >
               <option value="">All Stock</option>
               <option value="low">Low Stock (≤5)</option>
@@ -275,33 +275,33 @@ export default function ProductsPage() {
 
       {/* Bulk Actions */}
       {selected.length > 0 && (
-        <div className="bg-[#1D2244] border border-[#C8FF1F]/30 rounded-xl px-4 py-3 flex items-center gap-4">
-          <span className="text-[#C8FF1F] text-sm font-medium">
+        <div className="bg-[#fbf8f1] border border-[#9c4a2f]/30 rounded-xl px-4 py-3 flex items-center gap-4">
+          <span className="text-[#9c4a2f] text-sm font-medium">
             {selected.length} selected
           </span>
           <div className="flex gap-2">
             <button
               onClick={() => bulkAction("activate")}
-              className="text-xs bg-[#C8FF1F]/10 text-[#C8FF1F] hover:bg-[#C8FF1F]/10 px-3 py-1.5 rounded-lg transition-colors"
+              className="text-xs bg-[#9c4a2f]/10 text-[#9c4a2f] hover:bg-[#9c4a2f]/10 px-3 py-1.5 rounded-lg transition-colors"
             >
               Activate
             </button>
             <button
               onClick={() => bulkAction("deactivate")}
-              className="text-xs bg-[#101329] text-[#C9C6D6] hover:bg-[rgba(255,255,255,0.1)] px-3 py-1.5 rounded-lg transition-colors"
+              className="text-xs bg-[#f3ede3] text-[#2a2521] hover:bg-[rgba(255,255,255,0.1)] px-3 py-1.5 rounded-lg transition-colors"
             >
               Deactivate
             </button>
             <button
               onClick={() => bulkAction("delete")}
-              className="text-xs bg-red-500/10 text-red-400 hover:bg-red-500/20 px-3 py-1.5 rounded-lg transition-colors"
+              className="text-xs bg-red-500/10 text-red-700 hover:bg-red-500/20 px-3 py-1.5 rounded-lg transition-colors"
             >
               Delete
             </button>
           </div>
           <button
             onClick={() => setSelected([])}
-            className="text-[#C9C6D6] hover:text-[#C9C6D6] text-xs ml-auto"
+            className="text-[#2a2521] hover:text-[#2a2521] text-xs ml-auto"
           >
             Clear
           </button>
@@ -309,18 +309,18 @@ export default function ProductsPage() {
       )}
 
       {/* Table */}
-      <div className="bg-[#1D2244] border border-[rgba(201,198,214,0.14)] rounded-2xl overflow-hidden">
+      <div className="bg-[#fbf8f1] border border-[rgba(42,37,33,0.14)] rounded-2xl overflow-hidden">
         {isLoading ? (
           <div className="flex items-center justify-center h-64">
-            <Loader2 className="w-8 h-8 text-[#C8FF1F] animate-spin" />
+            <Loader2 className="w-8 h-8 text-[#9c4a2f] animate-spin" />
           </div>
         ) : sortedProducts.length === 0 ? (
           <div className="text-center py-16">
-            <Package className="w-12 h-12 text-[#C9C6D6] mx-auto mb-3" />
-            <p className="text-[#C9C6D6]">No products found.</p>
+            <Package className="w-12 h-12 text-[#2a2521] mx-auto mb-3" />
+            <p className="text-[#2a2521]">No products found.</p>
             <Link
               href="/admin/products/new"
-              className="inline-flex items-center gap-2 mt-4 bg-[#C8FF1F] hover:bg-[#B4EA10] text-[#161A35] font-bold py-2 px-4 rounded-lg text-sm transition-colors"
+              className="inline-flex items-center gap-2 mt-4 bg-[#2a2521] hover:bg-[#453d36] text-[#f3ede3] font-bold py-2 px-4 rounded-lg text-sm transition-colors"
             >
               <Plus className="w-4 h-4" /> Add First Product
             </Link>
@@ -329,52 +329,52 @@ export default function ProductsPage() {
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead>
-                <tr className="border-b border-[rgba(201,198,214,0.14)]">
+                <tr className="border-b border-[rgba(42,37,33,0.14)]">
                   <th className="px-4 py-4 w-10">
                     <input
                       type="checkbox"
                       checked={selected.length === products.length}
                       onChange={toggleSelectAll}
-                      className="w-4 h-4 rounded border-[rgba(201,198,214,0.14)] bg-[#1D2244] text-[#C8FF1F]"
+                      className="w-4 h-4 rounded border-[rgba(42,37,33,0.14)] bg-[#fbf8f1] text-[#9c4a2f]"
                     />
                   </th>
-                  <th className="text-left px-4 py-4 text-[#C9C6D6] text-sm font-medium w-16">
+                  <th className="text-left px-4 py-4 text-[#2a2521] text-sm font-medium w-16">
                     Image
                   </th>
                   <th
-                    className="text-left px-4 py-4 text-[#C9C6D6] text-sm font-medium cursor-pointer hover:text-[#C9C6D6]"
+                    className="text-left px-4 py-4 text-[#2a2521] text-sm font-medium cursor-pointer hover:text-[#2a2521]"
                     onClick={() => handleSort("name")}
                   >
                     <div className="flex items-center gap-1">
                       Name <SortIcon field="name" />
                     </div>
                   </th>
-                  <th className="text-left px-4 py-4 text-[#C9C6D6] text-sm font-medium">
+                  <th className="text-left px-4 py-4 text-[#2a2521] text-sm font-medium">
                     SKU
                   </th>
-                  <th className="text-left px-4 py-4 text-[#C9C6D6] text-sm font-medium">
+                  <th className="text-left px-4 py-4 text-[#2a2521] text-sm font-medium">
                     Category
                   </th>
                   <th
-                    className="text-left px-4 py-4 text-[#C9C6D6] text-sm font-medium cursor-pointer hover:text-[#C9C6D6]"
+                    className="text-left px-4 py-4 text-[#2a2521] text-sm font-medium cursor-pointer hover:text-[#2a2521]"
                     onClick={() => handleSort("regularPrice")}
                   >
                     <div className="flex items-center gap-1">
                       price <SortIcon field="regularPrice" />
                     </div>
                   </th>
-                  <th className="text-left px-4 py-4 text-[#C9C6D6] text-sm font-medium">
+                  <th className="text-left px-4 py-4 text-[#2a2521] text-sm font-medium">
                     Stock
                   </th>
-                  <th className="text-left px-4 py-4 text-[#C9C6D6] text-sm font-medium">
+                  <th className="text-left px-4 py-4 text-[#2a2521] text-sm font-medium">
                     Status
                   </th>
-                  <th className="text-right px-4 py-4 text-[#C9C6D6] text-sm font-medium">
+                  <th className="text-right px-4 py-4 text-[#2a2521] text-sm font-medium">
                     Actions
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[rgba(201,198,214,0.12)]">
+              <tbody className="divide-y divide-[rgba(42,37,33,0.12)]">
                 {sortedProducts.map((product) => {
                   const totalStock = getTotalStock(product.variants);
                   const lowStock = isLowStock(product.variants);
@@ -383,7 +383,7 @@ export default function ProductsPage() {
                   return (
                     <tr
                       key={product.id}
-                      className="hover:bg-[#1D2244]/50 transition-colors"
+                      className="hover:bg-[#fbf8f1]/50 transition-colors"
                     >
                       {/* Checkbox */}
                       <td className="px-4 py-4">
@@ -391,13 +391,13 @@ export default function ProductsPage() {
                           type="checkbox"
                           checked={selected.includes(product.id)}
                           onChange={() => toggleSelect(product.id)}
-                          className="w-4 h-4 rounded border-[rgba(201,198,214,0.14)] bg-[#1D2244] text-[#C8FF1F]"
+                          className="w-4 h-4 rounded border-[rgba(42,37,33,0.14)] bg-[#fbf8f1] text-[#9c4a2f]"
                         />
                       </td>
 
                       {/* Image */}
                       <td className="px-4 py-4">
-                        <div className="w-12 h-12 bg-[#1D2244] rounded-lg overflow-hidden border border-[rgba(201,198,214,0.14)]">
+                        <div className="w-12 h-12 bg-[#fbf8f1] rounded-lg overflow-hidden border border-[rgba(42,37,33,0.14)]">
                           {product.media[0] ? (
                             <img
                               src={product.media[0].url}
@@ -406,7 +406,7 @@ export default function ProductsPage() {
                             />
                           ) : (
                             <div className="w-full h-full flex items-center justify-center">
-                              <Package className="w-5 h-5 text-[#C9C6D6]" />
+                              <Package className="w-5 h-5 text-[#2a2521]" />
                             </div>
                           )}
                         </div>
@@ -414,33 +414,33 @@ export default function ProductsPage() {
 
                       {/* Name */}
                       <td className="px-4 py-4">
-                        <p className="text-[#C9C6D6] font-medium text-sm">
+                        <p className="text-[#2a2521] font-medium text-sm">
                           {product.name}
                         </p>
                         {product.isFeatured && (
-                          <span className="text-xs text-[#C8FF1F]">
+                          <span className="text-xs text-[#9c4a2f]">
                             ★ Featured
                           </span>
                         )}
                       </td>
 
                       {/* SKU */}
-                      <td className="px-4 py-4 text-[#C9C6D6] text-sm">
+                      <td className="px-4 py-4 text-[#2a2521] text-sm">
                         {product.sku || "—"}
                       </td>
 
                       {/* Category */}
-                      <td className="px-4 py-4 text-[#C9C6D6] text-sm">
+                      <td className="px-4 py-4 text-[#2a2521] text-sm">
                         {product.category?.name || "—"}
                       </td>
 
                       {/* price */}
                       <td className="px-4 py-4">
-                        <p className="text-[#C9C6D6] text-sm font-medium">
+                        <p className="text-[#2a2521] text-sm font-medium">
                           {formatPrice(product.salePrice || product.regularPrice)}
                         </p>
                         {product.salePrice && (
-                          <p className="text-[#C9C6D6] text-xs line-through">
+                          <p className="text-[#2a2521] text-xs line-through">
                             {formatPrice(product.regularPrice)}
                           </p>
                         )}
@@ -450,16 +450,16 @@ export default function ProductsPage() {
                       <td className="px-4 py-4">
                         <div className="flex items-center gap-1.5">
                           {outOfStock ? (
-                            <span className="text-xs bg-red-500/10 text-red-400 px-2 py-0.5 rounded-full">
+                            <span className="text-xs bg-red-500/10 text-red-700 px-2 py-0.5 rounded-full">
                               Out of Stock
                             </span>
                           ) : lowStock ? (
-                            <span className="flex items-center gap-1 text-xs bg-[#C8FF1F]/10 text-[#C8FF1F] px-2 py-0.5 rounded-full">
+                            <span className="flex items-center gap-1 text-xs bg-[#9c4a2f]/10 text-[#9c4a2f] px-2 py-0.5 rounded-full">
                               <AlertTriangle className="w-3 h-3" />
                               Low ({totalStock})
                             </span>
                           ) : (
-                            <span className="text-sm text-[#C9C6D6]">
+                            <span className="text-sm text-[#2a2521]">
                               {totalStock}
                             </span>
                           )}
@@ -471,8 +471,8 @@ export default function ProductsPage() {
                         <span
                           className={`text-xs px-2 py-1 rounded-full ${
                             product.isActive
-                              ? "bg-[#C8FF1F]/10 text-[#C8FF1F]"
-                              : "bg-[#101329] text-[#C9C6D6]"
+                              ? "bg-[#9c4a2f]/10 text-[#9c4a2f]"
+                              : "bg-[#f3ede3] text-[#2a2521]"
                           }`}
                         >
                           {product.isActive ? "Active" : "Draft"}
@@ -484,13 +484,13 @@ export default function ProductsPage() {
                         <div className="flex items-center justify-end gap-2">
                           <Link
                             href={`/admin/products/${product.id}/edit`}
-                            className="text-[#C9C6D6] hover:text-[#C9C6D6] p-1.5 rounded-lg hover:bg-[#101329] transition-colors"
+                            className="text-[#2a2521] hover:text-[#2a2521] p-1.5 rounded-lg hover:bg-[#f3ede3] transition-colors"
                           >
                             <Pencil className="w-4 h-4" />
                           </Link>
                           <button
                             onClick={() => deleteProduct(product.id)}
-                            className="text-[#C9C6D6] hover:text-red-400 p-1.5 rounded-lg hover:bg-[#101329] transition-colors"
+                            className="text-[#2a2521] hover:text-red-700 p-1.5 rounded-lg hover:bg-[#f3ede3] transition-colors"
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
@@ -506,8 +506,8 @@ export default function ProductsPage() {
 
         {/* Pagination */}
         {pagination && pagination.totalPages > 1 && (
-          <div className="border-t border-[rgba(201,198,214,0.14)] px-6 py-4 flex items-center justify-between">
-            <p className="text-[#C9C6D6] text-sm">
+          <div className="border-t border-[rgba(42,37,33,0.14)] px-6 py-4 flex items-center justify-between">
+            <p className="text-[#2a2521] text-sm">
               Showing {(pagination.page - 1) * pagination.limit + 1}–
               {Math.min(pagination.page * pagination.limit, pagination.total)}{" "}
               of {pagination.total}
@@ -516,14 +516,14 @@ export default function ProductsPage() {
               <button
                 onClick={() => setPage(page - 1)}
                 disabled={page === 1}
-                className="px-3 py-1.5 rounded-lg border border-[rgba(201,198,214,0.14)] text-[#C9C6D6] hover:text-[#C9C6D6] disabled:opacity-40 text-sm transition-colors"
+                className="px-3 py-1.5 rounded-lg border border-[rgba(42,37,33,0.14)] text-[#2a2521] hover:text-[#2a2521] disabled:opacity-40 text-sm transition-colors"
               >
                 Previous
               </button>
               <button
                 onClick={() => setPage(page + 1)}
                 disabled={page === pagination.totalPages}
-                className="px-3 py-1.5 rounded-lg border border-[rgba(201,198,214,0.14)] text-[#C9C6D6] hover:text-[#C9C6D6] disabled:opacity-40 text-sm transition-colors"
+                className="px-3 py-1.5 rounded-lg border border-[rgba(42,37,33,0.14)] text-[#2a2521] hover:text-[#2a2521] disabled:opacity-40 text-sm transition-colors"
               >
                 Next
               </button>

@@ -1,5 +1,6 @@
 "use client";
 
+import ProductStars from "@/components/shop/ProductStars";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { X, ShoppingBag, Check, Star, Minus, Plus } from "lucide-react";
 import { useCartStore } from "@/store/cart";
@@ -263,7 +264,6 @@ export default function ProductBook({ slug, title, cover, model, origin, onClose
   }
 
   /* ---------- pieces ---------- */
-  const avg = p?.avgRating ?? 0;
   const lines = (p?.description || p?.shortDescription || "").split("\n").map((l) => l.trim()).filter(Boolean);
   const up = (d: number) => ({ ["--d" as string]: `${d}s` });
 
@@ -304,12 +304,7 @@ export default function ProductBook({ slug, title, cover, model, origin, onClose
                 <div className="cb-up" style={up(0.45)}>
                   {p.category?.name && <p className="cb-eyebrow">{p.category.name}</p>}
                   <h3 className="cb-title">{p.name}</h3>
-                  <div className="cb-stars" aria-label={p.reviewCount ? `Rated ${avg.toFixed(1)} out of 5` : "No ratings yet"}>
-                    {[1, 2, 3, 4, 5].map((n) => (
-                      <Star key={n} className="w-4 h-4" strokeWidth={1.5} fill={n <= Math.round(avg) ? "currentColor" : "none"} />
-                    ))}
-                    <span>{p.reviewCount ? `${avg.toFixed(1)} · ${p.reviewCount} review${p.reviewCount === 1 ? "" : "s"}` : "No reviews yet"}</span>
-                  </div>
+                  <div className="cb-stars"><ProductStars id={p.id} /></div>
                   <p className="cb-price">
                     Rs {unit.toLocaleString()}
                     {!variant?.price && p.salePrice ? <s>Rs {p.regularPrice.toLocaleString()}</s> : null}

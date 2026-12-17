@@ -19,7 +19,7 @@ export default function EmailPreviewPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold text-[#C9C6D6]">Email Templates</h1>
+      <h1 className="text-2xl font-bold text-[#2a2521]">Email Templates</h1>
       <div className="flex flex-wrap gap-2">
         {TEMPLATES.map((t) => (
           <button
@@ -27,8 +27,8 @@ export default function EmailPreviewPage() {
             onClick={() => setSelected(t.key)}
             className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
               selected === t.key
-                ? "bg-[#C8FF1F] text-[#161A35]"
-                : "bg-[#1D2244] border border-[rgba(201,198,214,0.14)] text-[#C9C6D6] hover:text-[#C9C6D6]"
+                ? "bg-[#2a2521] text-[#f3ede3]"
+                : "bg-[#fbf8f1] border border-[rgba(42,37,33,0.14)] text-[#2a2521] hover:text-[#2a2521]"
             }`}
           >
             {t.label}
@@ -36,11 +36,11 @@ export default function EmailPreviewPage() {
         ))}
       </div>
 
-      <div className="bg-[#1D2244] border border-[rgba(201,198,214,0.14)] rounded-2xl overflow-hidden">
-        <div className="flex items-center justify-between px-5 py-3 border-b border-[rgba(201,198,214,0.14)]">
+      <div className="bg-[#fbf8f1] border border-[rgba(42,37,33,0.14)] rounded-2xl overflow-hidden">
+        <div className="flex items-center justify-between px-5 py-3 border-b border-[rgba(42,37,33,0.14)]">
           <div className="flex items-center gap-2">
-            <Mail className="w-4 h-4 text-[#C8FF1F]" />
-            <span className="text-[#C9C6D6] text-sm font-medium">
+            <Mail className="w-4 h-4 text-[#9c4a2f]" />
+            <span className="text-[#2a2521] text-sm font-medium">
               {TEMPLATES.find((t) => t.key === selected)?.label}
             </span>
           </div>
@@ -49,7 +49,7 @@ export default function EmailPreviewPage() {
             href={`/api/admin/emails/preview/${selected}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-1.5 text-[#C9C6D6] hover:text-[#C8FF1F] text-xs transition-colors"
+            className="flex items-center gap-1.5 text-[#2a2521] hover:text-[#9c4a2f] text-xs transition-colors"
           >
             Open in new tab <ExternalLink className="w-3.5 h-3.5" />
           </a>
@@ -57,7 +57,7 @@ export default function EmailPreviewPage() {
         <iframe
           key={selected}
           src={`/api/admin/emails/preview/${selected}`}
-          className="w-full h-[700px] bg-[#1D2244]"
+          className="w-full h-[700px] bg-[#fbf8f1]"
           title="Email preview"
         />
       </div>

@@ -85,14 +85,14 @@ export default function MediaTab() {
       <div
         onDrop={onDrop}
         onDragOver={(e) => e.preventDefault()}
-        className="border-2 border-dashed border-[rgba(201,198,214,0.14)] rounded-xl p-8 text-center hover:border-[#C8FF1F] transition-colors cursor-pointer"
+        className="border-2 border-dashed border-[rgba(42,37,33,0.14)] rounded-xl p-8 text-center hover:border-[#9c4a2f] transition-colors cursor-pointer"
         onClick={() => document.getElementById("media-input")?.click()}
       >
-        <Upload className="w-10 h-10 text-[#C9C6D6] mx-auto mb-3" />
-        <p className="text-[#C9C6D6] font-medium">
+        <Upload className="w-10 h-10 text-[#2a2521] mx-auto mb-3" />
+        <p className="text-[#2a2521] font-medium">
           Drag & drop images, videos or 3D models (.glb, .gltf, .usdz) here, or click to select
         </p>
-        <p className="text-[#C9C6D6] text-sm mt-1">
+        <p className="text-[#2a2521] text-sm mt-1">
           PNG, JPG, WEBP up to 10MB · MP4, MOV up to 50MB
         </p>
         <input
@@ -106,7 +106,7 @@ export default function MediaTab() {
       </div>
 
       {totalCount > 0 && (
-        <p className="text-[#C9C6D6] text-sm">
+        <p className="text-[#2a2521] text-sm">
           {totalCount} file{totalCount !== 1 ? "s" : ""} — first image is the main image
         </p>
       )}
@@ -114,24 +114,24 @@ export default function MediaTab() {
       {/* Existing Media */}
       {data.existingMedia && data.existingMedia.length > 0 && (
         <div>
-          <p className="text-xs text-[#C9C6D6] uppercase tracking-wider mb-2">Saved Media</p>
+          <p className="text-xs text-[#2a2521] uppercase tracking-wider mb-2">Saved Media</p>
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
             {data.existingMedia.map((media) => (
               <div
                 key={media.id}
                 className={`relative group rounded-xl overflow-hidden aspect-square border-2 transition-colors ${
-                  media.isMain ? "border-[#C8FF1F]" : "border-[rgba(201,198,214,0.14)] hover:border-[rgba(201,198,214,0.14)]"
+                  media.isMain ? "border-[#9c4a2f]" : "border-[rgba(42,37,33,0.14)] hover:border-[rgba(42,37,33,0.14)]"
                 }`}
               >
                 {media.type === "MODEL_3D" ? (
-                  <div className="w-full h-full bg-[#1D2244] flex flex-col items-center justify-center gap-2">
-                    <Box className="w-8 h-8 text-[#C8FF1F]" />
-                    <p className="text-xs text-[#C9C6D6]">3D model</p>
+                  <div className="w-full h-full bg-[#fbf8f1] flex flex-col items-center justify-center gap-2">
+                    <Box className="w-8 h-8 text-[#9c4a2f]" />
+                    <p className="text-xs text-[#2a2521]">3D model</p>
                   </div>
                 ) : media.type === "VIDEO" ? (
-                  <div className="w-full h-full bg-[#1D2244] flex flex-col items-center justify-center gap-2">
-                    <Video className="w-8 h-8 text-[#C9C6D6]" />
-                    <p className="text-xs text-[#C9C6D6]">Video</p>
+                  <div className="w-full h-full bg-[#fbf8f1] flex flex-col items-center justify-center gap-2">
+                    <Video className="w-8 h-8 text-[#2a2521]" />
+                    <p className="text-xs text-[#2a2521]">Video</p>
                   </div>
                 ) : (
                   <img
@@ -142,17 +142,17 @@ export default function MediaTab() {
                 )}
 
                 {media.isMain && (
-                  <div className="absolute top-2 left-2 bg-[#C8FF1F] text-black text-xs font-bold px-2 py-0.5 rounded-full flex items-center gap-1">
+                  <div className="absolute top-2 left-2 bg-[#2a2521] text-black text-xs font-bold px-2 py-0.5 rounded-full flex items-center gap-1">
                     <Star className="w-3 h-3" /> Main
                   </div>
                 )}
 
-                <div className="absolute inset-0 bg-[#161A35]/75 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
+                <div className="absolute inset-0 bg-[#f3ede3]/75 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
                   {!media.isMain && media.type === "IMAGE" && (
                     <button
                       type="button"
                       onClick={() => setMainExisting(media.id)}
-                      className="bg-[#C8FF1F] text-black text-xs font-bold px-2 py-1 rounded-lg"
+                      className="bg-[#2a2521] text-black text-xs font-bold px-2 py-1 rounded-lg"
                     >
                       Set Main
                     </button>
@@ -175,7 +175,7 @@ export default function MediaTab() {
       {data.mediaPreviewUrls && data.mediaPreviewUrls.length > 0 && (
         <div>
           {data.existingMedia && data.existingMedia.length > 0 && (
-            <p className="text-xs text-[#C9C6D6] uppercase tracking-wider mb-2">New Uploads</p>
+            <p className="text-xs text-[#2a2521] uppercase tracking-wider mb-2">New Uploads</p>
           )}
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
             {data.mediaPreviewUrls.map((url, index) => (
@@ -185,19 +185,19 @@ export default function MediaTab() {
                   index === 0 &&
                   !isVideo(url) &&
                   (!data.existingMedia || data.existingMedia.length === 0)
-                    ? "border-[#C8FF1F]"
-                    : "border-[rgba(201,198,214,0.14)] hover:border-[rgba(201,198,214,0.14)]"
+                    ? "border-[#9c4a2f]"
+                    : "border-[rgba(42,37,33,0.14)] hover:border-[rgba(42,37,33,0.14)]"
                 }`}
               >
                 {isModel(url) ? (
-                  <div className="w-full h-full bg-[#1D2244] flex flex-col items-center justify-center gap-2 px-2">
-                    <Box className="w-8 h-8 text-[#C8FF1F]" />
-                    <p className="text-xs text-[#C9C6D6] text-center break-all">3D · {url.replace("MODEL:", "")}</p>
+                  <div className="w-full h-full bg-[#fbf8f1] flex flex-col items-center justify-center gap-2 px-2">
+                    <Box className="w-8 h-8 text-[#9c4a2f]" />
+                    <p className="text-xs text-[#2a2521] text-center break-all">3D · {url.replace("MODEL:", "")}</p>
                   </div>
                 ) : isVideo(url) ? (
-                  <div className="w-full h-full bg-[#1D2244] flex flex-col items-center justify-center gap-2">
-                    <Video className="w-8 h-8 text-[#C9C6D6]" />
-                    <p className="text-xs text-[#C9C6D6]">Video</p>
+                  <div className="w-full h-full bg-[#fbf8f1] flex flex-col items-center justify-center gap-2">
+                    <Video className="w-8 h-8 text-[#2a2521]" />
+                    <p className="text-xs text-[#2a2521]">Video</p>
                   </div>
                 ) : (
                   <img
@@ -211,23 +211,23 @@ export default function MediaTab() {
                   !isVideo(url) &&
                   !isModel(url) &&
                   (!data.existingMedia || data.existingMedia.length === 0) && (
-                    <div className="absolute top-2 left-2 bg-[#C8FF1F] text-black text-xs font-bold px-2 py-0.5 rounded-full flex items-center gap-1">
+                    <div className="absolute top-2 left-2 bg-[#2a2521] text-black text-xs font-bold px-2 py-0.5 rounded-full flex items-center gap-1">
                       <Star className="w-3 h-3" /> Main
                     </div>
                   )}
 
                 {isVideo(url) && (
-                  <div className="absolute top-2 left-2 bg-[#C9C6D6] text-[#161A35] text-xs font-bold px-2 py-0.5 rounded-full">
+                  <div className="absolute top-2 left-2 bg-[#2a2521] text-[#f3ede3] text-xs font-bold px-2 py-0.5 rounded-full">
                     Video
                   </div>
                 )}
 
-                <div className="absolute inset-0 bg-[#161A35]/75 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
+                <div className="absolute inset-0 bg-[#f3ede3]/75 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
                   {index !== 0 && !isVideo(url) && !isModel(url) && !data.existingMedia?.length && (
                     <button
                       type="button"
                       onClick={() => setMainNewImage(index)}
-                      className="bg-[#C8FF1F] text-black text-xs font-bold px-2 py-1 rounded-lg"
+                      className="bg-[#2a2521] text-black text-xs font-bold px-2 py-1 rounded-lg"
                     >
                       Set Main
                     </button>

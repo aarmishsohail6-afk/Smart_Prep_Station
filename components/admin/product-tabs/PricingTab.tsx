@@ -15,8 +15,8 @@ export default function PricingTab() {
     <div className="space-y-5">
       {/* Regular price */}
       <div>
-        <label className="block text-sm font-medium text-[#C9C6D6] mb-1">
-          Regular price (PKR) <span className="text-red-400">*</span>
+        <label className="block text-sm font-medium text-[#2a2521] mb-1">
+          Regular price (PKR) <span className="text-red-700">*</span>
         </label>
         <input
           type="number"
@@ -24,16 +24,16 @@ export default function PricingTab() {
           onChange={(e) => setData({ regularPrice: parseFloat(e.target.value) })}
           placeholder="0"
           min="0"
-          className="w-full bg-[#1D2244] border border-[rgba(201,198,214,0.14)] rounded-lg px-4 py-3 text-[#C9C6D6] placeholder-[#9995AD]/50 focus:outline-none focus:border-[#C8FF1F] transition-colors"
+          className="w-full bg-[#fbf8f1] border border-[rgba(42,37,33,0.14)] rounded-lg px-4 py-3 text-[#2a2521] placeholder-[#7b7166]/50 focus:outline-none focus:border-[#9c4a2f] transition-colors"
         />
       </div>
 
       {/* Sale price */}
       <div>
-        <label className="block text-sm font-medium text-[#C9C6D6] mb-1">
+        <label className="block text-sm font-medium text-[#2a2521] mb-1">
           Sale price (PKR)
           {discount > 0 && (
-            <span className="ml-2 text-[#C8FF1F] text-xs font-normal">
+            <span className="ml-2 text-[#9c4a2f] text-xs font-normal">
               {discount}% discount
             </span>
           )}
@@ -48,15 +48,15 @@ export default function PricingTab() {
           }
           placeholder="Leave empty for no sale"
           min="0"
-          className="w-full bg-[#1D2244] border border-[rgba(201,198,214,0.14)] rounded-lg px-4 py-3 text-[#C9C6D6] placeholder-[#9995AD]/50 focus:outline-none focus:border-[#C8FF1F] transition-colors"
+          className="w-full bg-[#fbf8f1] border border-[rgba(42,37,33,0.14)] rounded-lg px-4 py-3 text-[#2a2521] placeholder-[#7b7166]/50 focus:outline-none focus:border-[#9c4a2f] transition-colors"
         />
       </div>
 
       {/* Cost price */}
       <div>
-        <label className="block text-sm font-medium text-[#C9C6D6] mb-1">
+        <label className="block text-sm font-medium text-[#2a2521] mb-1">
           Cost price (PKR)
-          <span className="ml-2 text-[#C9C6D6] text-xs font-normal">
+          <span className="ml-2 text-[#2a2521] text-xs font-normal">
             Admin only — not shown to customers
           </span>
         </label>
@@ -70,21 +70,21 @@ export default function PricingTab() {
           }
           placeholder="Your cost for this product"
           min="0"
-          className="w-full bg-[#1D2244] border border-[rgba(201,198,214,0.14)] rounded-lg px-4 py-3 text-[#C9C6D6] placeholder-[#9995AD]/50 focus:outline-none focus:border-[#C8FF1F] transition-colors"
+          className="w-full bg-[#fbf8f1] border border-[rgba(42,37,33,0.14)] rounded-lg px-4 py-3 text-[#2a2521] placeholder-[#7b7166]/50 focus:outline-none focus:border-[#9c4a2f] transition-colors"
         />
       </div>
 
       {/* Profit Margin */}
       {data.regularPrice && data.costPrice && (
-        <div className="p-4 bg-[#1D2244] rounded-xl border border-[rgba(201,198,214,0.14)]">
-          <p className="text-[#C9C6D6] text-sm mb-1">Profit Margin</p>
-          <p className="text-2xl font-bold text-[#C8FF1F]">
+        <div className="p-4 bg-[#fbf8f1] rounded-xl border border-[rgba(42,37,33,0.14)]">
+          <p className="text-[#2a2521] text-sm mb-1">Profit Margin</p>
+          <p className="text-2xl font-bold text-[#9c4a2f]">
             PKR{" "}
             {(
               (data.salePrice || data.regularPrice) - data.costPrice
             ).toLocaleString()}
           </p>
-          <p className="text-[#C9C6D6] text-xs mt-1">
+          <p className="text-[#2a2521] text-xs mt-1">
             {Math.round(
               (((data.salePrice || data.regularPrice) - data.costPrice) /
                 (data.salePrice || data.regularPrice)) *

@@ -31,7 +31,6 @@ const links = [
   { href: "/admin/customers", label: "Customers", icon: Users },
   { href: "/admin/affiliates", label: "Affiliates", icon: Network },
   { href: "/admin/coupons", label: "Coupons", icon: Tag },
-  { href: "/admin/reviews", label: "Reviews", icon: MessageSquare },
   { href: "/admin/newsletter", label: "Newsletter", icon: Send },
   { href: "/admin/abandoned-carts", label: "Abandoned Carts", icon: ShoppingCart },
   { href: "/admin/activity-log", label: "Activity Log", icon: Activity },
@@ -53,17 +52,17 @@ export default function AdminSidebar() {
     <>
       {/* Desktop sidebar */}
       <aside
-        className={`bg-[#101329] border-r border-[rgba(201,198,214,0.14)] shrink-0 hidden md:flex flex-col h-screen sticky top-0 transition-all duration-300 ${
+        className={`bg-[#f3ede3] border-r border-[rgba(42,37,33,0.14)] shrink-0 hidden md:flex flex-col h-screen sticky top-0 transition-all duration-300 ${
           isSidebarCollapsed ? "w-20" : "w-64"
         }`}
       >
-        <div className="flex items-center justify-between px-5 py-5 border-b border-[rgba(201,198,214,0.14)]">
+        <div className="flex items-center justify-between px-5 py-5 border-b border-[rgba(42,37,33,0.14)]">
           {!isSidebarCollapsed && (
-            <span className="text-xl font-bold text-[#C8FF1F] whitespace-nowrap overflow-hidden">SmartPrep Station</span>
+            <img src="/images/logo.png" alt="Smart Prep Station" className="h-10 w-auto" />
           )}
           <button
             onClick={toggleSidebar}
-            className="text-[#C9C6D6] hover:text-[#C9C6D6] transition-colors shrink-0"
+            className="text-[#2a2521] hover:text-[#2a2521] transition-colors shrink-0"
           >
             <ChevronLeft
               className={`w-5 h-5 transition-transform duration-300 ${
@@ -73,7 +72,7 @@ export default function AdminSidebar() {
           </button>
         </div>
 
-        <nav className="flex-1 overflow-y-auto p-3 space-y-1 scrollbar-thin scrollbar-track-transparent scrollbar-thumb-[#252B54]">
+        <nav className="flex-1 overflow-y-auto p-3 space-y-1 scrollbar-thin scrollbar-track-transparent scrollbar-thumb-[#ebe3d6]">
           {links.map(({ href, label, icon: Icon, exact }) => {
             const active = isActive(href, exact);
             return (
@@ -83,8 +82,8 @@ export default function AdminSidebar() {
                 title={isSidebarCollapsed ? label : undefined}
                 className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors ${
                   active
-                    ? "bg-[#C8FF1F]/10 text-[#C8FF1F]"
-                    : "text-[#C9C6D6] hover:text-[#C9C6D6] hover:bg-[#1D2244]"
+                    ? "bg-[#9c4a2f]/10 text-[#9c4a2f]"
+                    : "text-[#2a2521] hover:text-[#2a2521] hover:bg-[#fbf8f1]"
                 } ${isSidebarCollapsed ? "justify-center" : ""}`}
               >
                 <Icon className="w-4.5 h-4.5 shrink-0" />
@@ -101,20 +100,20 @@ export default function AdminSidebar() {
       {isMobileSidebarOpen && (
         <>
           <div
-            className="fixed inset-0 bg-[#161A35]/85 z-50 backdrop-blur-sm md:hidden"
+            className="fixed inset-0 bg-[#f3ede3]/85 z-50 backdrop-blur-sm md:hidden"
             onClick={closeMobileSidebar}
           />
-          <aside className="fixed top-0 left-0 bottom-0 w-72 bg-[#101329] border-r border-[rgba(201,198,214,0.14)] z-50 flex flex-col md:hidden">
-  <div className="flex items-center justify-between px-5 py-5 border-b border-[rgba(201,198,214,0.14)]">
-    <span className="text-xl font-bold text-[#C8FF1F]">SmartPrep Station</span>
+          <aside className="fixed top-0 left-0 bottom-0 w-72 bg-[#f3ede3] border-r border-[rgba(42,37,33,0.14)] z-50 flex flex-col md:hidden">
+  <div className="flex items-center justify-between px-5 py-5 border-b border-[rgba(42,37,33,0.14)]">
+    <img src="/images/logo.png" alt="Smart Prep Station" className="h-10 w-auto" />
     <button
       onClick={closeMobileSidebar}
-      className="text-[#C9C6D6] hover:text-[#C9C6D6] transition-colors"
+      className="text-[#2a2521] hover:text-[#2a2521] transition-colors"
     >
       <X className="w-5 h-5" />
     </button>
   </div>
-  <nav className="flex-1 overflow-y-auto p-3 space-y-1 scrollbar-thin scrollbar-track-transparent scrollbar-thumb-[#252B54]">
+  <nav className="flex-1 overflow-y-auto p-3 space-y-1 scrollbar-thin scrollbar-track-transparent scrollbar-thumb-[#ebe3d6]">
     {links.map(({ href, label, icon: Icon, exact }) => {
       const active = isActive(href, exact);
       return (
@@ -124,8 +123,8 @@ export default function AdminSidebar() {
           onClick={closeMobileSidebar}
           className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors ${
             active
-              ? "bg-[#C8FF1F]/10 text-[#C8FF1F]"
-              : "text-[#C9C6D6] hover:text-[#C9C6D6] hover:bg-[#1D2244]"
+              ? "bg-[#9c4a2f]/10 text-[#9c4a2f]"
+              : "text-[#2a2521] hover:text-[#2a2521] hover:bg-[#fbf8f1]"
           }`}
         >
           <Icon className="w-4.5 h-4.5 shrink-0" />

@@ -113,16 +113,16 @@ export default function NewProductPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold text-[#C9C6D6]">New Product</h1>
+      <h1 className="text-2xl font-bold text-[#2a2521]">New Product</h1>
 
       {error && (
         <div className="p-3 bg-red-500/10 border border-red-500/20 rounded-lg">
-          <p className="text-red-400 text-sm">{error}</p>
+          <p className="text-red-700 text-sm">{error}</p>
         </div>
       )}
 
       {/* Tabs */}
-      <div className="flex gap-1 bg-[#1D2244] border border-[rgba(201,198,214,0.14)] rounded-xl p-1 overflow-x-auto">
+      <div className="flex gap-1 bg-[#fbf8f1] border border-[rgba(42,37,33,0.14)] rounded-xl p-1 overflow-x-auto">
         {tabs.map((tab) => (
           <button
             key={tab.id}
@@ -130,8 +130,8 @@ export default function NewProductPage() {
             onClick={() => setTab(tab.id)}
             className={`flex-1 min-w-fit px-4 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${
               activeTab === tab.id
-                ? "bg-[#C8FF1F] text-[#161A35]"
-                : "text-[#C9C6D6] hover:text-[#C9C6D6]"
+                ? "bg-[#2a2521] text-[#f3ede3]"
+                : "text-[#2a2521] hover:text-[#2a2521]"
             }`}
           >
             {tab.label}
@@ -140,7 +140,7 @@ export default function NewProductPage() {
       </div>
 
       {/* Tab Content */}
-      <div className="bg-[#1D2244] border border-[rgba(201,198,214,0.14)] rounded-2xl p-6">
+      <div className="bg-[#fbf8f1] border border-[rgba(42,37,33,0.14)] rounded-2xl p-6">
         {activeTab === 0 && <BasicInfoTab />}
         {activeTab === 1 && <PricingTab />}
         {activeTab === 2 && <MediaTab />}
@@ -150,11 +150,11 @@ export default function NewProductPage() {
       </div>
 
       {/* Sticky Bottom Bar */}
-      <div className="sticky bottom-0 -mx-5 px-5 md:-mx-6 md:px-6 bg-[#161A35]/90 backdrop-blur-md border-t border-[rgba(201,198,214,0.14)] py-4 flex items-center justify-between gap-4 z-10">
+      <div className="sticky bottom-0 -mx-5 px-5 md:-mx-6 md:px-6 bg-[#f3ede3]/90 backdrop-blur-md border-t border-[rgba(42,37,33,0.14)] py-4 flex items-center justify-between gap-4 z-10">
         <button
           type="button"
           onClick={() => router.push("/admin/products")}
-          className="text-[#C9C6D6] hover:text-[#C9C6D6] text-sm transition-colors"
+          className="text-[#2a2521] hover:text-[#2a2521] text-sm transition-colors"
         >
           ← Back to Products
         </button>
@@ -163,7 +163,7 @@ export default function NewProductPage() {
             type="button"
             onClick={() => saveProduct(false)}
             disabled={isSaving}
-            className="flex items-center gap-2 border border-[rgba(201,198,214,0.14)] hover:border-[rgba(201,198,214,0.14)] text-[#C9C6D6] hover:text-[#C9C6D6] font-medium py-2.5 px-5 rounded-lg text-sm transition-colors disabled:opacity-50"
+            className="flex items-center gap-2 border border-[rgba(42,37,33,0.14)] hover:border-[rgba(42,37,33,0.14)] text-[#2a2521] hover:text-[#2a2521] font-medium py-2.5 px-5 rounded-lg text-sm transition-colors disabled:opacity-50"
           >
             {isSaving ? (
               <Loader2 className="w-4 h-4 animate-spin" />
@@ -176,7 +176,7 @@ export default function NewProductPage() {
             type="button"
             onClick={() => saveProduct(true)}
             disabled={isSaving}
-            className="flex items-center gap-2 bg-[#C8FF1F] hover:bg-[#B4EA10] disabled:opacity-50 text-[#161A35] font-bold py-2.5 px-5 rounded-lg text-sm transition-colors"
+            className="flex items-center gap-2 bg-[#2a2521] hover:bg-[#453d36] disabled:opacity-50 text-[#f3ede3] font-bold py-2.5 px-5 rounded-lg text-sm transition-colors"
           >
             {isSaving ? (
               <Loader2 className="w-4 h-4 animate-spin" />

@@ -54,29 +54,29 @@ export default function AbandonedCartsPage() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-[#C9C6D6]">Abandoned Carts</h1>
+        <h1 className="text-2xl font-bold text-[#2a2521]">Abandoned Carts</h1>
       </div>
 
       {isLoading ? (
         <div className="flex items-center justify-center h-64">
-          <Loader2 className="w-8 h-8 text-[#C8FF1F] animate-spin" />
+          <Loader2 className="w-8 h-8 text-[#9c4a2f] animate-spin" />
         </div>
       ) : carts.length === 0 ? (
-        <div className="bg-[#1D2244] border border-[rgba(201,198,214,0.14)] rounded-2xl p-16 text-center">
-          <ShoppingCart className="w-12 h-12 text-[#C9C6D6] mx-auto mb-3" />
-          <p className="text-[#C9C6D6]">No abandoned carts right now.</p>
+        <div className="bg-[#fbf8f1] border border-[rgba(42,37,33,0.14)] rounded-2xl p-16 text-center">
+          <ShoppingCart className="w-12 h-12 text-[#2a2521] mx-auto mb-3" />
+          <p className="text-[#2a2521]">No abandoned carts right now.</p>
         </div>
       ) : (
         <div className="space-y-3">
           {carts.map((cart) => (
             <div
               key={cart.id}
-              className="bg-[#1D2244] border border-[rgba(201,198,214,0.14)] rounded-2xl p-5"
+              className="bg-[#fbf8f1] border border-[rgba(42,37,33,0.14)] rounded-2xl p-5"
             >
               <div className="flex items-start justify-between flex-wrap gap-3">
                 <div>
-                  <p className="text-[#C9C6D6] font-medium">{cart.email}</p>
-                  <p className="text-[#C9C6D6] text-xs mt-0.5">
+                  <p className="text-[#2a2521] font-medium">{cart.email}</p>
+                  <p className="text-[#2a2521] text-xs mt-0.5">
                     {cart.itemsCount} item{cart.itemsCount !== 1 ? "s" : ""} •
                     Last activity {formatDate(new Date(cart.updatedAt))}
                   </p>
@@ -86,13 +86,13 @@ export default function AbandonedCartsPage() {
                     {cart.items.slice(0, 3).map((item, i) => (
                       <div
                         key={i}
-                        className="bg-[#1D2244] rounded-lg px-3 py-2.5 text-xs text-[#C9C6D6]"
+                        className="bg-[#fbf8f1] rounded-lg px-3 py-2.5 text-xs text-[#2a2521]"
                       >
                         {item.name} ×{item.quantity}
                       </div>
                     ))}
                     {cart.items.length > 3 && (
-                      <div className="bg-[#1D2244] rounded-lg px-3 py-2.5 text-xs text-[#C9C6D6]">
+                      <div className="bg-[#fbf8f1] rounded-lg px-3 py-2.5 text-xs text-[#2a2521]">
                         +{cart.items.length - 3} more
                       </div>
                     )}
@@ -101,10 +101,10 @@ export default function AbandonedCartsPage() {
 
                 <div className="flex items-center gap-4">
                   <div className="text-right">
-                    <p className="text-[#C9C6D6] font-bold">
+                    <p className="text-[#2a2521] font-bold">
                       {formatPrice(cart.totalValue)}
                     </p>
-                    <p className="text-[#C9C6D6] text-xs">Cart value</p>
+                    <p className="text-[#2a2521] text-xs">Cart value</p>
                   </div>
 
                   <button
@@ -112,8 +112,8 @@ export default function AbandonedCartsPage() {
                     disabled={sendingId === cart.id || sentIds.has(cart.id)}
                     className={`flex items-center gap-2 font-medium py-2.5 px-4 rounded-xl text-sm transition-colors disabled:opacity-50 ${
                       sentIds.has(cart.id)
-                        ? "bg-[#C8FF1F]/10 text-[#C8FF1F]"
-                        : "bg-[#1D2244] hover:bg-[#101329] text-[#C9C6D6]"
+                        ? "bg-[#9c4a2f]/10 text-[#9c4a2f]"
+                        : "bg-[#fbf8f1] hover:bg-[#f3ede3] text-[#2a2521]"
                     }`}
                   >
                     {sendingId === cart.id ? (
@@ -137,17 +137,17 @@ export default function AbandonedCartsPage() {
           <button
             onClick={() => setPage((p) => Math.max(1, p - 1))}
             disabled={page === 1}
-            className="px-3 py-2.5 rounded-lg border border-[rgba(201,198,214,0.14)] text-[#C9C6D6] hover:text-[#C9C6D6] disabled:opacity-40 text-sm"
+            className="px-3 py-2.5 rounded-lg border border-[rgba(42,37,33,0.14)] text-[#2a2521] hover:text-[#2a2521] disabled:opacity-40 text-sm"
           >
             Previous
           </button>
-          <span className="text-[#C9C6D6] text-sm">
+          <span className="text-[#2a2521] text-sm">
             Page {page} of {pagination.totalPages}
           </span>
           <button
             onClick={() => setPage((p) => p + 1)}
             disabled={page === pagination.totalPages}
-            className="px-3 py-2.5 rounded-lg border border-[rgba(201,198,214,0.14)] text-[#C9C6D6] hover:text-[#C9C6D6] disabled:opacity-40 text-sm"
+            className="px-3 py-2.5 rounded-lg border border-[rgba(42,37,33,0.14)] text-[#2a2521] hover:text-[#2a2521] disabled:opacity-40 text-sm"
           >
             Next
           </button>

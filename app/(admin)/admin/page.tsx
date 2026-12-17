@@ -39,31 +39,31 @@ export default function AdminDashboardPage() {
           value={isLoading ? "—" : formatPrice(overview?.revenue.value || 0)}
           change={overview?.revenue.change}
           icon={DollarSign}
-          iconColor="text-[#C8FF1F]"
-          iconBg="bg-[#C8FF1F]/10"
+          iconColor="text-[#9c4a2f]"
+          iconBg="bg-[#9c4a2f]/10"
         />
         <StatsCard
           label="Total Orders"
           value={isLoading ? "—" : (overview?.orders.value || 0).toString()}
           change={overview?.orders.change}
           icon={ShoppingCart}
-          iconColor="text-[#C9C6D6]"
-          iconBg="bg-[#C9C6D6]/10"
+          iconColor="text-[#2a2521]"
+          iconBg="bg-[#2a2521]/10"
         />
         <StatsCard
           label="Active Customers"
           value={isLoading ? "—" : (overview?.activeCustomers.value || 0).toString()}
           change={overview?.activeCustomers.change}
           icon={Users}
-          iconColor="text-[#C9C6D6]"
-          iconBg="bg-[#C9C6D6]/10"
+          iconColor="text-[#2a2521]"
+          iconBg="bg-[#2a2521]/10"
         />
         <StatsCard
           label="Pending Orders"
           value={isLoading ? "—" : (overview?.pendingOrders.value || 0).toString()}
           icon={Clock}
-          iconColor="text-[#C8FF1F]"
-          iconBg="bg-[#C8FF1F]/10"
+          iconColor="text-[#9c4a2f]"
+          iconBg="bg-[#9c4a2f]/10"
         />
       </div>
 

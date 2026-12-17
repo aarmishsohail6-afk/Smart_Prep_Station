@@ -24,13 +24,6 @@ export default function ProductJsonLd({ product }: Props) {
       availability:
         "https://schema.org/InStock",
     },
-    ...(product._count.reviews > 0 && {
-      aggregateRating: {
-        "@type": "AggregateRating",
-        ratingValue: product.avgRating,
-        reviewCount: product._count.reviews,
-      },
-    }),
   };
 
   return (

@@ -1,5 +1,6 @@
 "use client";
 
+import ProductStars from "@/components/shop/ProductStars";
 import { useState, useEffect, useCallback } from "react";
 import { useUIStore } from "@/store/ui";
 import { useCartStore } from "@/store/cart";
@@ -309,21 +310,7 @@ export default function QuickViewModal() {
                       <h2 className="text-xl font-bold text-[#C9C6D6] leading-tight mb-2">
                         {product.name}
                       </h2>
-                      {product._count.reviews > 0 && (
-                        <div className="flex items-center gap-1.5">
-                          <div className="flex items-center gap-0.5">
-                            {[1, 2, 3, 4, 5].map((s) => (
-                              <Star
-                                key={s}
-                                className="w-3.5 h-3.5 text-[#C8FF1F] fill-current"
-                              />
-                            ))}
-                          </div>
-                          <span className="text-[#9995AD] text-xs">
-                            ({product._count.reviews} reviews)
-                          </span>
-                        </div>
-                      )}
+                      <ProductStars id={product.id} size={14} />
                     </div>
 
                     {/* Price */}

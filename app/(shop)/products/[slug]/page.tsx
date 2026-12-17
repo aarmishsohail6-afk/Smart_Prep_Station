@@ -1,5 +1,6 @@
 "use client";
 
+import ProductStars from "@/components/shop/ProductStars";
 import { useState, useEffect, useRef } from "react";
 import { useParams } from "next/navigation";
 import { useSession } from "next-auth/react";
@@ -26,9 +27,6 @@ import {
 import { formatPrice, calculateDiscount } from "@/lib/utils";
 import { useCartStore } from "@/store/cart";
 import { useWishlistStore } from "@/store/wishlist";
-import ReviewForm from "@/components/shop/ReviewForm";
-import RatingBreakdown from "@/components/shop/RatingBreakdown";
-import ReviewsList from "@/components/shop/ReviewsList";
 import ShareModal from "@/components/shared/ShareModal";
 
 interface ProductMedia {
@@ -109,7 +107,6 @@ export default function ProductDetailPage() {
   const [selectedOptions, setSelectedOptions] = useState<Record<string, string>>({});
   const [quantity, setQuantity] = useState(1);
   const [addedToCart, setAddedToCart] = useState(false);
-  const [activeTab, setActiveTab] = useState<"description" | "reviews">("description");
   const [relatedProducts, setRelatedProducts] = useState<any[]>([]);
   const [alsoBought, setAlsoBought] = useState<any[]>([]);
   const [affiliateCode, setAffiliateCode] = useState<string | null>(null);
@@ -328,14 +325,6 @@ export default function ProductDetailPage() {
                   : "https://schema.org/OutOfStock",
               seller: { "@type": "Organization", name: "SmartPrep Station" },
             },
-            aggregateRating:
-              product._count.reviews > 0
-                ? {
-                    "@type": "AggregateRating",
-                    ratingValue: "4.5",
-                    reviewCount: product._count.reviews,
-                  }
-                : undefined,
           }),
         }}
       />
@@ -494,22 +483,7 @@ export default function ProductDetailPage() {
                 </div>
               </div>
 
-              {/* Ratings */}
-              {product._count.reviews > 0 && (
-                <div className="flex items-center gap-2">
-                  <div className="flex items-center gap-0.5">
-                    {[1, 2, 3, 4, 5].map((star) => (
-                      <Star
-                        key={star}
-                        className={`w-4 h-4 ${star <= Math.round(product.avgRating) ? "text-[#C8FF1F] fill-current" : "text-[#9995AD]"}`}
-                      />
-                    ))}
-                  </div>
-                  <span className="text-[#C9C6D6] text-sm tabular-nums">
-                    {product.avgRating} ({product._count.reviews} {product._count.reviews === 1 ? "review" : "reviews"})
-                  </span>
-                </div>
-              )}
+              <ProductStars id={product.id} />
 
               {/* Prices */}
               <div className="flex items-end gap-3 flex-wrap pb-2">
@@ -663,44 +637,15 @@ export default function ProductDetailPage() {
             </div>
           </div>
 
-          {/* Description & Reviews Tabs */}
+          {/* Description */}
         <div className="mb-16">
-          <div className="flex gap-1 bg-[#1D2244] border border-[rgba(201,198,214,0.14)] rounded-xl p-1 w-fit mb-6">
-            {(["description", "reviews"] as const).map((tab) => (
-              <button
-                key={tab}
-                onClick={() => setActiveTab(tab)}
-                className={`px-6 py-2 rounded-lg text-sm font-medium transition-colors capitalize ${
-                  activeTab === tab ? "bg-[#C8FF1F] text-[#161A35]" : "text-[#C9C6D6] hover:text-[#C9C6D6]"
-                }`}
-              >
-                {tab === "reviews" ? `Reviews (${product._count.reviews})` : "Description"}
-              </button>
-            ))}
+          <div className="bg-[#1D2244] border border-[rgba(201,198,214,0.14)] rounded-2xl p-6">
+            {product.description ? (
+              <div className="text-[#C9C6D6] leading-relaxed whitespace-pre-wrap">{product.description}</div>
+            ) : (
+              <p className="text-[#C9C6D6]">No description available.</p>
+            )}
           </div>
-
-          {activeTab === "description" ? (
-            <div className="bg-[#1D2244] border border-[rgba(201,198,214,0.14)] rounded-2xl p-6">
-              {product.description ? (
-                <div className="text-[#C9C6D6] leading-relaxed whitespace-pre-wrap">{product.description}</div>
-              ) : (
-                <p className="text-[#C9C6D6]">No description available.</p>
-              )}
-            </div>
-          ) : (
-            <div className="space-y-6">
-              <RatingBreakdown
-                avgRating={product.avgRating}
-                totalPriceReviews={product._count.reviews}
-                breakdown={product.reviews.reduce((acc: any, r) => {
-                  acc[r.rating] = (acc[r.rating] || 0) + 1;
-                  return acc;
-                }, {})}
-              />
-              <ReviewForm productSlug={product.slug} onSubmitted={() => setTimeout(fetchProduct, 5000)} />
-              <ReviewsList reviews={product.reviews} productSlug={product.slug} />
-            </div>
-          )}
         </div>
 
         {/* Related Products */}

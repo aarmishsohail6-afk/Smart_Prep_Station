@@ -11,7 +11,7 @@ const STATUS_COLORS: Record<string, string> = {
   SHIPPED: "#22d3ee",
   DELIVERED: "#4ADE80",
   CANCELLED: "#f87171",
-  REFUNDED: "#71717a",
+  REFUNDED: "#7b7166",
 };
 
 export default function OrdersByStatusChart() {
@@ -29,8 +29,8 @@ export default function OrdersByStatusChart() {
 
   if (isLoading) {
     return (
-      <div className="bg-[#1D2244] border border-[rgba(201,198,214,0.14)] rounded-2xl p-5 h-full flex items-center justify-center">
-        <Loader2 className="w-6 h-6 text-[#C8FF1F] animate-spin" />
+      <div className="bg-[#fbf8f1] border border-[rgba(42,37,33,0.14)] rounded-2xl p-5 h-full flex items-center justify-center">
+        <Loader2 className="w-6 h-6 text-[#9c4a2f] animate-spin" />
       </div>
     );
   }
@@ -38,11 +38,11 @@ export default function OrdersByStatusChart() {
   const total = data.reduce((sum, d) => sum + d.count, 0);
 
   return (
-    <div className="bg-[#1D2244] border border-[rgba(201,198,214,0.14)] rounded-2xl p-5">
-      <h2 className="text-[#C9C6D6] font-bold mb-4">Orders by Status</h2>
+    <div className="bg-[#fbf8f1] border border-[rgba(42,37,33,0.14)] rounded-2xl p-5">
+      <h2 className="text-[#2a2521] font-bold mb-4">Orders by Status</h2>
 
       {total === 0 ? (
-        <p className="text-[#C9C6D6] text-sm text-center py-10">No orders yet</p>
+        <p className="text-[#2a2521] text-sm text-center py-10">No orders yet</p>
       ) : (
         <ResponsiveContainer width="100%" height={260}>
           <PieChart>
@@ -55,19 +55,19 @@ export default function OrdersByStatusChart() {
               paddingAngle={2}
             >
               {data.map((entry) => (
-                <Cell key={entry.status} fill={STATUS_COLORS[entry.status] || "#71717a"} />
+                <Cell key={entry.status} fill={STATUS_COLORS[entry.status] || "#7b7166"} />
               ))}
             </Pie>
             <Tooltip
               contentStyle={{
-                backgroundColor: "#1D2244",
+                backgroundColor: "#fbf8f1",
                 border: "1px solid rgba(255,255,255,0.08)",
                 borderRadius: "8px",
                 fontSize: "12px",
               }}
             />
             <Legend
-              wrapperStyle={{ fontSize: "11px", color: "#a1a1aa" }}
+              wrapperStyle={{ fontSize: "11px", color: "#7b7166" }}
               iconSize={8}
             />
           </PieChart>

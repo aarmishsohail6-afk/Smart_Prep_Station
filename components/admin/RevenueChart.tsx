@@ -39,9 +39,9 @@ export default function RevenueChart() {
   }
 
   return (
-    <div className="bg-[#1D2244] border border-[rgba(201,198,214,0.14)] rounded-2xl p-5">
+    <div className="bg-[#fbf8f1] border border-[rgba(42,37,33,0.14)] rounded-2xl p-5">
       <div className="flex items-center justify-between mb-4">
-        <h2 className="text-[#C9C6D6] font-bold">Revenue</h2>
+        <h2 className="text-[#2a2521] font-bold">Revenue</h2>
         <div className="flex gap-1">
           {[
             { key: "7d", label: "7D" },
@@ -53,8 +53,8 @@ export default function RevenueChart() {
               onClick={() => setPeriod(p.key)}
               className={`px-3 py-1 rounded-lg text-xs font-medium transition-colors ${
                 period === p.key
-                  ? "bg-[#C8FF1F] text-[#161A35]"
-                  : "bg-[#1D2244] text-[#C9C6D6] hover:text-[#C9C6D6]"
+                  ? "bg-[#2a2521] text-[#f3ede3]"
+                  : "bg-[#fbf8f1] text-[#2a2521] hover:text-[#2a2521]"
               }`}
             >
               {p.label}
@@ -65,29 +65,29 @@ export default function RevenueChart() {
 
       {isLoading ? (
         <div className="h-64 flex items-center justify-center">
-          <Loader2 className="w-6 h-6 text-[#C8FF1F] animate-spin" />
+          <Loader2 className="w-6 h-6 text-[#9c4a2f] animate-spin" />
         </div>
       ) : (
         <ResponsiveContainer width="100%" height={280}>
           <AreaChart data={data}>
             <defs>
               <linearGradient id="revenueGradient" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="#C8FF1F" stopOpacity={0.3} />
-                <stop offset="95%" stopColor="#C8FF1F" stopOpacity={0} />
+                <stop offset="5%" stopColor="#9c4a2f" stopOpacity={0.3} />
+                <stop offset="95%" stopColor="#9c4a2f" stopOpacity={0} />
               </linearGradient>
             </defs>
             <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.08)" vertical={false} />
             <XAxis
               dataKey="date"
               tickFormatter={formatLabel}
-              stroke="#71717a"
+              stroke="#7b7166"
               fontSize={11}
               tickLine={false}
               axisLine={false}
               minTickGap={20}
             />
             <YAxis
-              stroke="#71717a"
+              stroke="#7b7166"
               fontSize={11}
               tickLine={false}
               axisLine={false}
@@ -95,7 +95,7 @@ export default function RevenueChart() {
             />
             <Tooltip
               contentStyle={{
-                backgroundColor: "#1D2244",
+                backgroundColor: "#fbf8f1",
                 border: "1px solid rgba(255,255,255,0.08)",
                 borderRadius: "8px",
                 fontSize: "12px",
@@ -106,7 +106,7 @@ export default function RevenueChart() {
             <Area
               type="monotone"
               dataKey="revenue"
-              stroke="#C8FF1F"
+              stroke="#9c4a2f"
               strokeWidth={2}
               fill="url(#revenueGradient)"
             />

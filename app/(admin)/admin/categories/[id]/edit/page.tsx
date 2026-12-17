@@ -15,7 +15,7 @@ export default async function EditCategoryPage({
 
   return (
     <div className="space-y-6 max-w-2xl">
-      <h1 className="text-2xl font-bold text-[#C9C6D6]">Edit Category</h1>
+      <h1 className="text-2xl font-bold text-[#2a2521]">Edit Category</h1>
       <CategoryForm
         initialData={{
           id: category.id,

@@ -49,7 +49,7 @@ export default function CategoriesPage() {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center h-64">
-        <Loader2 className="w-8 h-8 text-[#C8FF1F] animate-spin" />
+        <Loader2 className="w-8 h-8 text-[#9c4a2f] animate-spin" />
       </div>
     );
   }
@@ -57,80 +57,80 @@ export default function CategoriesPage() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-[#C9C6D6]">Categories</h1>
+        <h1 className="text-2xl font-bold text-[#2a2521]">Categories</h1>
         <Link
           href="/admin/categories/new"
-          className="flex items-center gap-2 bg-[#C8FF1F] hover:bg-[#B4EA10] text-[#161A35] font-bold py-2 px-4 rounded-lg text-sm transition-colors"
+          className="flex items-center gap-2 bg-[#2a2521] hover:bg-[#453d36] text-[#f3ede3] font-bold py-2 px-4 rounded-lg text-sm transition-colors"
         >
           <Plus className="w-4 h-4" />
           New Category
         </Link>
       </div>
 
-      <div className="bg-[#1D2244] border border-[rgba(201,198,214,0.14)] rounded-2xl overflow-hidden">
+      <div className="bg-[#fbf8f1] border border-[rgba(42,37,33,0.14)] rounded-2xl overflow-hidden">
         <div className="overflow-x-auto w-full">
           <table className="w-full">
           <thead>
-            <tr className="border-b border-[rgba(201,198,214,0.14)]">
-              <th className="text-left px-6 py-4 text-[#C9C6D6] text-sm font-medium">
+            <tr className="border-b border-[rgba(42,37,33,0.14)]">
+              <th className="text-left px-6 py-4 text-[#2a2521] text-sm font-medium">
                 Name
               </th>
-              <th className="text-left px-6 py-4 text-[#C9C6D6] text-sm font-medium">
+              <th className="text-left px-6 py-4 text-[#2a2521] text-sm font-medium">
                 Slug
               </th>
-              <th className="text-left px-6 py-4 text-[#C9C6D6] text-sm font-medium">
+              <th className="text-left px-6 py-4 text-[#2a2521] text-sm font-medium">
                 Parent
               </th>
-              <th className="text-left px-6 py-4 text-[#C9C6D6] text-sm font-medium">
+              <th className="text-left px-6 py-4 text-[#2a2521] text-sm font-medium">
                 Products
               </th>
-              <th className="text-left px-6 py-4 text-[#C9C6D6] text-sm font-medium">
+              <th className="text-left px-6 py-4 text-[#2a2521] text-sm font-medium">
                 Status
               </th>
-              <th className="text-right px-6 py-4 text-[#C9C6D6] text-sm font-medium">
+              <th className="text-right px-6 py-4 text-[#2a2521] text-sm font-medium">
                 Actions
               </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[rgba(201,198,214,0.12)]">
+          <tbody className="divide-y divide-[rgba(42,37,33,0.12)]">
             {categories.length === 0 ? (
               <tr>
                 <td colSpan={6} className="text-center py-12">
-                  <FolderTree className="w-12 h-12 text-[#C9C6D6] mx-auto mb-3" />
-                  <p className="text-[#C9C6D6]">No categories yet.</p>
+                  <FolderTree className="w-12 h-12 text-[#2a2521] mx-auto mb-3" />
+                  <p className="text-[#2a2521]">No categories yet.</p>
                 </td>
               </tr>
             ) : (
               categories.map((cat) => (
-                <tr key={cat.id} className="hover:bg-[#1D2244]/50 transition-colors">
+                <tr key={cat.id} className="hover:bg-[#fbf8f1]/50 transition-colors">
                   <td className="px-6 py-4">
                     <div className="flex items-center gap-2">
                       {cat.parent && (
-                        <ChevronRight className="w-3 h-3 text-[#C9C6D6] shrink-0" />
+                        <ChevronRight className="w-3 h-3 text-[#2a2521] shrink-0" />
                       )}
-                      <span className="text-[#C9C6D6] font-medium">{cat.name}</span>
+                      <span className="text-[#2a2521] font-medium">{cat.name}</span>
                       {cat.children.length > 0 && (
-                        <span className="text-xs text-[#C9C6D6]">
+                        <span className="text-xs text-[#2a2521]">
                           ({cat.children.length} sub)
                         </span>
                       )}
                     </div>
                   </td>
-                  <td className="px-6 py-4 text-[#C9C6D6] text-sm">
+                  <td className="px-6 py-4 text-[#2a2521] text-sm">
                     {cat.slug}
                   </td>
-                  <td className="px-6 py-4 text-[#C9C6D6] text-sm">
+                  <td className="px-6 py-4 text-[#2a2521] text-sm">
                     {cat.parent?.name || "—"}
                   </td>
-                  <td className="px-6 py-4 text-[#C9C6D6] text-sm">
+                  <td className="px-6 py-4 text-[#2a2521] text-sm">
                     {cat._count.products}
                   </td>
                   <td className="px-6 py-4">
                     <span
                       className={`text-xs px-2 py-1 rounded-full ${
                         cat.isActive
-                          ? "bg-[#C8FF1F]/10 text-[#C8FF1F]"
-                          : "bg-red-400/10 text-red-400"
+                          ? "bg-[#9c4a2f]/10 text-[#9c4a2f]"
+                          : "bg-red-400/10 text-red-700"
                       }`}
                     >
                       {cat.isActive ? "Active" : "Inactive"}
@@ -140,13 +140,13 @@ export default function CategoriesPage() {
                     <div className="flex items-center justify-end gap-2">
                       <Link
                         href={`/admin/categories/${cat.id}/edit`}
-                        className="text-[#C9C6D6] hover:text-[#C9C6D6] p-1.5 rounded-lg hover:bg-[#101329] transition-colors"
+                        className="text-[#2a2521] hover:text-[#2a2521] p-1.5 rounded-lg hover:bg-[#f3ede3] transition-colors"
                       >
                         <Pencil className="w-4 h-4" />
                       </Link>
                       <button
                         onClick={() => deleteCategory(cat.id)}
-                        className="text-[#C9C6D6] hover:text-red-400 p-1.5 rounded-lg hover:bg-[#101329] transition-colors"
+                        className="text-[#2a2521] hover:text-red-700 p-1.5 rounded-lg hover:bg-[#f3ede3] transition-colors"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>

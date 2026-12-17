@@ -1,5 +1,6 @@
 "use client";
 
+import ProductStars from "@/components/shop/ProductStars";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Eye, Heart, ShoppingCart, Star } from "lucide-react";
@@ -227,14 +228,7 @@ export default function ProductCard({ product }: { product: Product }) {
           </h3>
 
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1.5 min-h-[18px]">
-            {Boolean(product._count?.reviews && product._count.reviews > 0) && (
-              <div className="flex items-center gap-1">
-                <Star className="w-3.5 h-3.5 text-[#C8FF1F] fill-current" strokeWidth={1.5} />
-                <span className="text-[#C9C6D6] text-xs tabular-nums">
-                  {product._count?.reviews}
-                </span>
-              </div>
-            )}
+            <ProductStars id={product.id} size={14} />
             {product.soldCount !== undefined && product.soldCount > 0 && (
               <span className="hidden md:inline text-[#9995AD] text-xs tabular-nums">
                 {product.soldCount} sold

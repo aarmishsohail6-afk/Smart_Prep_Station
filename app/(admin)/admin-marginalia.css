@@ -1,0 +1,26 @@
+/* Marginalia look for the admin panel (same tokens as the storefront) */
+.admin-mz { color: #2a2521; color-scheme: light; font-family: var(--font-inter), system-ui, sans-serif; }
+.admin-mz :is(h1, h2, h3) { font-family: var(--font-newsreader), Georgia, serif; font-weight: 400; letter-spacing: -0.02em; }
+.admin-mz h1 { font-size: clamp(30px, 3.2vw, 42px); line-height: 1.05; }
+.admin-mz h2 { font-size: 22px; }
+.admin-mz main .rounded-2xl { border-radius: 26px; box-shadow: 0 24px 50px -34px rgba(70, 48, 25, 0.4); }
+.admin-mz main :is(button, a)[class*="bg-[#2a2521]"] { border-radius: 999px; }
+.admin-mz :is(input:not([type="checkbox"], [type="radio"]), select, textarea) { border-radius: 14px; }
+.admin-mz :is(input, select, textarea):focus { outline: 0; border-color: #9c4a2f; }
+.admin-mz :is(input, textarea)::placeholder { color: #7b7166; }
+.admin-mz :is(button, a):focus-visible { outline: 2px solid #9c4a2f; outline-offset: 2px; }
+.admin-mz th { font-size: 11px; letter-spacing: 0.14em; color: #7b7166; }
+
+/* Sidebar links: same type and colours as the landing page nav */
+.admin-mz aside a { font-size: 15px; color: #7b7166; }
+.admin-mz aside a:hover, .admin-mz aside a[class*="text-[#9c4a2f]"] { color: #2a2521; }
+
+/* Scrollbar copied from the landing page (bookshop.css) */
+html:has(.admin-mz) { scrollbar-color: #c9b598 #f3ede3; scrollbar-width: auto; }
+.admin-mz * { scrollbar-color: #c9b598 transparent; scrollbar-width: thin; }
+@supports not (scrollbar-color: auto) {
+  html:has(.admin-mz)::-webkit-scrollbar { width: 12px; }
+  html:has(.admin-mz)::-webkit-scrollbar-track { background: #f3ede3; }
+  html:has(.admin-mz)::-webkit-scrollbar-thumb { background: #c9b598; border-radius: 8px; border: 3px solid #f3ede3; }
+  html:has(.admin-mz)::-webkit-scrollbar-thumb:hover { background: #b9a68a; }
+}

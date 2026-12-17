@@ -278,8 +278,8 @@ export default function EditProductClient({ productId }: { productId: string }) 
     return (
       <div className="flex items-center justify-center min-h-[400px]">
         <div className="flex flex-col items-center gap-3">
-          <Loader2 className="w-8 h-8 text-[#C8FF1F] animate-spin" />
-          <p className="text-[#C9C6D6] text-sm">Loading product...</p>
+          <Loader2 className="w-8 h-8 text-[#9c4a2f] animate-spin" />
+          <p className="text-[#2a2521] text-sm">Loading product...</p>
         </div>
       </div>
     );
@@ -288,10 +288,10 @@ export default function EditProductClient({ productId }: { productId: string }) 
   if (loadError) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[400px] gap-4">
-        <p className="text-red-400">{loadError}</p>
+        <p className="text-red-700">{loadError}</p>
         <button
           onClick={() => router.push("/admin/products")}
-          className="text-[#C9C6D6] hover:text-[#C9C6D6] text-sm underline"
+          className="text-[#2a2521] hover:text-[#2a2521] text-sm underline"
         >
           Back to Products
         </button>
@@ -303,8 +303,8 @@ export default function EditProductClient({ productId }: { productId: string }) 
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-[#C9C6D6]">Edit Product</h1>
-          <p className="text-[#C9C6D6] text-sm mt-0.5 truncate max-w-md">
+          <h1 className="text-2xl font-bold text-[#2a2521]">Edit Product</h1>
+          <p className="text-[#2a2521] text-sm mt-0.5 truncate max-w-md">
             {data.name || "Untitled"}
           </p>
         </div>
@@ -312,12 +312,12 @@ export default function EditProductClient({ productId }: { productId: string }) 
 
       {error && (
         <div className="p-3 bg-red-500/10 border border-red-500/20 rounded-lg">
-          <p className="text-red-400 text-sm">{error}</p>
+          <p className="text-red-700 text-sm">{error}</p>
         </div>
       )}
 
       {/* Tabs */}
-      <div className="flex gap-1 bg-[#1D2244] border border-[rgba(201,198,214,0.14)] rounded-xl p-1 overflow-x-auto">
+      <div className="flex gap-1 bg-[#fbf8f1] border border-[rgba(42,37,33,0.14)] rounded-xl p-1 overflow-x-auto">
         {tabs.map((tab) => (
           <button
             key={tab.id}
@@ -325,8 +325,8 @@ export default function EditProductClient({ productId }: { productId: string }) 
             onClick={() => setTab(tab.id)}
             className={`flex-1 min-w-fit px-4 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${
               activeTab === tab.id
-                ? "bg-[#C8FF1F] text-[#161A35]"
-                : "text-[#C9C6D6] hover:text-[#C9C6D6]"
+                ? "bg-[#2a2521] text-[#f3ede3]"
+                : "text-[#2a2521] hover:text-[#2a2521]"
             }`}
           >
             {tab.label}
@@ -335,7 +335,7 @@ export default function EditProductClient({ productId }: { productId: string }) 
       </div>
 
       {/* Tab Content */}
-      <div className="bg-[#1D2244] border border-[rgba(201,198,214,0.14)] rounded-2xl p-6">
+      <div className="bg-[#fbf8f1] border border-[rgba(42,37,33,0.14)] rounded-2xl p-6">
         {activeTab === 0 && <BasicInfoTab />}
         {activeTab === 1 && <PricingTab />}
         {activeTab === 2 && <MediaTab />}
@@ -345,11 +345,11 @@ export default function EditProductClient({ productId }: { productId: string }) 
       </div>
 
       {/* Sticky Bottom Bar */}
-      <div className="sticky bottom-0 -mx-5 px-5 md:-mx-6 md:px-6 bg-[#161A35]/90 backdrop-blur-md border-t border-[rgba(201,198,214,0.14)] py-4 flex items-center justify-between gap-4 z-10">
+      <div className="sticky bottom-0 -mx-5 px-5 md:-mx-6 md:px-6 bg-[#f3ede3]/90 backdrop-blur-md border-t border-[rgba(42,37,33,0.14)] py-4 flex items-center justify-between gap-4 z-10">
         <button
           type="button"
           onClick={() => router.push("/admin/products")}
-          className="flex items-center gap-1.5 text-[#C9C6D6] hover:text-[#C9C6D6] text-sm transition-colors"
+          className="flex items-center gap-1.5 text-[#2a2521] hover:text-[#2a2521] text-sm transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
           Back to Products
@@ -358,7 +358,7 @@ export default function EditProductClient({ productId }: { productId: string }) 
           type="button"
           onClick={saveProduct}
           disabled={isSaving}
-          className="flex items-center gap-2 bg-[#C8FF1F] hover:bg-[#B4EA10] disabled:opacity-50 text-[#161A35] font-bold py-2.5 px-6 rounded-lg text-sm transition-colors"
+          className="flex items-center gap-2 bg-[#2a2521] hover:bg-[#453d36] disabled:opacity-50 text-[#f3ede3] font-bold py-2.5 px-6 rounded-lg text-sm transition-colors"
         >
           {isSaving ? (
             <Loader2 className="w-4 h-4 animate-spin" />

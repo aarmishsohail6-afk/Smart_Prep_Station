@@ -106,7 +106,7 @@ export default function SettingsPage() {
   if (isLoading) {
     return (
       <div className="flex items-center justify-center h-64">
-        <Loader2 className="w-8 h-8 text-[#C8FF1F] animate-spin" />
+        <Loader2 className="w-8 h-8 text-[#9c4a2f] animate-spin" />
       </div>
     );
   }
@@ -114,11 +114,11 @@ export default function SettingsPage() {
   return (
     <div className="space-y-6 max-w-4xl">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-[#C9C6D6]">Settings</h1>
+        <h1 className="text-2xl font-bold text-[#2a2521]">Settings</h1>
         <button
           onClick={save}
           disabled={isSaving}
-          className="flex items-center gap-2 bg-[#C8FF1F] hover:bg-[#B4EA10] disabled:opacity-50 text-[#161A35] font-bold py-2.5 px-5 rounded-lg text-sm transition-colors"
+          className="flex items-center gap-2 bg-[#2a2521] hover:bg-[#453d36] disabled:opacity-50 text-[#f3ede3] font-bold py-2.5 px-5 rounded-lg text-sm transition-colors"
         >
           {isSaving ? (
             <Loader2 className="w-4 h-4 animate-spin" />
@@ -130,9 +130,9 @@ export default function SettingsPage() {
       </div>
 
       {savedMessage && (
-        <div className="flex items-center gap-2 p-3 bg-[#C8FF1F]/10 border border-[#C8FF1F]/20 rounded-xl">
-          <CheckCircle2 className="w-4 h-4 text-[#C8FF1F]" />
-          <p className="text-[#C8FF1F] text-sm">{savedMessage}</p>
+        <div className="flex items-center gap-2 p-3 bg-[#9c4a2f]/10 border border-[#9c4a2f]/20 rounded-xl">
+          <CheckCircle2 className="w-4 h-4 text-[#9c4a2f]" />
+          <p className="text-[#9c4a2f] text-sm">{savedMessage}</p>
         </div>
       )}
 
@@ -144,8 +144,8 @@ export default function SettingsPage() {
             onClick={() => setActiveTab(key)}
             className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-medium transition-colors ${
               activeTab === key
-                ? "bg-[#C8FF1F] text-[#161A35]"
-                : "bg-[#1D2244] border border-[rgba(201,198,214,0.14)] text-[#C9C6D6] hover:text-[#C9C6D6]"
+                ? "bg-[#2a2521] text-[#f3ede3]"
+                : "bg-[#fbf8f1] border border-[rgba(42,37,33,0.14)] text-[#2a2521] hover:text-[#2a2521]"
             }`}
           >
             <Icon className="w-4 h-4" />
@@ -155,10 +155,10 @@ export default function SettingsPage() {
       </div>
 
       {/* Tab Content */}
-      <div className="bg-[#1D2244] border border-[rgba(201,198,214,0.14)] rounded-2xl p-6 space-y-5">
+      <div className="bg-[#fbf8f1] border border-[rgba(42,37,33,0.14)] rounded-2xl p-6 space-y-5">
         {activeTab === "general" && (
           <>
-            <h2 className="text-[#C9C6D6] font-bold">General Settings</h2>
+            <h2 className="text-[#2a2521] font-bold">General Settings</h2>
             <Field
               label="Site Name"
               value={general.siteName}
@@ -196,27 +196,27 @@ export default function SettingsPage() {
 
         {activeTab === "homepage" && (
           <>
-            <h2 className="text-[#C9C6D6] font-bold">Homepage Settings</h2>
+            <h2 className="text-[#2a2521] font-bold">Homepage Settings</h2>
             <Field
               label="Announcement Bar Text"
               value={homepage.announcementText}
               onChange={(v) => setHomepage({ ...homepage, announcementText: v })}
             />
             <div>
-              <label className="block text-sm font-medium text-[#C9C6D6] mb-1.5">
+              <label className="block text-sm font-medium text-[#2a2521] mb-1.5">
                 Hero Banners
               </label>
-              <p className="text-[#C9C6D6] text-xs mb-2">
+              <p className="text-[#2a2521] text-xs mb-2">
                 Hero banners are managed via the admin banner editor. Use
                 the Settings {">"} Homepage {">"} Hero section in the store
                 front or via the site settings API.
               </p>
               {homepage.heroBanners.length > 0 ? (
-                <p className="text-[#C9C6D6] text-sm">
+                <p className="text-[#2a2521] text-sm">
                   {homepage.heroBanners.length} banner(s) configured
                 </p>
               ) : (
-                <p className="text-[#C9C6D6] text-sm">No banners configured yet</p>
+                <p className="text-[#2a2521] text-sm">No banners configured yet</p>
               )}
             </div>
           </>
@@ -224,7 +224,7 @@ export default function SettingsPage() {
 
         {activeTab === "shipping" && (
           <>
-            <h2 className="text-[#C9C6D6] font-bold">Shipping Settings</h2>
+            <h2 className="text-[#2a2521] font-bold">Shipping Settings</h2>
             <NumberField
               label="Default Shipping Cost (PKR)"
               value={shipping.defaultShippingCost}
@@ -251,9 +251,9 @@ export default function SettingsPage() {
 
         {activeTab === "email" && (
           <>
-            <h2 className="text-[#C9C6D6] font-bold">Email Settings</h2>
-            <div className="p-3 bg-[#C8FF1F]/10 border border-[#C8FF1F]/20 rounded-xl">
-              <p className="text-[#C8FF1F] text-sm">
+            <h2 className="text-[#2a2521] font-bold">Email Settings</h2>
+            <div className="p-3 bg-[#9c4a2f]/10 border border-[#9c4a2f]/20 rounded-xl">
+              <p className="text-[#9c4a2f] text-sm">
                 Email credentials are stored in your <code className="font-mono">.env</code> file
                 for security. Update <code className="font-mono">GMAIL_USER</code> and{" "}
                 <code className="font-mono">GMAIL_APP_PASSWORD</code> directly in your .env file.
@@ -276,7 +276,7 @@ export default function SettingsPage() {
 
         {activeTab === "seo" && (
           <>
-            <h2 className="text-[#C9C6D6] font-bold">SEO Settings</h2>
+            <h2 className="text-[#2a2521] font-bold">SEO Settings</h2>
             <Field
               label="Default Meta Title"
               value={seo.metaTitle}
@@ -313,12 +313,12 @@ function Field({
 }) {
   return (
     <div>
-      <label className="block text-sm font-medium text-[#C9C6D6] mb-1.5">{label}</label>
+      <label className="block text-sm font-medium text-[#2a2521] mb-1.5">{label}</label>
       <input
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        className="w-full bg-[#1D2244] border border-[rgba(201,198,214,0.14)] rounded-lg px-4 py-2.5 text-[#C9C6D6] placeholder-[#9995AD]/50 text-sm focus:outline-none focus:border-[#C8FF1F] transition-colors"
+        className="w-full bg-[#fbf8f1] border border-[rgba(42,37,33,0.14)] rounded-lg px-4 py-2.5 text-[#2a2521] placeholder-[#7b7166]/50 text-sm focus:outline-none focus:border-[#9c4a2f] transition-colors"
       />
     </div>
   );
@@ -335,12 +335,12 @@ function NumberField({
 }) {
   return (
     <div>
-      <label className="block text-sm font-medium text-[#C9C6D6] mb-1.5">{label}</label>
+      <label className="block text-sm font-medium text-[#2a2521] mb-1.5">{label}</label>
       <input
         type="number"
         value={value}
         onChange={(e) => onChange(parseFloat(e.target.value) || 0)}
-        className="w-full bg-[#1D2244] border border-[rgba(201,198,214,0.14)] rounded-lg px-4 py-2.5 text-[#C9C6D6] text-sm focus:outline-none focus:border-[#C8FF1F] transition-colors"
+        className="w-full bg-[#fbf8f1] border border-[rgba(42,37,33,0.14)] rounded-lg px-4 py-2.5 text-[#2a2521] text-sm focus:outline-none focus:border-[#9c4a2f] transition-colors"
       />
     </div>
   );
@@ -357,12 +357,12 @@ function TextareaField({
 }) {
   return (
     <div>
-      <label className="block text-sm font-medium text-[#C9C6D6] mb-1.5">{label}</label>
+      <label className="block text-sm font-medium text-[#2a2521] mb-1.5">{label}</label>
       <textarea
         value={value}
         onChange={(e) => onChange(e.target.value)}
         rows={3}
-        className="w-full bg-[#1D2244] border border-[rgba(201,198,214,0.14)] rounded-lg px-4 py-2.5 text-[#C9C6D6] text-sm focus:outline-none focus:border-[#C8FF1F] transition-colors resize-none"
+        className="w-full bg-[#fbf8f1] border border-[rgba(42,37,33,0.14)] rounded-lg px-4 py-2.5 text-[#2a2521] text-sm focus:outline-none focus:border-[#9c4a2f] transition-colors resize-none"
       />
     </div>
   );

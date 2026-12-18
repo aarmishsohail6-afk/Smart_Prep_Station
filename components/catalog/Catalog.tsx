@@ -77,15 +77,21 @@ export default function Catalog() {
     return () => { document.removeEventListener("mousedown", down); document.removeEventListener("keydown", key); };
   }, [sortOpen]);
 
+  useEffect(() => setQ(search), [search]);
+
   useEffect(() => {
     const t = setTimeout(() => q !== search && setParam({ search: q }), 380);
     return () => clearTimeout(t);
   }, [q]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // ?open=<slug> (from search) opens that product's book, also when already on this page.
+  // The parameter is then removed, so searching for the same product again reopens it.
+  const openSlug = sp.get("open");
   useEffect(() => {
-    const s = sp.get("open");
-    if (s) setOpen({ slug: s, title: "" });
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+    if (!openSlug) return;
+    setOpen({ slug: openSlug, title: "" });
+    setParam({ open: "", page: sp.get("page") || "" });
+  }, [openSlug]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <div className="cg-root">

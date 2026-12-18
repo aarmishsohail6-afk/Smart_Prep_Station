@@ -1,3 +1,1 @@
-Apply: unzip into the root of Smart_Prep_Station, overwriting files (paths are preserved).
-Then DELETE this folder (no longer used):  app/(shop)/order-confirmation
-Replay page: open replay/order-confirmation-replay.html in Chrome (R = replay).
+Unzip over the project root, keep folder paths, then restart npm run dev. No files need deleting.

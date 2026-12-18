@@ -6,6 +6,7 @@ import { X, ShoppingBag, Check, Star, Minus, Plus } from "lucide-react";
 import { useCartStore } from "@/store/cart";
 import { flyToBag } from "@/lib/flyToBag";
 import BookSpin from "./BookSpin";
+import { coverOf, modelOf } from "./modelViewer";
 import type { BookOrigin } from "@/components/shop/bookScene";
 import "./catalog.css";
 
@@ -131,6 +132,9 @@ export default function ProductBook({ slug, title, cover, model, origin, onClose
   }, []);
 
   // ---- close: cover shuts, then the book flies back into its empty slot, then it is un-hidden
+  // Opened from search there is no tile to borrow from: take the model and cover from the loaded product.
+  const bookModel = model ?? (p ? modelOf({ slug, media: p.media }) : undefined);
+  const bookCover = cover ?? (p ? coverOf({ slug, media: p.media }) : undefined);
   const poster = (p?.media.find((m) => m.type === "IMAGE")?.url) || cover || "";
   const requestClose = useCallback(
     (bagLand?: () => void) => {
@@ -299,7 +303,7 @@ export default function ProductBook({ slug, title, cover, model, origin, onClose
             ) : (
               <>
                 {!desk && showSpin && (
-                  <div className="cb-spinbox on"><BookSpin model={model} cover={cover} alt={p.name} /></div>
+                  <div className="cb-spinbox on"><BookSpin model={bookModel} cover={bookCover} alt={p.name} /></div>
                 )}
                 <div className="cb-up" style={up(0.45)}>
                   {p.category?.name && <p className="cb-eyebrow">{p.category.name}</p>}
@@ -369,7 +373,7 @@ export default function ProductBook({ slug, title, cover, model, origin, onClose
             </div>
             <div className="cb-inside">
               <div className={"cb-spinbox" + (showSpin ? " on" : "")}>
-                {desk && showSpin && <BookSpin model={model} cover={cover} alt={p?.name || title} />}
+                {desk && showSpin && p && <BookSpin model={bookModel} cover={bookCover} alt={p.name} />}
               </div>
               {lines.length > 0 && (
                 <>

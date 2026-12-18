@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { buildProductMetadata } from "@/lib/seo";
 
@@ -34,7 +35,7 @@ export async function generateMetadata({
   });
 
   if (!product) {
-    return { title: "Product Not Found | SmartPrep Station" };
+    return { title: "No Product Found", robots: { index: false } };
   }
 
   // Find first image media (skip videos for og:image)
@@ -55,6 +56,18 @@ export async function generateMetadata({
   });
 }
 
-export default function ProductLayout({ children }: { children: React.ReactNode }) {
+export default async function ProductLayout({
+  children,
+  params,
+}: {
+  children: React.ReactNode;
+  params: { slug: string };
+}) {
+  const product = await prisma.product.findUnique({
+    where: { slug: params.slug },
+    select: { isActive: true },
+  });
+  if (!product?.isActive) notFound();
+
   return <>{children}</>;
 }

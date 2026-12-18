@@ -175,7 +175,7 @@ export default function SearchModal() {
               {results.map((result, i) => (
                 <Link
                   key={result.id}
-                  href={`/products/${result.slug}`}
+                  href={`/products?open=${encodeURIComponent(result.slug)}`}
                   onClick={() => handleResultClick(result)}
                   className="sm-row"
                   style={{ "--i": i } as React.CSSProperties}
@@ -196,7 +196,15 @@ export default function SearchModal() {
                 </Link>
               ))}
               {hasQuery && (
-                <button type="button" className="sm-all" onClick={handleSearch}>
+                <button
+                  type="button"
+                  className="sm-all"
+                  onClick={() => {
+                    saveRecentSearch(query.trim());
+                    closeSearch();
+                    router.push(`/products?search=${encodeURIComponent(query.trim())}`);
+                  }}
+                >
                   <Search size={15} />
                   See all results for &ldquo;{query}&rdquo;
                 </button>

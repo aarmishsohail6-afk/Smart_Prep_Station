@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { buildCategoryMetadata } from "@/lib/seo";
 
@@ -27,7 +28,7 @@ export async function generateMetadata({
   });
 
   if (!category) {
-    return { title: "Category Not Found | SPS" };
+    return { title: "Page Not Found", robots: { index: false } };
   }
 
   return buildCategoryMetadata({
@@ -39,10 +40,19 @@ export async function generateMetadata({
 }
 
 // ✅ Required: layout must export a default component
-export default function CategoryLayout({
+export default async function CategoryLayout({
   children,
+  params,
 }: {
   children: React.ReactNode;
+  params: { category: string };
 }) {
+  // Unknown addresses such as /abc land on this route: show the 404 page, not an empty category.
+  const category = await prisma.category.findUnique({
+    where: { slug: params.category },
+    select: { isActive: true },
+  });
+  if (!category?.isActive) notFound();
+
   return <>{children}</>;
 }

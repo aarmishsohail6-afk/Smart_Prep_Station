@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Loader2, LocateFixed, MapPin, Search, X } from "lucide-react";
+import { Loader2, MapPin, Search, X } from "lucide-react";
+import { isCoordinateText } from "@/lib/mapLinks";
 import { reportKeyFailure, useGoogleMaps } from "@/lib/googleMapsProvider";
 
 export interface PickedLocation {
@@ -58,7 +59,16 @@ export default function MapLocationPicker({
     try {
       const g = new (window as any).google.maps.Geocoder();
       const res = await g.geocode({ location: { lat, lng } });
-      return res?.results?.[0]?.formatted_address ?? "";
+      const results: any[] = res?.results ?? [];
+      // Prefer a real street/building address; never use a plus code.
+      const isPlus = (r: any) =>
+        r.types?.includes("plus_code") || /^[A-Z0-9]{4}\+[A-Z0-9]{2,}/i.test(r.formatted_address ?? "");
+      const good = results.filter((r) => !isPlus(r));
+      const best =
+        good.find((r) => r.types?.some((t: string) => ["street_address", "premise", "subpremise"].includes(t))) ||
+        good.find((r) => r.types?.some((t: string) => ["route", "establishment", "point_of_interest"].includes(t))) ||
+        good[0];
+      return (best?.formatted_address as string) ?? "";
     } catch (e) {
       reportKeyFailure(e);
       return "";
@@ -70,12 +80,20 @@ export default function MapLocationPicker({
     markerRef.current?.setMap(mapRef.current);
     mapRef.current?.panTo({ lat, lng });
     const address = knownAddress || (await reverseGeocode(lat, lng));
-    onChangeRef.current({
-      latitude: lat,
-      longitude: lng,
-      mapAddress: address || `${lat.toFixed(5)}, ${lng.toFixed(5)}`,
-    });
-    if (address) onAddrRef.current?.(address);
+    if (!address || isCoordinateText(address)) {
+      // No readable address for this spot: don't accept it (we only store text).
+      const prev = valueRef.current;
+      if (prev) {
+        markerRef.current?.setPosition({ lat: prev.latitude, lng: prev.longitude });
+      } else {
+        markerRef.current?.setMap(null);
+      }
+      setMsg("Couldn't find an address for that spot — try a nearby point or search for it.");
+      return;
+    }
+    setMsg("");
+    onChangeRef.current({ latitude: lat, longitude: lng, mapAddress: address });
+    onAddrRef.current?.(address);
   }
 
   // Build (or rebuild after a key switch) the map.
@@ -178,27 +196,6 @@ export default function MapLocationPicker({
     }
   }
 
-  function useMyLocation() {
-    if (!navigator.geolocation) {
-      setMsg("Location isn't available on this device.");
-      return;
-    }
-    setBusy(true);
-    setMsg("");
-    navigator.geolocation.getCurrentPosition(
-      async (pos) => {
-        mapRef.current?.setZoom(17);
-        await setPin(pos.coords.latitude, pos.coords.longitude);
-        setBusy(false);
-      },
-      () => {
-        setBusy(false);
-        setMsg("Couldn't get your location — allow access or tap on the map.");
-      },
-      { enableHighAccuracy: true, timeout: 10000 }
-    );
-  }
-
   function clearPin() {
     markerRef.current?.setMap(null);
     onChange(null);
@@ -266,21 +263,12 @@ export default function MapLocationPicker({
             <Loader2 className="w-4 h-4 animate-spin" /> Loading map…
           </div>
         )}
-        {status === "google" && (
-          <button
-            type="button"
-            onClick={useMyLocation}
-            className="absolute top-2.5 right-2.5 z-10 inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-[var(--page)] border border-[var(--i15)] text-xs text-[var(--ink)] shadow-md hover:bg-[var(--paper-2)] transition-colors"
-          >
-            <LocateFixed className="w-3.5 h-3.5 text-[var(--accent)]" /> Use my location
-          </button>
-        )}
       </div>
 
       {msg && <p className="ck-err text-xs">{msg}</p>}
       {error && !value && <p className="ck-err text-xs">{error}</p>}
 
-      {value ? (
+      {value && !isCoordinateText(value.mapAddress) ? (
         <div className="ck-tag !flex !items-start !rounded-xl w-full justify-between">
           <span className="flex items-start gap-2 min-w-0">
             <MapPin className="w-3.5 h-3.5 mt-0.5 shrink-0 text-[var(--accent)]" />
@@ -298,7 +286,7 @@ export default function MapLocationPicker({
           </button>
         </div>
       ) : (
-        <p className="text-[var(--dim)] text-xs">Search, tap the map, or drag the pin to set your delivery spot.</p>
+        <p className="text-[var(--dim)] text-xs">Type your address above and select it, or tap the map to adjust the pin.</p>
       )}
     </div>
   );

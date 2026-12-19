@@ -1,5 +1,6 @@
 "use client";
 
+import { formatShippingAddress } from "@/lib/formatAddress";
 import { useEffect, useState, useRef } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
@@ -40,6 +41,7 @@ interface Order {
     address: string;
     city: string;
     country: string;
+    areaName?: string | null;
     latitude?: number | null;
     longitude?: number | null;
     mapAddress?: string | null;
@@ -291,8 +293,7 @@ export default function OrderConfirmationPage() {
               </div>
               <p className="text-sm">{order.address?.fullName}</p>
               <p className="text-sm">
-                {order.address?.address}, {order.address?.city},{" "}
-                {order.address?.country}
+                {formatShippingAddress(order.address)}
               </p>
 {order.address?.latitude != null && order.address?.longitude != null && (
   <a href={`https://www.google.com/maps/search/?api=1&query=${order.address.latitude},${order.address.longitude}`} target="_blank" rel="noopener noreferrer" className="text-sm text-[var(--accent)] underline mt-1 inline-block">

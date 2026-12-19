@@ -1,5 +1,6 @@
 "use client";
 
+import { formatShippingAddress } from "@/lib/formatAddress";
 import { useState, useEffect } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
@@ -253,7 +254,7 @@ export default function AdminCustomerDetailPage() {
                       )}
                     </div>
                     <p className="text-[#2a2521] text-xs leading-relaxed">
-                      {addr.address}, {addr.city}, {addr.country}
+                      {formatShippingAddress(addr)}
                     </p>
                     <p className="text-[#2a2521] text-xs mt-1">{addr.phone}</p>
                   </div>

@@ -14,7 +14,7 @@ const FAQ_SECTIONS = [
         a: "We provide premium study materials specifically tailored for AKU-EB (Aga Khan University Examination Board) preparation. Our highly curated resources include detailed past papers, comprehensive notes, and complete SLOs (Student Learning Outcomes) resources.",
       },
       {
-        q: "Are these physical books or digital downloads?",
+        q: "Are these physical products or digital downloads?",
         a: "We currently provide physical, printed study materials that are shipped directly to your provided address anywhere within Pakistan.",
       },
       {

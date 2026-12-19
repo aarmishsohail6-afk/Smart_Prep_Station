@@ -85,7 +85,7 @@ export function BookshopHeader() {
           type="button"
           onClick={openSearch}
           className="icon-btn-paper"
-          aria-label="Search books and notes"
+          aria-label="Search products"
         >
           <Search className="w-5 h-5" />
         </button>

@@ -1,5 +1,6 @@
 "use client";
 
+import { formatShippingAddress } from "@/lib/formatAddress";
 import { useState } from "react";
 import { Search, Loader2, Check, MapPin } from "lucide-react";
 import { formatPrice } from "@/lib/utils";
@@ -23,6 +24,7 @@ interface OrderResult {
     address: string;
     city: string;
     country: string;
+    areaName?: string | null;
     latitude?: number | null;
     longitude?: number | null;
     mapAddress?: string | null;
@@ -192,7 +194,7 @@ export default function TrackOrderPage() {
             </p>
             <p style={{ fontSize: 14.5 }}>{order.address.fullName}</p>
             <p style={{ fontSize: 14.5, color: "var(--dim)" }}>
-              {order.address.address}, {order.address.city}, {order.address.country}
+              {formatShippingAddress(order.address)}
             </p>
 {order.address?.latitude != null && order.address?.longitude != null && (
   <a href={`https://www.google.com/maps/search/?api=1&query=${order.address.latitude},${order.address.longitude}`} target="_blank" rel="noopener noreferrer" style={{ fontSize: 14, color: "var(--accent)", textDecoration: "underline" }}>

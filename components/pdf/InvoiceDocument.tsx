@@ -234,9 +234,6 @@ export default function InvoiceDocument({
               {mapPin && (
                 <View style={{ marginTop: 6 }}>
                   <Text style={styles.labelText}>Map Location</Text>
-                  <Text style={{ fontSize: 8, color: "#6B6880", marginBottom: 2 }}>
-                    {mapPin.coords}
-                  </Text>
                   <Link src={mapPin.link} style={{ fontSize: 8, color: "#2563EB" }}>
                     Open in Google Maps
                   </Link>

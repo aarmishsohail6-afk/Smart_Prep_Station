@@ -5,7 +5,8 @@
    VITE_GOOGLE_MAPS_API_KEY, VITE_GOOGLE_MAPS_API_KEY_2 ... _8
    (next.config.mjs now exposes them to the browser.)
 3. Database (new nullable columns on order_addresses: latitude, longitude, mapAddress):
-   npx prisma migrate deploy      # or: npx prisma db push
+   npx prisma migrate deploy      # (dev: npx prisma migrate dev)  or: npx prisma db push
+   # Already ran an earlier version? Run it again: the new migration adds the "areaName" column.
    npx prisma generate
 4. Restart `npm run dev` (env + next.config changes need a restart).
 

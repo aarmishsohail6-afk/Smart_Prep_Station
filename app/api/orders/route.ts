@@ -2,6 +2,7 @@ import { NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { successResponse, errorResponse } from "@/lib/api-response";
 import { auth } from "@/lib/auth";
+import { formatShippingAddress } from "@/lib/formatAddress";
 import { createOrderSchema } from "@/lib/validations/order";
 import { generateOrderNumber, calculateOrdertotalPrice, formatPrice } from "@/lib/utils";
 import { FREE_SHIPPING_THRESHOLD, DEFAULT_SHIPPING_COST } from "@/lib/constants";
@@ -193,9 +194,10 @@ export async function POST(req: NextRequest) {
               country: shipping.country,
               city: shipping.city,
               address: shipping.address,
+              areaName: areaName || null,
               latitude: mapLocation?.latitude ?? null,
               longitude: mapLocation?.longitude ?? null,
-              mapAddress: mapLocation?.mapAddress ?? null,
+              mapAddress: mapLocation && !/^\s*-?\d+(\.\d+)?\s*,\s*-?\d+(\.\d+)?\s*$/.test(mapLocation.mapAddress) ? mapLocation.mapAddress : null,
             },
           },
           statusHistory: {
@@ -274,7 +276,7 @@ export async function POST(req: NextRequest) {
     // 6. Send confirmation email
     // Pull variantName from variantSnapshot where we stored it above.
     const addressText =
-      `${shipping.address}, ${shipping.city}, ${shipping.country}` +
+      formatShippingAddress({ address: shipping.address, areaName, city: shipping.city, country: shipping.country }) +
       (mapLocation
         ? ` (Map pin: https://www.google.com/maps/search/?api=1&query=${mapLocation.latitude},${mapLocation.longitude})`
         : "");
@@ -291,6 +293,7 @@ export async function POST(req: NextRequest) {
       })),
       address: {
         ...shipping,
+        areaName: areaName || null,
         latitude: mapLocation?.latitude ?? null,
         longitude: mapLocation?.longitude ?? null,
         mapAddress: mapLocation?.mapAddress ?? null,

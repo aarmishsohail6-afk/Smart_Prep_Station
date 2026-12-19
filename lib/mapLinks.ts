@@ -19,6 +19,11 @@ export function hasMapLocation(a?: MapLocationLike | null): a is MapLocationLike
   );
 }
 
+/** True when the text is just coordinates (e.g. "24.88570, 67.02724"), not an address. */
+export function isCoordinateText(text?: string | null): boolean {
+  return !!text && /^\s*-?\d{1,3}(\.\d+)?\s*[, ]\s*-?\d{1,3}(\.\d+)?\s*$/.test(text);
+}
+
 export function googleMapsLink(lat: number, lng: number): string {
   return `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`;
 }

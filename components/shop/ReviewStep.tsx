@@ -1,5 +1,6 @@
 "use client";
 
+import { formatShippingAddress } from "@/lib/formatAddress";
 import { useState } from "react";
 import { useSession } from "next-auth/react";
 import { useCartStore } from "@/store/cart";
@@ -92,7 +93,7 @@ export default function ReviewStep({ onBack, onOrderPlaced, onPack }: {
             placedOn: formatDate(placed),
             estimatedDelivery: formatDate(eta),
             addressName: shipping.fullName,
-            addressLine: `${shipping.address}, ${shipping.city}, ${shipping.country}`,
+            addressLine: formatShippingAddress({ address: shipping.address, areaName, city: shipping.city, country: shipping.country }),
           }
         );
       } else {
@@ -144,7 +145,7 @@ export default function ReviewStep({ onBack, onOrderPlaced, onPack }: {
         </div>
         <p className="text-[var(--ink)] text-sm">{shipping.fullName}</p>
         <p className="text-[var(--ink)] text-sm">
-          {shipping.address}, {shipping.city}, {shipping.country}
+          {formatShippingAddress({ address: shipping.address, areaName, city: shipping.city, country: shipping.country })}
         </p>
         <p className="text-[var(--ink)] text-sm">{shipping.phone}</p>
       </div>

@@ -78,7 +78,7 @@ export default function BookStage({ items, mode, labels, tips, onPick, getProgre
           <span className="bs-tip-m">{t.meta}</span>
         </div>
       )}
-      {failed && <p className="bs-fail">3D books are unavailable in this browser.</p>}
+      {failed && <p className="bs-fail">3D models are unavailable in this browser.</p>}
       {mode === "shelf" &&
         labels?.map((l, i) => (
           <button

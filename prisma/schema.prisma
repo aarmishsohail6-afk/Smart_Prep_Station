@@ -299,6 +299,7 @@ model OrderAddress {
   city       String
   address    String
   postalCode String?
+  areaName   String?
   // Optional precise delivery pin chosen on the map at checkout
   latitude   Float?
   longitude  Float?

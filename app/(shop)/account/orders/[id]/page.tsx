@@ -1,5 +1,6 @@
 "use client";
 
+import { formatShippingAddress } from "@/lib/formatAddress";
 import { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
@@ -48,6 +49,7 @@ interface Order {
     address: string;
     city: string;
     country: string;
+    areaName?: string | null;
     latitude?: number | null;
     longitude?: number | null;
     mapAddress?: string | null;
@@ -241,7 +243,7 @@ export default function OrderDetailPage() {
               <p className="acct-sub">Delivering to</p>
               <p className="nm serif">{order.address.fullName}</p>
               <p>
-                {order.address.address}, {order.address.city}, {order.address.country}
+                {formatShippingAddress(order.address)}
               </p>
               <p>{order.address.phone}</p>
 {order.address?.latitude != null && order.address?.longitude != null && (

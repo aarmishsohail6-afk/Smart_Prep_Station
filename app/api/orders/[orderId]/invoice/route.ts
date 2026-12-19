@@ -3,6 +3,7 @@ import { renderToBuffer } from "@react-pdf/renderer";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
 import { hasMapLocation, googleMapsLink, formatCoords } from "@/lib/mapLinks";
+import { formatShippingAddress } from "@/lib/formatAddress";
 import InvoiceDocument from "@/components/pdf/InvoiceDocument";
 
 export async function GET(
@@ -36,7 +37,7 @@ export async function GET(
     const customerPhone = order.guestPhone || order.address?.phone || "";
 
     const addressText = order.address
-      ? `${order.address.address}, ${order.address.city}, ${order.address.country}`
+      ? formatShippingAddress(order.address as any)
       : "N/A";
 
     const pin = hasMapLocation(order.address as any)

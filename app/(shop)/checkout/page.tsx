@@ -90,7 +90,7 @@ export default function CheckoutPage() {
           <h1 className="sp-h1">
             Complete your <em>checkout</em>.
           </h1>
-          <p className="sp-lead">A few short steps and your books are on their way.</p>
+          <p className="sp-lead">A few short steps and your products are on their way.</p>
         </header>
 
         <CheckoutProgress currentStep={currentStep} />

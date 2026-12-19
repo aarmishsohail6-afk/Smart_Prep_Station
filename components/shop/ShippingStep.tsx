@@ -5,7 +5,9 @@ import { useSession } from "next-auth/react";
 import { useCheckoutStore } from "@/store/checkout";
 import { checkoutShippingSchema } from "@/lib/validations/order";
 import MapLocationPicker from "@/components/shop/MapLocationPicker";
+import { isCoordinateText } from "@/lib/mapLinks";
 import { useGoogleMaps } from "@/lib/googleMapsProvider";
+import { formatShippingAddress } from "@/lib/formatAddress";
 import { MapPin, Phone, User, Check, Plus, Loader2, Package } from "lucide-react";
 
 
@@ -310,7 +312,7 @@ export default function ShippingStep({
     }
 
     const usingMap = mapsStatus !== "unavailable";
-    if (usingMap && !mapLocation) {
+    if (usingMap && (!mapLocation || isCoordinateText(mapLocation.mapAddress))) {
       setMapError("Please pin your delivery location on the map");
       return;
     }
@@ -473,7 +475,7 @@ export default function ShippingStep({
           </div>
           <p className="text-[var(--ink)] text-sm">{shipping.fullName}</p>
           <p className="text-[var(--ink)] text-sm">
-            {shipping.address}, {shipping.city}, {shipping.country}
+            {formatShippingAddress({ address: shipping.address, areaName, city: shipping.city, country: shipping.country })}
           </p>
           <p className="text-[var(--dim)] text-sm mt-1">{shipping.phone}</p>
           {areaName && deliveryFee > 0 && (
@@ -564,7 +566,7 @@ export default function ShippingStep({
                       )}
                     </div>
                     <p className="text-[var(--ink)] text-xs leading-relaxed">
-                      {addr.address}, {addr.city}, {addr.country}
+                      {formatShippingAddress(addr)}
                     </p>
                     <p className="text-[var(--dim)] text-xs mt-1">{addr.phone}</p>
                   </button>

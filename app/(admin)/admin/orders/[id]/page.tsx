@@ -17,6 +17,7 @@ import {
   Download,
 } from "lucide-react";
 import { formatPrice, formatDate } from "@/lib/utils";
+import { formatShippingAddress } from "@/lib/formatAddress";
 
 const STATUS_OPTIONS = [
   "PENDING",
@@ -70,6 +71,7 @@ interface OrderDetail {
     address: string;
     city: string;
     country: string;
+    areaName?: string | null;
     latitude?: number | null;
     longitude?: number | null;
     mapAddress?: string | null;
@@ -268,8 +270,7 @@ export default function AdminOrderDetailPage() {
             </div>
             <p className="text-[#2a2521] text-sm">{order.address.fullName}</p>
             <p className="text-[#2a2521] text-sm">
-              {order.address.address}, {order.address.city},{" "}
-              {order.address.country}
+              {formatShippingAddress(order.address)}
             </p>
             <p className="text-[#2a2521] text-sm">{order.address.phone}</p>
 {order.address?.latitude != null && order.address?.longitude != null && (

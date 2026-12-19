@@ -88,7 +88,7 @@ export default function BookshopCartDrawer() {
               <ShoppingBag strokeWidth={1.4} />
             </div>
             <p className="serif">Your bag is empty.</p>
-            <span className="bd-empty-sub">Books you add will be stacked here, ready for checkout.</span>
+            <span className="bd-empty-sub">Products you add will be stacked here, ready for checkout.</span>
             <Link href="/products" className="bd-empty-cta" onClick={close}>
               Browse products <ArrowRight size={16} />
             </Link>

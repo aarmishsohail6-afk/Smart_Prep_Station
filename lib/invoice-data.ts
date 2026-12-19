@@ -1,9 +1,20 @@
 import type { InvoiceProps } from "@/components/pdf/InvoiceDocument";
+import { hasMapLocation, googleMapsLink, formatCoords } from "@/lib/mapLinks";
+import { formatShippingAddress } from "@/lib/formatAddress";
 
 /** Order (with items, address, user included) -> data for the invoice PDF. */
 export function orderToInvoice(order: any): InvoiceProps {
   const addr = order.address;
   const isCOD = order.paymentMethod === "CASH_ON_DELIVERY";
+
+  const mapPin = hasMapLocation(addr)
+    ? {
+        address: addr.mapAddress ?? "",
+        coords: formatCoords(addr.latitude, addr.longitude),
+        link: googleMapsLink(addr.latitude, addr.longitude),
+      }
+    : null;
+
   return {
     orderNumber: order.orderNumber,
     orderDate: new Date(order.createdAt).toLocaleDateString("en-PK", {
@@ -14,10 +25,9 @@ export function orderToInvoice(order: any): InvoiceProps {
     customerName: addr?.fullName || order.user?.name || order.guestName || "Customer",
     customerEmail: order.user?.email || order.guestEmail || "",
     customerPhone: addr?.phone || order.guestPhone || "",
-    shippingAddress: addr
-      ? [addr.address, addr.city, addr.postalCode].filter(Boolean).join(", ") + "."
-      : "N/A",
+    shippingAddress: addr ? formatShippingAddress(addr) : "N/A",
     city: addr?.city || "",
+    mapPin,
     paymentMethod: isCOD ? "Cash on Delivery" : String(order.paymentMethod).replace(/_/g, " "),
     isCOD,
     paymentStatus: order.paymentStatus,

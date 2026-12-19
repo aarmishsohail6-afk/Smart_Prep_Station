@@ -2,9 +2,8 @@ import { NextRequest } from "next/server";
 import { renderToBuffer } from "@react-pdf/renderer";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
-import { hasMapLocation, googleMapsLink, formatCoords } from "@/lib/mapLinks";
-import { formatShippingAddress } from "@/lib/formatAddress";
-import InvoiceDocument from "@/components/pdf/InvoiceDocument";
+import InvoiceDocument, { buildInvoiceAssets } from "@/components/pdf/InvoiceDocument";
+import { orderToInvoice } from "@/lib/invoice-data";
 
 export async function GET(
   req: NextRequest,
@@ -27,61 +26,22 @@ export async function GET(
     }
 
     const isAdmin = (session?.user as any)?.role === "ADMIN";
-    
+
     if (order.userId && session?.user?.id !== order.userId && !isAdmin) {
       return new Response("Unauthorized", { status: 403 });
     }
 
-    const customerName = order.user?.name || order.guestName || "Customer";
-    const customerEmail = order.user?.email || order.guestEmail || "";
-    const customerPhone = order.guestPhone || order.address?.phone || "";
-
-    const addressText = order.address
-      ? formatShippingAddress(order.address as any)
-      : "N/A";
-
-    const pin = hasMapLocation(order.address as any)
-      ? {
-          address: order.address!.mapAddress ?? "",
-          coords: formatCoords(order.address!.latitude!, order.address!.longitude!),
-          link: googleMapsLink(order.address!.latitude!, order.address!.longitude!),
-        }
-      : null;
-
-    const paymentMethodLabel =
-      order.paymentMethod === "CASH_ON_DELIVERY"
-        ? "Cash on Delivery"
-        : order.paymentMethod;
-
+    // Admin: quarter-page invoice (easy to print 4 per sheet). Customer: full A4 page.
+    const assets = await buildInvoiceAssets();
     const pdfBuffer = await renderToBuffer(
-  InvoiceDocument({
-    orderNumber: order.orderNumber,
-    orderDate: new Date(order.createdAt).toLocaleDateString("en-PK", {
-      year: "numeric",
-      month: "long",
-      day: "numeric",
-    }),
-    customerName,
-    customerEmail,
-    customerPhone,
-    shippingAddress: addressText,
-    mapPin: pin,
-    paymentMethod: paymentMethodLabel,
-    items: order.items.map((item) => ({
-      productName: item.productName,
-      variantName: item.variantSnapshot ? (item.variantSnapshot as any).variantName || (item.variantSnapshot as any).sku : null,
-      quantity: item.quantity,
-      price: item.unitPrice,
-      total: item.totalPrice,
-    })),
-    subtotal: order.subtotal,
-    shippingCost: order.shippingCost,
-    discount: order.discount,
-    total: order.total,
-  })
-);
+      InvoiceDocument({
+        ...assets,
+        invoices: [orderToInvoice(order)],
+        layout: isAdmin ? "quarter" : "full",
+      })
+    );
 
-    return new Response(pdfBuffer, {
+    return new Response(new Uint8Array(pdfBuffer), {
       status: 200,
       headers: {
         "Content-Type": "application/pdf",
@@ -89,9 +49,8 @@ export async function GET(
       },
     });
   } catch (error: any) {
-  console.error("Invoice generation error FULL:", JSON.stringify(error, null, 2));
-  console.error("Invoice error message:", error?.message);
-  console.error("Invoice error stack:", error?.stack);
-  return new Response("Failed to generate invoice", { status: 500 });
-}
+    console.error("Invoice generation error:", error?.message);
+    console.error("Invoice error stack:", error?.stack);
+    return new Response("Failed to generate invoice", { status: 500 });
+  }
 }

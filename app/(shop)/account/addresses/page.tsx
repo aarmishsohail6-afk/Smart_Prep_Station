@@ -12,7 +12,6 @@ const addressSchema = z.object({
   country: z.string(),
   city: z.string().min(2, "City is required"),
   address: z.string().min(5, "Address is required"),
-  postalCode: z.string().optional(),
   isDefault: z.boolean(),
 });
 
@@ -209,11 +208,6 @@ export default function AddressesPage() {
                 </div>
                 {areaError && <p className="acct-msg">{areaError}</p>}
               </div>
-
-              <label className="acct-field">
-                <span className="lb">Postal code</span>
-                <input {...register("postalCode")} className="acct-input" autoComplete="postal-code" />
-              </label>
             </div>
 
             <label className="acct-field">
@@ -268,7 +262,7 @@ export default function AddressesPage() {
               <div className="nm">{addr.fullName}</div>
               <p>
                 {addr.address}, {addr.city}
-                {addr.postalCode ? `, ${addr.postalCode}` : ""}, {addr.country}
+                , {addr.country}
               </p>
               <p className="ph">{addr.phone}</p>
               <div className="foot">

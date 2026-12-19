@@ -15,7 +15,6 @@ export interface address {
   country: string;
   city: string;
   address: string;
-  postalCode: string;
   saveAddress?: boolean;
 }
 
@@ -64,7 +63,6 @@ export const useCheckoutStore = create<CheckoutStore>((set) => ({
     country: "Pakistan",
     city: "",
     address: "",
-    postalCode: "",
   },
   selectedAddressId: null,
   areaName: "",
@@ -95,7 +93,6 @@ export const useCheckoutStore = create<CheckoutStore>((set) => ({
         country: "Pakistan",
         city: "",
         address: "",
-        postalCode: "",
       },
       selectedAddressId: null,
       mapLocation: null,

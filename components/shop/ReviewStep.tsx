@@ -92,7 +92,7 @@ export default function ReviewStep({ onBack, onOrderPlaced, onPack }: {
             placedOn: formatDate(placed),
             estimatedDelivery: formatDate(eta),
             addressName: shipping.fullName,
-            addressLine: `${shipping.address}, ${shipping.city}, ${shipping.country} - ${shipping.postalCode}`,
+            addressLine: `${shipping.address}, ${shipping.city}, ${shipping.country}`,
           }
         );
       } else {
@@ -144,14 +144,9 @@ export default function ReviewStep({ onBack, onOrderPlaced, onPack }: {
         </div>
         <p className="text-[var(--ink)] text-sm">{shipping.fullName}</p>
         <p className="text-[var(--ink)] text-sm">
-          {shipping.address}, {shipping.city}, {shipping.country} - {shipping.postalCode}
+          {shipping.address}, {shipping.city}, {shipping.country}
         </p>
         <p className="text-[var(--ink)] text-sm">{shipping.phone}</p>
-        {mapLocation && (
-          <p className="text-[var(--dim)] text-xs mt-1.5">
-            Map pin: {mapLocation.mapAddress}
-          </p>
-        )}
       </div>
 
       {/* Payment */}

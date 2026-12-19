@@ -36,7 +36,7 @@ export async function GET(
     const customerPhone = order.guestPhone || order.address?.phone || "";
 
     const addressText = order.address
-      ? `${order.address.address}, ${order.address.city}, ${order.address.country} - ${order.address.postalCode}`
+      ? `${order.address.address}, ${order.address.city}, ${order.address.country}`
       : "N/A";
 
     const pin = hasMapLocation(order.address as any)

@@ -234,11 +234,6 @@ export default function InvoiceDocument({
               {mapPin && (
                 <View style={{ marginTop: 6 }}>
                   <Text style={styles.labelText}>Map Location</Text>
-                  {!!mapPin.address && (
-                    <Text style={{ fontSize: 9, color: "#161A35", marginBottom: 2 }}>
-                      {mapPin.address}
-                    </Text>
-                  )}
                   <Text style={{ fontSize: 8, color: "#6B6880", marginBottom: 2 }}>
                     {mapPin.coords}
                   </Text>

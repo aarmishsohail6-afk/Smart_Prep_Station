@@ -67,7 +67,6 @@ export const checkoutShippingSchema = z.object({
   country: z.string().min(2, "Country is required"),
   city: z.string().min(2, "City is required"),
   address: z.string().min(5, "Address must be at least 5 characters"),
-  postalCode: z.string().min(3, "Postal code is required"),
   saveAddress: z.boolean().optional(),
 });
 
@@ -90,7 +89,6 @@ export const createOrderSchema = z.object({
     country: z.string().min(2),
     city: z.string().min(2),
     address: z.string().min(5),
-    postalCode: z.string().min(3),
     saveAddress: z.boolean().optional(),
   }),
   areaName: z.string().optional(),

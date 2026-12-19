@@ -13,10 +13,13 @@ Google Cloud: enable "Maps JavaScript API", "Places API (New)" and "Geocoding AP
 and restrict each key by HTTP referrer to your domain(s) + localhost.
 
 ## Behaviour
-- Picker appears right after a delivery area is chosen (shipping step).
-- Search (Places autocomplete), click map, drag pin, or "Use my location".
-- Key N fails (invalid / auth / quota / timeout / Places or Geocoder quota error) -> key N+1 is loaded automatically.
-- All keys fail or none set -> picker is hidden; customer just types the Full Address.
+- After a delivery area is chosen, the shipping step shows ONE of two inputs:
+  - Maps loading -> "Loading map..." only (no address box)
+  - Maps available -> map picker (required). The pinned address is saved as the order's full address.
+  - Maps unavailable (no keys / all 8 failed) -> plain Full Address text box (required)
+- Either way the result is stored in the same field (order address), so admin, invoice, emails,
+  confirmation, account and tracking pages show it with no special handling.
+  When a pin was used, those pages also show a "View pinned location on Google Maps" link (lat/lng saved too).
+- Key N fails (invalid / auth / quota / timeout / Places or Geocoder error) -> key N+1 loads automatically.
 - Delivery fee still depends only on the delivery area.
-- Pin is saved on the order and shown in: review step, order confirmation, account order detail,
-  track order, admin order detail (Google Maps link) and the invoice PDF (address, coordinates, link).
+- Saved addresses (logged-in users) already have a full address, so they skip the picker.

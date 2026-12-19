@@ -48,7 +48,6 @@ interface Order {
     address: string;
     city: string;
     country: string;
-    postalCode: string;
     latitude?: number | null;
     longitude?: number | null;
     mapAddress?: string | null;
@@ -243,12 +242,11 @@ export default function OrderDetailPage() {
               <p className="nm serif">{order.address.fullName}</p>
               <p>
                 {order.address.address}, {order.address.city}, {order.address.country}
-                {order.address.postalCode ? ` – ${order.address.postalCode}` : ""}
               </p>
               <p>{order.address.phone}</p>
 {order.address?.latitude != null && order.address?.longitude != null && (
   <a href={`https://www.google.com/maps/search/?api=1&query=${order.address.latitude},${order.address.longitude}`} target="_blank" rel="noopener noreferrer" style={{ display: "inline-block", marginTop: 8, color: "var(--accent)", textDecoration: "underline", fontSize: 13.5 }}>
-    Open map pin in Google Maps{order.address.mapAddress ? ` — ${order.address.mapAddress}` : ""}
+    View pinned location on Google Maps
   </a>
 )}
             </div>

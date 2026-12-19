@@ -193,7 +193,6 @@ export async function POST(req: NextRequest) {
               country: shipping.country,
               city: shipping.city,
               address: shipping.address,
-              postalCode: shipping.postalCode,
               latitude: mapLocation?.latitude ?? null,
               longitude: mapLocation?.longitude ?? null,
               mapAddress: mapLocation?.mapAddress ?? null,
@@ -256,7 +255,6 @@ export async function POST(req: NextRequest) {
             country: shipping.country,
             city: shipping.city,
             address: shipping.address,
-            postalCode: shipping.postalCode,
             isDefault: existingAddresses === 0,
           },
         });
@@ -276,7 +274,7 @@ export async function POST(req: NextRequest) {
     // 6. Send confirmation email
     // Pull variantName from variantSnapshot where we stored it above.
     const addressText =
-      `${shipping.address}, ${shipping.city}, ${shipping.country} - ${shipping.postalCode}` +
+      `${shipping.address}, ${shipping.city}, ${shipping.country}` +
       (mapLocation
         ? ` (Map pin: https://www.google.com/maps/search/?api=1&query=${mapLocation.latitude},${mapLocation.longitude})`
         : "");

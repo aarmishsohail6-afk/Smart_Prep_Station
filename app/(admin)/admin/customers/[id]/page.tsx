@@ -24,7 +24,6 @@ interface Address {
   address: string;
   city: string;
   country: string;
-  postalCode: string;
   isDefault: boolean;
 }
 
@@ -254,7 +253,7 @@ export default function AdminCustomerDetailPage() {
                       )}
                     </div>
                     <p className="text-[#2a2521] text-xs leading-relaxed">
-                      {addr.address}, {addr.city}, {addr.country} - {addr.postalCode}
+                      {addr.address}, {addr.city}, {addr.country}
                     </p>
                     <p className="text-[#2a2521] text-xs mt-1">{addr.phone}</p>
                   </div>
@@ -266,4 +265,4 @@ export default function AdminCustomerDetailPage() {
       </div>
     </div>
   );
-}
+}

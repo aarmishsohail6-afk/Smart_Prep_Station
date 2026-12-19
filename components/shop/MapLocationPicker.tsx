@@ -28,11 +28,13 @@ export default function MapLocationPicker({
   value,
   onChange,
   onAddressPicked,
+  error,
 }: {
   value: PickedLocation | null;
   onChange: (loc: PickedLocation | null) => void;
   /** Lets the parent prefill the Full Address field from the pin. */
   onAddressPicked?: (address: string) => void;
+  error?: string;
 }) {
   const { status, version } = useGoogleMaps();
 
@@ -200,6 +202,7 @@ export default function MapLocationPicker({
   function clearPin() {
     markerRef.current?.setMap(null);
     onChange(null);
+    onAddrRef.current?.("");
   }
 
   // Unavailable (no keys / all exhausted): fall back to the text address only.
@@ -208,12 +211,12 @@ export default function MapLocationPicker({
   return (
     <div className="space-y-2">
       <label className="ck-label">
-        <MapPin className="w-3.5 h-3.5 text-[var(--accent)]" /> Pin your exact location
-        <span className="text-[var(--dim)] text-xs font-normal ml-1">(optional, helps our rider)</span>
+        <MapPin className="w-3.5 h-3.5 text-[var(--accent)]" /> Delivery Location
+        <span className="ck-req">*</span>
       </label>
 
       <div className="relative">
-        <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--dim)]" />
+        <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--dim)] pointer-events-none z-10" />
         <input
           type="text"
           value={query}
@@ -223,7 +226,8 @@ export default function MapLocationPicker({
           placeholder="Search your street, building or landmark"
           autoComplete="off"
           disabled={status !== "google"}
-          className="ck-input !pl-10 !pr-10"
+          className="ck-input"
+          style={{ paddingLeft: 42, paddingRight: 40 }}
         />
         {busy && (
           <Loader2 className="w-4 h-4 absolute right-3.5 top-1/2 -translate-y-1/2 text-[var(--dim)] animate-spin" />
@@ -274,6 +278,7 @@ export default function MapLocationPicker({
       </div>
 
       {msg && <p className="ck-err text-xs">{msg}</p>}
+      {error && !value && <p className="ck-err text-xs">{error}</p>}
 
       {value ? (
         <div className="ck-tag !flex !items-start !rounded-xl w-full justify-between">
@@ -293,7 +298,7 @@ export default function MapLocationPicker({
           </button>
         </div>
       ) : (
-        <p className="text-[var(--dim)] text-xs">Search, tap the map, or drag the pin to set your spot.</p>
+        <p className="text-[var(--dim)] text-xs">Search, tap the map, or drag the pin to set your delivery spot.</p>
       )}
     </div>
   );

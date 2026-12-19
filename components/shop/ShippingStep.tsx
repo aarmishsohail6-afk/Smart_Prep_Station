@@ -5,7 +5,8 @@ import { useSession } from "next-auth/react";
 import { useCheckoutStore } from "@/store/checkout";
 import { checkoutShippingSchema } from "@/lib/validations/order";
 import MapLocationPicker from "@/components/shop/MapLocationPicker";
-import { MapPin, Phone, User, Hash, Check, Plus, Loader2, Package } from "lucide-react";
+import { useGoogleMaps } from "@/lib/googleMapsProvider";
+import { MapPin, Phone, User, Check, Plus, Loader2, Package } from "lucide-react";
 
 
 interface SavedAddress {
@@ -15,7 +16,6 @@ interface SavedAddress {
   country: string;
   city: string;
   address: string;
-  postalCode: string;
   isDefault: boolean;
   areaName?: string | null;
   deliveryFee?: number | null;
@@ -202,6 +202,8 @@ export default function ShippingStep({
   const [areaSearch, setAreaSearch] = useState(areaName || "");
   const [showAreaDropdown, setShowAreaDropdown] = useState(false);
   const [areaError, setAreaError] = useState("");
+  const [mapError, setMapError] = useState("");
+  const { status: mapsStatus } = useGoogleMaps();
 
   const [formData, setFormData] = useState({
     fullName: shipping.fullName || contact.fullName || "",
@@ -209,7 +211,6 @@ export default function ShippingStep({
     country: shipping.country || "Pakistan",
     city: "Karachi",
     address: shipping.address,
-    postalCode: shipping.postalCode,
     saveAddress: false,
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -261,7 +262,6 @@ export default function ShippingStep({
       country: addr.country,
       city: addr.city,
       address: addr.address,
-      postalCode: addr.postalCode,
     });
 
     // Preferred path: area was stored explicitly when the address was saved.
@@ -309,7 +309,18 @@ export default function ShippingStep({
       return;
     }
 
-    const result = checkoutShippingSchema.safeParse(formData);
+    const usingMap = mapsStatus !== "unavailable";
+    if (usingMap && !mapLocation) {
+      setMapError("Please pin your delivery location on the map");
+      return;
+    }
+
+    // Single source of truth: the map address replaces the typed one
+    const submitted = usingMap && mapLocation
+      ? { ...formData, address: mapLocation.mapAddress }
+      : formData;
+
+    const result = checkoutShippingSchema.safeParse(submitted);
     if (!result.success) {
       const fieldErrors: Record<string, string> = {};
       result.error.issues.forEach((err) => {
@@ -419,19 +430,24 @@ export default function ShippingStep({
       )}
 
       {/* -- MAP PIN (appears once the delivery area is chosen) -- */}
-      {areaName && (
+      {areaName && showInputFields && mapsStatus !== "unavailable" && (
         <MapLocationPicker
           value={mapLocation}
-          onChange={setMapLocation}
+          error={mapError}
+          onChange={(loc) => {
+            setMapLocation(loc);
+            if (loc) setMapError("");
+          }}
           onAddressPicked={(addr) => {
-            // Prefill the typed address from the pin only if it's still empty
-            setFormData((prev) => (prev.address.trim() ? prev : { ...prev, address: addr }));
+            // The pinned address IS the full address (single value)
+            setFormData((prev) => ({ ...prev, address: addr }));
+            setErrors((prev) => ({ ...prev, address: "" }));
           }}
         />
       )}
 
-      {/* -- FULL ADDRESS -- */}
-      {showInputFields && (
+      {/* -- FULL ADDRESS (typed) — only when Google Maps is unavailable -- */}
+      {showInputFields && mapsStatus === "unavailable" && (
       <div className="space-y-1">
         <label className="ck-label">
           <MapPin className="w-3.5 h-3.5" /> Full Address
@@ -457,7 +473,7 @@ export default function ShippingStep({
           </div>
           <p className="text-[var(--ink)] text-sm">{shipping.fullName}</p>
           <p className="text-[var(--ink)] text-sm">
-            {shipping.address}, {shipping.city}, {shipping.country} - {shipping.postalCode}
+            {shipping.address}, {shipping.city}, {shipping.country}
           </p>
           <p className="text-[var(--dim)] text-sm mt-1">{shipping.phone}</p>
           {areaName && deliveryFee > 0 && (
@@ -548,7 +564,7 @@ export default function ShippingStep({
                       )}
                     </div>
                     <p className="text-[var(--ink)] text-xs leading-relaxed">
-                      {addr.address}, {addr.city}, {addr.country} - {addr.postalCode}
+                      {addr.address}, {addr.city}, {addr.country}
                     </p>
                     <p className="text-[var(--dim)] text-xs mt-1">{addr.phone}</p>
                   </button>
@@ -623,19 +639,6 @@ export default function ShippingStep({
               />
               <p className="text-[var(--ink)] text-xs mt-1">Currently delivering to Karachi only</p>
             </div>
-          </div>
-
-          <div>
-            <label className="ck-label">
-              <Hash className="w-3.5 h-3.5" /> Postal Code
-            </label>
-            <input
-              value={formData.postalCode}
-              onChange={(e) => handleChange("postalCode", e.target.value)}
-              placeholder="75500"
-              className={`ck-input md:!w-1/2${errors.postalCode ? " is-bad" : ""}`}
-            />
-            {errors.postalCode && <p className="ck-err text-xs mt-1">{errors.postalCode}</p>}
           </div>
 
           {session?.user && (

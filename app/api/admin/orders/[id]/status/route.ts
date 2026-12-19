@@ -1,3 +1,4 @@
+import { DELIVERY_ETA_LABEL } from "@/lib/delivery";
 import { NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { successResponse, errorResponse } from "@/lib/api-response";
@@ -140,7 +141,7 @@ export async function PUT(
           customerName: recipientName,
           orderNumber: order.orderNumber,
           trackingNumber: "Sent via separate email/SMS", // Placeholder since there is no DB field
-          estimatedDelivery: "14 business days",
+          estimatedDelivery: DELIVERY_ETA_LABEL,
         }).catch((err) => console.error("Shipping email failed:", err));
       } else {
         sendOrderStatusEmail({

@@ -3,7 +3,9 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
-import { CheckCircle2, ChevronRight, ChevronLeft, Loader2 } from "lucide-react";
+import { Check, ChevronRight, ChevronLeft, Loader2 } from "lucide-react";
+import "@/app/(shop)/marginalia-pages.css";
+import "../affiliate.css";
 
 const STEPS = ["Personal Info", "Promotion", "Payout Details"];
 
@@ -132,153 +134,71 @@ export default function AffiliateRegisterPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#161A35] flex items-center justify-center px-4 py-16">
-      <div className="w-full max-w-xl">
-        {/* Header */}
-        <div className="text-center mb-10">
-          <span className="inline-block bg-[#C8FF1F]/10 text-[#C8FF1F] text-xs font-semibold uppercase tracking-widest px-4 py-1.5 rounded-full mb-4">
-            Affiliate Program
-          </span>
-          <h1 className="text-3xl font-bold text-[#C9C6D6]">Join & Start Earning</h1>
-          <p className="text-[#C9C6D6] mt-2 text-sm">
-            Complete the form below to apply as a SmartPrep Station affiliate.
-          </p>
+    <div className="sp-page">
+      <div className="af-reg">
+        <div className="af-head">
+          <p className="sp-eyebrow">Affiliate program</p>
+          <h1 className="sp-h1">
+            Join &amp; start <em>earning</em>.
+          </h1>
+          <p className="sp-lead">Complete the form below to apply as a SmartPrep Station affiliate.</p>
         </div>
 
-        {/* Step Progress Bar */}
-        <div className="flex items-center justify-between mb-8 gap-2">
+        {/* Steps */}
+        <div className="af-prog" aria-label="Progress">
           {STEPS.map((label, idx) => {
             const stepNum = idx + 1;
             const isDone = currentStep > stepNum;
             const isActive = currentStep === stepNum;
             return (
-              <div key={label} className="flex-1 flex flex-col items-center gap-1">
-                <div
-                  className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold border-2 transition-all ${
-                    isDone
-                      ? "bg-[#C8FF1F] border-[#C8FF1F] text-[#161A35]"
-                      : isActive
-                      ? "border-[#C8FF1F] text-[#C8FF1F] bg-transparent"
-                      : "border-[rgba(201,198,214,0.14)] text-[#C9C6D6] bg-transparent"
-                  }`}
-                >
-                  {isDone ? <CheckCircle2 className="w-4 h-4" /> : stepNum}
+              <div key={label} className="st">
+                <div className="col">
+                  <span className={`dot ${isDone ? "done" : isActive ? "on" : ""}`}>
+                    {isDone ? <Check className="w-4 h-4" /> : stepNum}
+                  </span>
+                  <span className={`lbl ${isActive || isDone ? "on" : ""}`}>{label}</span>
                 </div>
-                <span
-                  className={`text-xs font-medium ${
-                    isActive ? "text-[#C8FF1F]" : isDone ? "text-[#C9C6D6]" : "text-[#C9C6D6]"
-                  }`}
-                >
-                  {label}
-                </span>
-                {/* Connector bar */}
                 {idx < STEPS.length - 1 && (
-                  <div className="absolute" aria-hidden="true" />
+                  <div className={`bar ${isDone ? "done" : ""}`} aria-hidden="true"><i /></div>
                 )}
               </div>
             );
           })}
         </div>
 
-        {/* Progress track */}
-        <div className="w-full h-1 bg-[rgba(255,255,255,0.08)] rounded-full mb-8">
-          <div
-            className="h-1 bg-[#C8FF1F] rounded-full transition-all duration-500"
-            style={{ width: `${((currentStep - 1) / (STEPS.length - 1)) * 100}%` }}
-          />
-        </div>
-
-        {/* Card */}
-        <div className="bg-[#1D2244] rounded-2xl border border-[rgba(201,198,214,0.14)] p-5 sm:p-8">
+        <div className="sp-card">
           <form onSubmit={handleSubmit} noValidate>
-            {/* ── Step 1: Personal Info ── */}
             {currentStep === 1 && (
-              <div className="space-y-5">
-                <h2 className="text-lg font-semibold text-[#C9C6D6] mb-1">Personal Info</h2>
-                <Field label="Full Name" required>
-                  <Input
-                    name="fullName"
-                    placeholder="e.g. Ali Hassan"
-                    value={formData.fullName}
-                    onChange={handleChange}
-                    required
-                  />
+              <div>
+                <h2 className="af-step-title">Personal info</h2>
+                <p className="af-step-sub">Tell us who you are so we can set up your account.</p>
+                <Field label="Full name" required>
+                  <input name="fullName" placeholder="e.g. Ali Hassan" value={formData.fullName} onChange={handleChange} required />
                 </Field>
                 <Field label="Email" required>
-                  <Input
-                    name="email"
-                    type="email"
-                    placeholder="your@email.com"
-                    value={email}
-                    onChange={handleChange}
-                    readOnly={!!session?.user?.email}
-                    className={session?.user?.email ? "opacity-60 cursor-not-allowed" : ""}
-                  />
+                  <input name="email" type="email" placeholder="your@email.com" value={email} onChange={handleChange} readOnly={!!session?.user?.email} />
                 </Field>
-                <Field label="Phone Number">
-                  <Input
-                    name="phone"
-                    type="tel"
-                    placeholder="+92 300 0000000"
-                    value={formData.phone}
-                    onChange={handleChange}
-                  />
-                </Field>
-                <Field label="City">
-                  <Input
-                    name="city"
-                    placeholder="e.g. Karachi"
-                    value={formData.city}
-                    onChange={handleChange}
-                  />
-                </Field>
+                <div className="sp-two">
+                  <Field label="Phone number">
+                    <input name="phone" type="tel" placeholder="+92 300 0000000" value={formData.phone} onChange={handleChange} />
+                  </Field>
+                  <Field label="City">
+                    <input name="city" placeholder="e.g. Karachi" value={formData.city} onChange={handleChange} />
+                  </Field>
+                </div>
               </div>
             )}
 
-            {/* ── Step 2: Promotion ── */}
             {currentStep === 2 && (
-              <div className="space-y-5">
-                <h2 className="text-lg font-semibold text-[#C9C6D6] mb-1">Promotion Channels</h2>
-                <p className="text-[#C9C6D6] text-sm">
-                  Where do you plan to promote SmartPrep Station products?
-                </p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <h2 className="af-step-title">Promotion channels</h2>
+                <p className="af-step-sub">Where do you plan to promote SmartPrep Station products?</p>
+                <div className="af-chips">
                   {PROMOTION_CHANNELS.map((channel) => {
                     const checked = formData.promotionChannels.includes(channel);
                     return (
-                      <button
-                        key={channel}
-                        type="button"
-                        onClick={() => handleChannelToggle(channel)}
-                        className={`flex items-center gap-2 min-h-[44px] px-4 py-3 rounded-xl border text-sm font-medium transition-all ${
-                          checked
-                            ? "bg-[#C8FF1F]/10 border-[#C8FF1F] text-[#C8FF1F]"
-                            : "border-[rgba(201,198,214,0.14)] text-[#C9C6D6] hover:border-[rgba(201,198,214,0.14)] hover:text-[#C9C6D6]"
-                        }`}
-                      >
-                        <span
-                          className={`w-4 h-4 rounded border flex items-center justify-center shrink-0 ${
-                            checked
-                              ? "bg-[#C8FF1F] border-[#C8FF1F]"
-                              : "border-[rgba(201,198,214,0.14)]"
-                          }`}
-                        >
-                          {checked && (
-                            <svg
-                              className="w-3 h-3 text-[#161A35]"
-                              fill="none"
-                              viewBox="0 0 12 12"
-                            >
-                              <path
-                                d="M2 6l3 3 5-5"
-                                stroke="currentColor"
-                                strokeWidth="1.8"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                              />
-                            </svg>
-                          )}
-                        </span>
+                      <button key={channel} type="button" aria-pressed={checked} onClick={() => handleChannelToggle(channel)} className={`af-chip ${checked ? "on" : ""}`}>
+                        <span className="box">{checked && <Check className="w-3 h-3" strokeWidth={3} />}</span>
                         {channel}
                       </button>
                     );
@@ -291,149 +211,74 @@ export default function AffiliateRegisterPage() {
                     placeholder="Tell us about your audience, content style, and how you'd promote our products…"
                     value={formData.promotionDescription}
                     onChange={handleChange}
-                    className="w-full bg-[#161A35] border border-[rgba(201,198,214,0.14)] rounded-xl px-4 py-3 min-h-[44px] text-sm text-[#C9C6D6] placeholder-[#9995AD]/50 focus:outline-none focus:border-[#C8FF1F]/60 resize-none transition-colors"
                   />
                 </Field>
               </div>
             )}
 
-            {/* ── Step 3: Payout Details ── */}
             {currentStep === 3 && (
-              <div className="space-y-5">
-                <h2 className="text-lg font-semibold text-[#C9C6D6] mb-1">Payout Details</h2>
-                <p className="text-[#C9C6D6] text-sm">
-                  Optional but required before your first payout. You can add these later in your dashboard.
-                </p>
-                <Field label="Account Holder Name">
-                  <Input
-                    name="bankAccountName"
-                    placeholder="Name as on bank account"
-                    value={formData.bankAccountName}
-                    onChange={handleChange}
-                  />
+              <div>
+                <h2 className="af-step-title">Payout details</h2>
+                <p className="af-step-sub">Optional now, but required before your first payout. You can add these later in your dashboard.</p>
+                <Field label="Account holder name">
+                  <input name="bankAccountName" placeholder="Name as on bank account" value={formData.bankAccountName} onChange={handleChange} />
                 </Field>
-                <Field label="Bank Name">
-                  <Input
-                    name="bankName"
-                    placeholder="e.g. HBL, Meezan Bank"
-                    value={formData.bankName}
-                    onChange={handleChange}
-                  />
-                </Field>
-                <Field label="Account Number">
-                  <Input
-                    name="accountNumber"
-                    placeholder="Your bank account number"
-                    value={formData.accountNumber}
-                    onChange={handleChange}
-                  />
-                </Field>
+                <div className="sp-two">
+                  <Field label="Bank name">
+                    <input name="bankName" placeholder="e.g. HBL, Meezan Bank" value={formData.bankName} onChange={handleChange} />
+                  </Field>
+                  <Field label="Account number">
+                    <input name="accountNumber" placeholder="Your bank account number" value={formData.accountNumber} onChange={handleChange} />
+                  </Field>
+                </div>
                 <Field label="IBAN">
-                  <Input
-                    name="iban"
-                    placeholder="PK00XXXX0000000000000000"
-                    value={formData.iban}
-                    onChange={handleChange}
-                  />
+                  <input name="iban" placeholder="PK00XXXX0000000000000000" value={formData.iban} onChange={handleChange} />
                 </Field>
               </div>
             )}
 
-            {/* Error */}
-            {error && (
-              <p className="mt-4 text-sm text-red-400 bg-red-400/10 border border-red-400/20 rounded-xl px-4 py-3">
-                {error}
-              </p>
-            )}
+            {error && <div className="sp-banner err" style={{ marginTop: 18, marginBottom: 0 }}>{error}</div>}
 
-            {/* Navigation Buttons */}
-            <div className="flex items-center justify-between mt-8 gap-3">
+            <div className="af-nav">
               {currentStep > 1 ? (
-                <button
-                  type="button"
-                  onClick={handleBack}
-                  className="flex items-center gap-1.5 px-5 py-2.5 min-h-[44px] rounded-xl border border-[rgba(201,198,214,0.14)] text-[#C9C6D6] text-sm font-medium hover:text-[#C9C6D6] hover:border-[rgba(201,198,214,0.14)] transition-colors"
-                >
-                  <ChevronLeft className="w-4 h-4" />
-                  Back
+                <button type="button" onClick={handleBack} className="af-btn ghost">
+                  <ChevronLeft className="w-4 h-4" /> Back
                 </button>
               ) : (
                 <div />
               )}
 
               {currentStep < STEPS.length ? (
-                <button
-                  key="next-btn"
-                  type="button"
-                  onClick={handleNext}
-                  className="flex items-center gap-1.5 px-6 py-2.5 min-h-[44px] rounded-xl bg-[#C8FF1F] text-[#161A35] text-sm font-bold hover:bg-[#B4EA10] transition-colors ml-auto"
-                >
-                  Next
-                  <ChevronRight className="w-4 h-4" />
+                <button key="next-btn" type="button" onClick={handleNext} className="af-btn">
+                  Next <ChevronRight className="w-4 h-4" />
                 </button>
               ) : (
-                <button
-                  key="submit-btn"
-                  type="submit"
-                  disabled={isLoading}
-                  className="flex items-center gap-2 px-6 py-2.5 min-h-[44px] rounded-xl bg-[#C8FF1F] text-[#161A35] text-sm font-bold hover:bg-[#B4EA10] disabled:opacity-60 disabled:cursor-not-allowed transition-colors ml-auto"
-                >
-                  {isLoading ? (
-                    <>
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                      Registering...
-                    </>
-                  ) : (
-                    "Register as Affiliate"
-                  )}
+                <button key="submit-btn" type="submit" disabled={isLoading} className="af-btn">
+                  {isLoading ? (<><Loader2 className="w-4 h-4 animate-spin" /> Registering…</>) : "Register as affiliate"}
                 </button>
               )}
             </div>
           </form>
         </div>
 
-        <p className="text-center text-[#C9C6D6] text-xs mt-6">
-          By registering you agree to our{" "}
-          <a href="/terms" className="underline hover:text-[#C9C6D6]">
-            Terms & Conditions
-          </a>
-          .
+        <p className="af-fine">
+          By registering you agree to our <a href="/terms">Terms &amp; Conditions</a>.
         </p>
       </div>
-    </main>
+    </div>
   );
 }
 
 /* ── Helpers ── */
 
-function Field({
-  label,
-  required,
-  children,
-}: {
-  label: string;
-  required?: boolean;
-  children: React.ReactNode;
-}) {
+function Field({ label, required, children }: { label: string; required?: boolean; children: React.ReactNode }) {
   return (
-    <div className="flex flex-col gap-1.5">
-      <label className="text-sm font-medium text-[#C9C6D6]">
+    <div className="sp-field">
+      <label>
         {label}
-        {required && <span className="text-[#C8FF1F] ml-0.5">*</span>}
+        {required && <span className="af-field-req">*</span>}
       </label>
       {children}
     </div>
-  );
-}
-
-function Input({
-  className = "",
-  ...props
-}: React.InputHTMLAttributes<HTMLInputElement>) {
-  return (
-    <input
-      {...props}
-      className={`w-full bg-[#161A35] border border-[rgba(201,198,214,0.14)] rounded-xl px-4 py-3 min-h-[44px] text-sm text-[#C9C6D6] placeholder-[#9995AD]/50 focus:outline-none focus:border-[#C8FF1F]/60 transition-colors ${className}`}
-    />
   );
 }

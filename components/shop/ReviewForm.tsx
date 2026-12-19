@@ -71,7 +71,7 @@ export default function ReviewForm({
         setBody("");
         setImages([]);
         setPreviews([]);
-        toast.success("Review Submitted!", { description: "Your review will be visible once approved by the admin." });
+        toast.success("Review submitted, it will appear once approved");
         onSubmitted();
       } else {
         setError(result.error || result.message || "Something went wrong. Please try again.");

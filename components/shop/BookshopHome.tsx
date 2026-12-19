@@ -301,14 +301,14 @@ export default function BookshopHome() {
         body: JSON.stringify({ email: email.trim() }),
       });
       if (res.ok) {
-        toast.success("Subscribed to bookshop dispatches.");
+        toast.success("Subscribed to bookshop dispatches");
         setEmail("");
       } else {
-        toast.success("Added to our reading list.");
+        toast.success("Added to our reading list");
         setEmail("");
       }
     } catch {
-      toast.success("Added to our reading list.");
+      toast.success("Added to our reading list");
       setEmail("");
     } finally {
       setSubmitting(false);

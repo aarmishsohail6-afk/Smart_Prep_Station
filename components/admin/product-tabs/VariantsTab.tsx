@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "sonner";
 import { useState, useRef, useEffect } from "react";
 import { useProductFormStore, VariantOption } from "@/store/productForm";
 import { Plus, Trash2, ChevronDown, ChevronUp, ImagePlus, X, RefreshCw, Save, Loader2 } from "lucide-react";
@@ -121,9 +122,9 @@ export default function VariantsTab() {
   }
 
   async function saveGroups() {
-    if (!productId) return alert("Save the product first before managing variants.");
+    if (!productId) return toast.error("Save the product first before managing variants.");
     const groups = data.variantGroups || [];
-    if (groups.length === 0) return alert("Add at least one group.");
+    if (groups.length === 0) return toast.error("Add at least one group.");
 
     setIsSavingGroups(true);
     try {
@@ -141,9 +142,9 @@ export default function VariantsTab() {
         setData({ variantGroups: reloaded.data.variantGroups });
         setGroupsLoaded(true);
       }
-      alert("Groups saved!");
+      toast.success("Groups saved!");
     } catch (e: any) {
-      alert(e.message || "Failed to save groups");
+      toast.error(e.message || "Failed to save groups");
     } finally {
       setIsSavingGroups(false);
     }
@@ -152,7 +153,7 @@ export default function VariantsTab() {
   function generateMatrix() {
     const groups = data.variantGroups || [];
     if (groups.some((g) => !g.id)) {
-      return alert("Save groups first before generating combinations.");
+      return toast.error("Save groups first before generating combinations.");
     }
     const allGroupOptions = groups.map((g) =>
       g.options.map((o) => ({ optionId: o.id!, label: o.value, groupName: g.name }))
@@ -180,12 +181,12 @@ export default function VariantsTab() {
       };
     });
     setMatrix(newRows);
-    alert(`Generated ${newRows.length} combinations!`);
+    toast.success(`Generated ${newRows.length} combinations!`);
   }
 
   async function saveMatrix() {
-    if (!productId) return alert("Save the product first.");
-    if (matrix.length === 0) return alert("No combinations to save.");
+    if (!productId) return toast.error("Save the product first.");
+    if (matrix.length === 0) return toast.error("No combinations to save.");
 
     setIsSavingMatrix(true);
     try {
@@ -226,9 +227,9 @@ export default function VariantsTab() {
         }));
         setMatrix(rows);
       }
-      alert("Variant combinations saved!");
+      toast.success("Variant combinations saved!");
     } catch (e: any) {
-      alert(e.message || "Failed to save combinations");
+      toast.error(e.message || "Failed to save combinations");
     } finally {
       setIsSavingMatrix(false);
     }
@@ -242,13 +243,13 @@ export default function VariantsTab() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ variantId: row.id }),
       });
-      if (!res.ok) return alert("Failed to delete variant");
+      if (!res.ok) return toast.error("Failed to delete variant");
     }
     setMatrix((prev) => prev.filter((_, i) => i !== index));
   }
 
   async function handleMatrixImageUpload(index: number, e: React.ChangeEvent<HTMLInputElement>) {
-    if (!productId) return alert("Save the product first.");
+    if (!productId) return toast.error("Save the product first.");
     const file = e.target.files?.[0];
     if (!file) return;
     setUploadingImageIndex(index);
@@ -264,7 +265,7 @@ export default function VariantsTab() {
       if (!res.ok) throw new Error(data.error);
       updateMatrixRow(index, { image: data.data.url });
     } catch (err: any) {
-      alert(err.message || "Failed to upload image");
+      toast.error(err.message || "Failed to upload image");
     } finally {
       setUploadingImageIndex(null);
       e.target.value = "";

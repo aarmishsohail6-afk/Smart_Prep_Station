@@ -20,14 +20,11 @@ export async function GET(req: NextRequest) {
   if (!affiliate) return errorResponse("Not an affiliate", 404);
   if (affiliate.status !== "ACTIVE") return errorResponse("Affiliate account is suspended", 403);
 
-  const baseUrl = process.env.NEXTAUTH_URL || "http://localhost:3000";
-  let link = `${baseUrl}`;
+  if (!productSlug) return errorResponse("Missing product slug", 400);
 
-  if (productSlug) {
-    link += `/products/${productSlug}?ref=${affiliate.affiliateCode}`;
-  } else {
-    link += `/?ref=${affiliate.affiliateCode}`;
-  }
+  const baseUrl = process.env.NEXTAUTH_URL || "http://localhost:3000";
+  // Opens the product's book in the catalogue; the code is fixed per affiliate
+  const link = `${baseUrl}/products?open=${encodeURIComponent(productSlug)}&ref=${affiliate.affiliateCode}`;
 
   return successResponse({ link, code: affiliate.affiliateCode });
 }

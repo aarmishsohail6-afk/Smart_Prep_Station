@@ -1,5 +1,6 @@
 "use client";
 
+import { estimatedDeliveryDate, DELIVERY_ETA_LABEL } from "@/lib/delivery";
 import { formatShippingAddress } from "@/lib/formatAddress";
 import { useEffect, useState, useRef } from "react";
 import { useParams } from "next/navigation";
@@ -179,8 +180,7 @@ export default function OrderConfirmationPage() {
     }
   }
 
-  const estimatedDelivery = new Date();
-  estimatedDelivery.setDate(estimatedDelivery.getDate() + 12);
+  const estimatedDelivery = estimatedDeliveryDate(order?.createdAt ?? new Date());
 
   if (isLoading && !order) {
     return (
@@ -281,7 +281,7 @@ export default function OrderConfirmationPage() {
               <span className="ck-ico"><Truck className="w-5 h-5" /></span>
               <div>
                 <p className="font-medium text-sm">Estimated Delivery</p>
-                <p className="ck-dim">{formatDate(estimatedDelivery)} (10-12 business days)</p>
+                <p className="ck-dim">{formatDate(estimatedDelivery)} ({DELIVERY_ETA_LABEL})</p>
               </div>
             </div>
 

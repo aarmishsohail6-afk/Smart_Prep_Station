@@ -1,4 +1,5 @@
 "use client";
+import { DELIVERY_ETA_LABEL } from "@/lib/delivery";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Check, Copy, Download, Loader2, MapPin, Truck } from "lucide-react";
@@ -149,7 +150,7 @@ export default function PackOverlay({
             <div>
               <p className="pk-label">Estimated delivery</p>
               <p className="pk-val">{confirm.estimatedDelivery}</p>
-              <p className="pk-sub">10-12 business days</p>
+              <p className="pk-sub">{DELIVERY_ETA_LABEL}</p>
             </div>
           </section>
 

@@ -22,7 +22,7 @@ const SAMPLE_DATA = {
   "order-confirmation": () =>
     OrderConfirmationEmail({
       customerName: "Sarah Ahmed",
-      orderNumber: "SPS-20260618-123456",
+      orderNumber: "SPS-482913",
       items: [
         { productName: "Toothpaste Squeezer Pro", quantity: 2, price: 699, total: 1398 },
         { productName: "Smart Desk Organizer", variantName: "Black", quantity: 1, price: 1499, total: 1499 },
@@ -37,14 +37,14 @@ const SAMPLE_DATA = {
   "order-status": () =>
     OrderStatusEmail({
       customerName: "Sarah Ahmed",
-      orderNumber: "SPS-20260618-123456",
+      orderNumber: "SPS-482913",
       status: "SHIPPED",
       trackUrl: "https://SmartPrep Station.com/track-order",
     }),
   "shipping-notification": () =>
     ShippingNotificationEmail({
       customerName: "Sarah Ahmed",
-      orderNumber: "SPS-20260618-123456",
+      orderNumber: "SPS-482913",
       trackingNumber: "TCS-1234567890",
       estimatedDelivery: "June 23, 2026",
       trackUrl: "https://SmartPrep Station.com/track-order",
@@ -98,4 +98,4 @@ export async function GET(
   return new Response(html, {
     headers: { "Content-Type": "text/html" },
   });
-}
+}

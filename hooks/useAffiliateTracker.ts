@@ -4,8 +4,7 @@ import { useEffect } from "react";
 import { useSearchParams, usePathname } from "next/navigation";
 import Cookies from "js-cookie";
 
-const COOKIE_KEY = "affiliate_ref";
-const COOKIE_DAYS = 30;
+import { AFFILIATE_COOKIE_KEY as COOKIE_KEY, AFFILIATE_COOKIE_DAYS as COOKIE_DAYS } from "@/lib/affiliate-config";
 
 export function useAffiliateTracker() {
   const searchParams = useSearchParams();
@@ -15,22 +14,24 @@ export function useAffiliateTracker() {
     const ref = searchParams.get("ref");
     if (!ref) return;
 
-    // Extract product slug if they are on a product page
-    let slug = "storewide";
+    // Which product was referred: /products/<slug>?ref=CODE, or the catalogue's /products?open=<slug>&ref=CODE
+    let slug: string | null = null;
     const pathParts = pathname.split("/");
-    if (pathParts[1] === "products" && pathParts[2]) {
-      slug = pathParts[2];
-    }
+    if (pathParts[1] === "products" && pathParts[2]) slug = pathParts[2];
+    else if (pathParts[1] === "products") slug = searchParams.get("open");
 
-    // Save as CODE:SLUG so we know EXACTLY which product they clicked
-    const cookieValue = `${ref}:${slug}`;
-    Cookies.set(COOKIE_KEY, cookieValue, { expires: COOKIE_DAYS, sameSite: "lax" });
+    // Commission is only ever earned on the referred product, so a link without one sets nothing.
+    // (The catalogue removes ?open= right after opening the book; that must not wipe the cookie.)
+    if (!slug) return;
+
+    // CODE:SLUG:TIMESTAMP, so the server can also enforce the cookie window
+    Cookies.set(COOKIE_KEY, `${ref}:${slug}:${Date.now()}`, { expires: COOKIE_DAYS, sameSite: "lax" });
 
     // Fire-and-forget click tracking
     fetch("/api/affiliate/click", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ code: ref }),
+      body: JSON.stringify({ code: ref, slug }),
     }).catch(() => {});
   }, [searchParams, pathname]);
 }

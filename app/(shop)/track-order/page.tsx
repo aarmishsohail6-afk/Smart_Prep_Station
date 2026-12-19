@@ -93,7 +93,7 @@ export default function TrackOrderPage() {
               setOrderNumber(e.target.value);
               if (errs.order) setErrs({ ...errs, order: false });
             }}
-            placeholder="SPS-20260618-123456"
+            placeholder="SPS-482913"
           />
           {errs.order && <p className="sp-msg">Enter your order number.</p>}
         </div>

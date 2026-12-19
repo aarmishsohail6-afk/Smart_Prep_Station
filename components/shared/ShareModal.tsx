@@ -82,7 +82,7 @@ export default function ShareModal({
     if (typeof navigator !== "undefined" && navigator.clipboard) {
       navigator.clipboard.writeText(shareUrl).then(() => {
         setCopied(true);
-        toast.success("Link copied to clipboard!");
+        toast.success("Link copied to clipboard");
         setTimeout(() => setCopied(false), 2500);
       });
     }
@@ -96,7 +96,7 @@ export default function ShareModal({
           text,
           url: shareUrl,
         });
-        toast.success("Shared successfully!");
+        toast.success("Shared successfully");
         onClose();
       } catch (err: any) {
         // User cancelled or share failed, ignore
@@ -164,7 +164,7 @@ export default function ShareModal({
         // so we copy link to clipboard and direct user to Instagram
         if (typeof navigator !== "undefined" && navigator.clipboard) {
           navigator.clipboard.writeText(shareUrl).then(() => {
-            toast.success("Link copied! Paste on Instagram Stories, Bio, or DM.");
+            toast.success("Link copied, paste it on Instagram");
             setTimeout(() => {
               window.open("https://www.instagram.com/", "_blank", "noopener,noreferrer");
             }, 600);

@@ -1,8 +1,2 @@
-SmartPrep Station - invoice: admin = 1/4 page, customer = full page
-(built on repo commit c9ef27c "Updated project files 18" + the earlier merge zip)
-
-Unzip into your project root, overwrite the 3 files, restart npm run dev. No npm install needed.
-
- components/pdf/InvoiceDocument.tsx          new layout option: "quarter" (admin) / "full" (customer)
- lib/invoice-data.ts                         unchanged from the previous merge zip
- app/api/orders/[orderId]/invoice/route.ts   admin -> quarter, customer -> full page
+Extract into the project root (folder with package.json), choose Replace, then run: npm run dev
+No database migration needed (order numbers are plain strings; old orders keep their old numbers).

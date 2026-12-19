@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "sonner";
 import { useState, useEffect } from "react";
 import { Loader2, ShoppingCart, Send, CheckCircle2 } from "lucide-react";
 import { formatPrice, formatDate } from "@/lib/utils";
@@ -46,7 +47,7 @@ export default function AbandonedCartsPage() {
     if (res.ok) {
       setSentIds((prev) => new Set(prev).add(id));
     } else {
-      alert(data.error || "Failed to send reminder");
+      toast.error(data.error || "Failed to send reminder");
     }
     setSendingId(null);
   }

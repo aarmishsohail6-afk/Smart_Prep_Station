@@ -99,7 +99,7 @@ export const POLICIES: Policy[] = [
       {
         title: "Shipping Timelines",
         body: [
-          "We ship all materials via reputable courier services. The expected shipping time for all orders is approximately 14 business days.",
+          "We ship all materials via reputable courier services. The expected shipping time for all orders is approximately 7-10 business days.",
           "Please note that these are estimated delivery times. While we strive to deliver your order as quickly as possible, actual delivery dates may vary based on your location and courier schedules.",
         ],
       },

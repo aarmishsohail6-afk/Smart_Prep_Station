@@ -2,10 +2,13 @@
 
 import ProductStars from "@/components/shop/ProductStars";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { X, ShoppingBag, Check, Star, Minus, Plus } from "lucide-react";
+import { X, ShoppingBag, Check, Star, Minus, Plus, Link2 } from "lucide-react";
+import { useSession } from "next-auth/react";
+import { toast } from "sonner";
 import { useCartStore } from "@/store/cart";
 import { flyToBag } from "@/lib/flyToBag";
 import BookSpin from "./BookSpin";
+import { getPreloadedProduct } from "@/lib/preloadProduct";
 import { coverOf, modelOf } from "./modelViewer";
 import type { BookOrigin } from "@/components/shop/bookScene";
 import "./catalog.css";
@@ -68,6 +71,32 @@ export default function ProductBook({ slug, title, cover, model, origin, onClose
   const desk = useDesktop();
   const addItem = useCartStore((s) => s.addItem);
 
+  // Registered, active affiliates get a button that copies their own link for this product
+  const { data: session } = useSession();
+  const [affCode, setAffCode] = useState<string | null>(null);
+  const [linkCopied, setLinkCopied] = useState(false);
+  useEffect(() => {
+    if (!session?.user) { setAffCode(null); return; }
+    let live = true;
+    fetch("/api/affiliate/me")
+      .then((r) => r.json())
+      .then((d) => { if (live && d.success && d.data?.status === "ACTIVE") setAffCode(d.data.affiliateCode); })
+      .catch(() => {});
+    return () => { live = false; };
+  }, [session]);
+  async function copyAffiliateLink() {
+    if (!affCode) return;
+    const link = `${window.location.origin}/products?open=${encodeURIComponent(slug)}&ref=${affCode}`;
+    try {
+      await navigator.clipboard.writeText(link);
+      setLinkCopied(true);
+      toast.success("Affiliate link copied");
+      window.setTimeout(() => setLinkCopied(false), 2000);
+    } catch {
+      toast.error("Couldn’t copy the link");
+    }
+  }
+
   const flyRef = useRef<HTMLDivElement>(null);
   const coverRef = useRef<HTMLDivElement>(null);
   const timers = useRef<number[]>([]);
@@ -81,6 +110,8 @@ export default function ProductBook({ slug, title, cover, model, origin, onClose
 
   useEffect(() => {
     let live = true;
+    const pre = getPreloadedProduct(slug);
+    if (pre) { setP(pre.data as Full); return; }
     fetch(`/api/products/${slug}`)
       .then((r) => r.json())
       .then((d) => { if (!live) return; if (!d.success) return setFailed(true); setP(d.data as Full); })
@@ -309,6 +340,12 @@ export default function ProductBook({ slug, title, cover, model, origin, onClose
                   {p.category?.name && <p className="cb-eyebrow">{p.category.name}</p>}
                   <h3 className="cb-title">{p.name}</h3>
                   <div className="cb-stars"><ProductStars id={p.id} /></div>
+                  {affCode && (
+                    <button type="button" className="cb-share" onClick={copyAffiliateLink} aria-label="Copy your affiliate link for this product">
+                      {linkCopied ? <Check className="w-3.5 h-3.5" /> : <Link2 className="w-3.5 h-3.5" />}
+                      {linkCopied ? "Link copied" : "Copy affiliate link"}
+                    </button>
+                  )}
                   <p className="cb-price">
                     Rs {unit.toLocaleString()}
                     {!variant?.price && p.salePrice ? <s>Rs {p.regularPrice.toLocaleString()}</s> : null}

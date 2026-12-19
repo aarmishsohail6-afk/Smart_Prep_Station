@@ -24,6 +24,7 @@ export default function ShopShell({ children, portals }: ShopShellProps) {
     isBookshopHome ||
     pathname === "/products" ||
     pathname.startsWith("/account") ||
+    pathname.startsWith("/affiliate") ||
     pathname.startsWith("/order-confirmation") ||
     ["/faq", "/track-order", "/contact", "/refund-policy", "/shipping-policy", "/privacy", "/terms", "/checkout"].includes(pathname);
   useEffect(() => {

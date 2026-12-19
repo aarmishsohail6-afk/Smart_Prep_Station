@@ -55,7 +55,7 @@ export const useUIStore = create<UIStore>((set) => ({
         ? sonnerToast.warning
         : sonnerToast.info;
         
-    sonnerFn(toast.title, { description: toast.message });
+    sonnerFn(toast.message ? `${toast.title}: ${toast.message}` : toast.title);
   },
   removeToast: () => {},
 }));

@@ -1,10 +1,12 @@
+import { parseAffiliateCookie, AFFILIATE_COMMISSION_RATE } from "@/lib/affiliate-config";
 import { NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { successResponse, errorResponse } from "@/lib/api-response";
 import { auth } from "@/lib/auth";
 import { formatShippingAddress } from "@/lib/formatAddress";
 import { createOrderSchema } from "@/lib/validations/order";
-import { generateOrderNumber, calculateOrdertotalPrice, formatPrice } from "@/lib/utils";
+import { calculateOrdertotalPrice, formatPrice } from "@/lib/utils";
+import { generateOrderNumber } from "@/lib/order-number";
 import { FREE_SHIPPING_THRESHOLD, DEFAULT_SHIPPING_COST } from "@/lib/constants";
 import { processPayment } from "@/lib/payments/paymentFactory";
 import { sendOrderConfirmationEmail, sendAdminNewOrderNotification } from "@/lib/email-templates";
@@ -163,7 +165,7 @@ export async function POST(req: NextRequest) {
     const tax = 0;
     const total = Math.max(subtotal + shippingCost + tax - discount, 0);
 
-    const orderNumber = generateOrderNumber();
+    const orderNumber = await generateOrderNumber();
 
     // 4. Create order in a transaction
     const order = await prisma.$transaction(async (tx) => {
@@ -360,58 +362,40 @@ export async function POST(req: NextRequest) {
           }).catch(() => {});
         }
 
-        // Affiliate commission handling
+        // Affiliate commission handling: only on the product the affiliate's link pointed to
         const cookieHeader = req.headers.get("cookie") || "";
         const affiliateCookieMatch = cookieHeader.match(/affiliate_ref=([^;]+)/);
-        const rawCookie = affiliateCookieMatch ? decodeURIComponent(affiliateCookieMatch[1]) : null;
+        const ref = parseAffiliateCookie(affiliateCookieMatch ? decodeURIComponent(affiliateCookieMatch[1]) : null);
 
-        if (rawCookie) {
-          let affiliateCode = rawCookie;
-          let targetSlug = "storewide";
-
-          if (rawCookie.includes(":")) {
-            const parts = rawCookie.split(":");
-            affiliateCode = parts[0];
-            targetSlug = parts[1];
-          }
-
+        if (ref) {
           const affiliate = await prisma.affiliate.findUnique({
-            where: { affiliateCode },
-            select: { id: true, status: true },
+            where: { affiliateCode: ref.code },
+            select: { id: true, status: true, userId: true, email: true },
           });
 
-          if (affiliate && affiliate.status === "ACTIVE") {
-            let commissionableAmount = 0;
+          // Affiliates earn nothing on their own purchases (same account, or same email at checkout)
+          const isSelf =
+            !!affiliate &&
+            ((session?.user?.id && session.user.id === affiliate.userId) ||
+              (contact.email && contact.email.trim().toLowerCase() === affiliate.email.trim().toLowerCase()));
 
-            if (targetSlug === "storewide") {
-              commissionableAmount = subtotal;
-            } else {
-              for (const item of orderItemsData) {
-                const product = products.find((p) => p.id === item.productId);
-                if (product && product.slug === targetSlug) {
-                  commissionableAmount += item.totalPrice;
-                }
+          if (affiliate && affiliate.status === "ACTIVE" && !isSelf) {
+            let commissionableAmount = 0;
+            let affiliatedProductName = "";
+            for (const item of orderItemsData) {
+              const product = products.find((p) => p.id === item.productId);
+              if (product && product.slug === ref.slug) {
+                commissionableAmount += item.totalPrice;
+                affiliatedProductName = affiliatedProductName || item.productName;
               }
             }
 
             if (commissionableAmount > 0) {
-              const COMMISSION_RATE = 2.5;
-              const commissionAmount = Math.round((commissionableAmount * COMMISSION_RATE) / 100);
-
-              let affiliatedProductName = "Multiple Products";
-              if (targetSlug !== "storewide") {
-                const affiliatedItem = orderItemsData.find((i: any) => {
-                  const p = products.find((prod) => prod.id === i.productId);
-                  return p && p.slug === targetSlug;
-                });
-                if (affiliatedItem) {
-                  affiliatedProductName = affiliatedItem.productName;
-                }
-              }
+              const commissionAmount = Math.round((commissionableAmount * AFFILIATE_COMMISSION_RATE) / 100);
 
               await prisma.order.update({
                 where: { id: order.id },
-                data: { affiliateCode },
+                data: { affiliateCode: ref.code },
               });
 
               await prisma.affiliateCommission.create({
@@ -420,7 +404,7 @@ export async function POST(req: NextRequest) {
                   orderId: order.id,
                   productName: affiliatedProductName,
                   orderValue: commissionableAmount,
-                  commissionRate: COMMISSION_RATE,
+                  commissionRate: AFFILIATE_COMMISSION_RATE,
                   commissionAmount,
                   status: "PENDING",
                 },

@@ -7,6 +7,7 @@ import { Search, X, Loader2, Clock, ArrowRight } from "lucide-react";
 import { useDebounce } from "@/hooks/useDebounce";
 import { formatPrice, highlightMatch } from "@/lib/utils";
 import Link from "next/link";
+import { preloadProduct } from "@/lib/preloadProduct";
 import "./search-modal.css";
 
 interface SearchResult {
@@ -45,6 +46,7 @@ export default function SearchModal() {
   const [results, setResults] = useState<SearchResult[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [recentSearches, setRecentSearches] = useState<string[]>([]);
+  const [opening, setOpening] = useState<string | null>(null); // slug being loaded before we navigate
   
   const debouncedQuery = useDebounce(query, 300);
 
@@ -100,9 +102,16 @@ export default function SearchModal() {
     router.push(`/search?q=${encodeURIComponent(query.trim())}`);
   }
 
-  function handleResultClick(result: SearchResult) {
+  // Load the product + its cover first, then change page, so the book opens with its cover already showing.
+  async function handleResultClick(e: React.MouseEvent, result: SearchResult) {
+    e.preventDefault();
+    if (opening) return;
+    setOpening(result.slug);
     saveRecentSearch(result.name);
+    await preloadProduct(result.slug);
+    setOpening(null);
     closeSearch();
+    router.push(`/products?open=${encodeURIComponent(result.slug)}`);
   }
 
   function handleClear() {
@@ -176,7 +185,8 @@ export default function SearchModal() {
                 <Link
                   key={result.id}
                   href={`/products?open=${encodeURIComponent(result.slug)}`}
-                  onClick={() => handleResultClick(result)}
+                  onClick={(e) => handleResultClick(e, result)}
+                  aria-busy={opening === result.slug}
                   className="sm-row"
                   style={{ "--i": i } as React.CSSProperties}
                 >
@@ -192,7 +202,7 @@ export default function SearchModal() {
                       <span className="sm-price">{formatPrice(result.salePrice || result.regularPrice)}</span>
                     </div>
                   </div>
-                  <ArrowRight className="arrow" size={17} />
+                  {opening === result.slug ? <Loader2 className="sm-spin" size={17} /> : <ArrowRight className="arrow" size={17} />}
                 </Link>
               ))}
               {hasQuery && (

@@ -80,7 +80,7 @@ export default function AffiliateShareModal({ productSlug, productName, onClose 
           <p className="text-[#C8FF1F] text-xs font-semibold uppercase tracking-wider">Tips</p>
           <ul className="space-y-1 text-[#C9C6D6] text-xs">
             <li>• Share on Instagram, WhatsApp, or YouTube for best results</li>
-            <li>• Your cookie lasts 30 days — buyers don't have to purchase immediately</li>
+            <li>• Your cookie lasts 14 days — buyers don't have to purchase immediately</li>
             <li>• Commission is confirmed once the order is delivered</li>
           </ul>
         </div>

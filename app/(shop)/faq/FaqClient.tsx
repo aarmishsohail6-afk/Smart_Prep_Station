@@ -29,7 +29,7 @@ const FAQ_SECTIONS = [
     items: [
       {
         q: "How long does delivery take?",
-        a: "All orders are processed within 1-3 business days. Once processed, the expected shipping time via our reputable courier services is approximately 14 business days.",
+        a: "All orders are processed within 1-3 business days. Once processed, the expected shipping time via our reputable courier services is approximately 7-10 business days.",
       },
       {
         q: "Do you ship internationally?",

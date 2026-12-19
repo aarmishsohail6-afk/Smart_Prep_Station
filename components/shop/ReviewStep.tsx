@@ -1,5 +1,6 @@
 "use client";
 
+import { estimatedDeliveryDate } from "@/lib/delivery";
 import { formatShippingAddress } from "@/lib/formatAddress";
 import { useState } from "react";
 import { useSession } from "next-auth/react";
@@ -66,8 +67,7 @@ export default function ReviewStep({ onBack, onOrderPlaced, onPack }: {
         }).catch(() => {});
         addToast({
           type: "success",
-          title: "Order Placed Successfully! 🎉",
-          message: "Order " + data.data.orderNumber + " confirmed.",
+          title: "Order placed successfully",
         });
         // the packing scene is the order confirmation page: box, receipt, then the order details
         const o = data.data?.order ?? {};
@@ -77,7 +77,7 @@ export default function ReviewStep({ onBack, onOrderPlaced, onPack }: {
         const tax = Number(o.tax ?? 0);
         const orderNumber = String(data.data?.orderNumber ?? o.orderNumber ?? "");
         const placed = o.createdAt ? new Date(o.createdAt) : new Date();
-        const eta = new Date(placed); eta.setDate(eta.getDate() + 12);
+        const eta = estimatedDeliveryDate(placed);
         onPack(
           packItems,
           {

@@ -7,6 +7,7 @@ import CatalogGrid, { type GridHandle } from "./CatalogGrid";
 import type { CardProduct } from "./CatalogCard";
 import ProductBook from "./ProductBook";
 import { coverOf, modelOf } from "./modelViewer";
+import { preloadProduct } from "@/lib/preloadProduct";
 import type { BookOrigin } from "@/components/shop/bookScene";
 import "./catalog.css";
 
@@ -87,10 +88,18 @@ export default function Catalog() {
   // ?open=<slug> (from search) opens that product's book, also when already on this page.
   // The parameter is then removed, so searching for the same product again reopens it.
   const openSlug = sp.get("open");
+  const openReq = useRef(0);
   useEffect(() => {
     if (!openSlug) return;
-    setOpen({ slug: openSlug, title: "" });
+    const id = ++openReq.current;
+    // Drop ?open= right away (keeps ?ref= and the rest). This changes the URL, so the effect must not
+    // be cancelled by its own cleanup: only a newer request replaces this one.
     setParam({ open: "", page: sp.get("page") || "" });
+    // Load the product and its cover first, so the book never opens with an empty cover.
+    preloadProduct(openSlug).then((pre) => {
+      if (id !== openReq.current) return; // a newer open request replaced this one
+      setOpen({ slug: openSlug, title: pre?.title ?? "", cover: pre?.cover, model: pre?.model });
+    });
   }, [openSlug]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (

@@ -1,0 +1,7 @@
+SmartPrep Station - Invoices fix: logo embedded + order number fit
+
+Unzip into your project root, overwrite, restart npm run dev. No npm install needed.
+
+Files:
+ components/pdf/InvoiceDocument.tsx
+ lib/invoice-logo.ts            (NEW - logo embedded in code)

@@ -2,7 +2,8 @@ import { NextRequest } from "next/server";
 import { renderToBuffer } from "@react-pdf/renderer";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
-import InvoiceDocument from "@/components/pdf/InvoiceDocument";
+import InvoiceDocument, { buildInvoiceAssets } from "@/components/pdf/InvoiceDocument";
+import { orderToInvoice } from "@/lib/invoice-data";
 
 export async function GET(
   req: NextRequest,
@@ -30,47 +31,12 @@ export async function GET(
       return new Response("Unauthorized", { status: 403 });
     }
 
-    const customerName = order.user?.name || order.guestName || "Customer";
-    const customerEmail = order.user?.email || order.guestEmail || "";
-    const customerPhone = order.guestPhone || order.address?.phone || "";
-
-    const addressText = order.address
-      ? `${order.address.address}, ${order.address.city}, ${order.address.country} - ${order.address.postalCode}`
-      : "N/A";
-
-    const paymentMethodLabel =
-      order.paymentMethod === "CASH_ON_DELIVERY"
-        ? "Cash on Delivery"
-        : order.paymentMethod;
-
+    const assets = await buildInvoiceAssets();
     const pdfBuffer = await renderToBuffer(
-  InvoiceDocument({
-    orderNumber: order.orderNumber,
-    orderDate: new Date(order.createdAt).toLocaleDateString("en-PK", {
-      year: "numeric",
-      month: "long",
-      day: "numeric",
-    }),
-    customerName,
-    customerEmail,
-    customerPhone,
-    shippingAddress: addressText,
-    paymentMethod: paymentMethodLabel,
-    items: order.items.map((item) => ({
-      productName: item.productName,
-      variantName: item.variantSnapshot ? (item.variantSnapshot as any).variantName || (item.variantSnapshot as any).sku : null,
-      quantity: item.quantity,
-      price: item.unitPrice,
-      total: item.totalPrice,
-    })),
-    subtotal: order.subtotal,
-    shippingCost: order.shippingCost,
-    discount: order.discount,
-    total: order.total,
-  })
-);
+      InvoiceDocument({ ...assets, invoices: [orderToInvoice(order)] })
+    );
 
-    return new Response(pdfBuffer, {
+    return new Response(new Uint8Array(pdfBuffer), {
       status: 200,
       headers: {
         "Content-Type": "application/pdf",

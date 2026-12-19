@@ -11,6 +11,7 @@ export async function GET(req: NextRequest) {
   const page = parseInt(searchParams.get("page") || "1");
   const limit = parseInt(searchParams.get("limit") || "20");
   const status = searchParams.get("status");
+  const paymentStatus = searchParams.get("paymentStatus");
   const search = searchParams.get("search");
   const dateFrom = searchParams.get("dateFrom");
   const dateTo = searchParams.get("dateTo");
@@ -19,6 +20,10 @@ export async function GET(req: NextRequest) {
 
   if (status && status !== "ALL") {
     where.status = status;
+  }
+
+  if (paymentStatus && paymentStatus !== "ALL") {
+    where.paymentStatus = paymentStatus;
   }
 
   if (search) {

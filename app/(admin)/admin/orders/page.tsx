@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { Search, Loader2, Package, ChevronRight } from "lucide-react";
+import { Search, Loader2, Package, ChevronRight, Download } from "lucide-react";
 import { formatPrice, formatDate } from "@/lib/utils";
 
 interface Order {
@@ -28,6 +28,8 @@ const STATUS_OPTIONS = [
   "REFUNDED",
 ];
 
+const PAYMENT_STATUS_OPTIONS = ["ALL", "PENDING", "PAID", "FAILED", "REFUNDED"];
+
 const STATUS_STYLES: Record<string, string> = {
   PENDING: "bg-[#9c4a2f]/10 text-[#9c4a2f]",
   CONFIRMED: "bg-[#2a2521]/10 text-[#2a2521]",
@@ -46,11 +48,13 @@ export default function AdminOrdersPage() {
   const [status, setStatus] = useState("ALL");
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
+  const [paymentStatus, setPaymentStatus] = useState("ALL");
+  const [selected, setSelected] = useState<string[]>([]);
   const [page, setPage] = useState(1);
 
   useEffect(() => {
     fetchOrders();
-  }, [status, page]);
+  }, [status, paymentStatus, page]);
 
   async function fetchOrders() {
     setIsLoading(true);
@@ -58,6 +62,7 @@ export default function AdminOrdersPage() {
       page: page.toString(),
       limit: "20",
       ...(status !== "ALL" && { status }),
+      ...(paymentStatus !== "ALL" && { paymentStatus }),
       ...(search && { search }),
       ...(dateFrom && { dateFrom }),
       ...(dateTo && { dateTo }),
@@ -70,6 +75,34 @@ export default function AdminOrdersPage() {
       setPagination(data.pagination);
     }
     setIsLoading(false);
+  }
+
+  // Download invoices (4 per A4 page) for the ticked orders, or for ALL orders matching the filters
+  function downloadInvoices() {
+    const params = new URLSearchParams();
+    if (selected.length) {
+      params.set("ids", selected.join(","));
+    } else {
+      if (status !== "ALL") params.set("status", status);
+      if (paymentStatus !== "ALL") params.set("paymentStatus", paymentStatus);
+      if (search) params.set("search", search);
+      if (dateFrom) params.set("dateFrom", dateFrom);
+      if (dateTo) params.set("dateTo", dateTo);
+    }
+    const a = document.createElement("a");
+    a.href = `/api/admin/orders/invoices?${params}`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  }
+
+  function toggleOne(id: string) {
+    setSelected((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+  }
+
+  function toggleAll() {
+    const ids = orders.map((o) => o.id);
+    setSelected((prev) => (ids.every((id) => prev.includes(id)) ? prev.filter((x) => !ids.includes(x)) : Array.from(new Set([...prev, ...ids]))));
   }
 
   function handleSearch(e: React.FormEvent) {
@@ -110,14 +143,31 @@ export default function AdminOrdersPage() {
             ))}
           </select>
 
+          <select
+            value={paymentStatus}
+            onChange={(e) => {
+              setPaymentStatus(e.target.value);
+              setPage(1);
+            }}
+            className="bg-[#fbf8f1] border border-[rgba(42,37,33,0.14)] rounded-lg px-4 py-2.5 text-[#2a2521] text-sm focus:outline-none focus:border-[#9c4a2f]"
+          >
+            {PAYMENT_STATUS_OPTIONS.map((s) => (
+              <option key={s} value={s}>
+                {s === "ALL" ? "All Payments" : `Payment: ${s}`}
+              </option>
+            ))}
+          </select>
+
           <input
             type="date"
+            title="From date"
             value={dateFrom}
             onChange={(e) => setDateFrom(e.target.value)}
             className="bg-[#fbf8f1] border border-[rgba(42,37,33,0.14)] rounded-lg px-4 py-2.5 text-[#2a2521] text-sm focus:outline-none focus:border-[#9c4a2f]"
           />
           <input
             type="date"
+            title="To date"
             value={dateTo}
             onChange={(e) => setDateTo(e.target.value)}
             className="bg-[#fbf8f1] border border-[rgba(42,37,33,0.14)] rounded-lg px-4 py-2.5 text-[#2a2521] text-sm focus:outline-none focus:border-[#9c4a2f]"
@@ -129,7 +179,18 @@ export default function AdminOrdersPage() {
           >
             Search
           </button>
+          <button
+            type="button"
+            onClick={downloadInvoices}
+            className="inline-flex items-center gap-2 border border-[#2a2521] text-[#2a2521] hover:bg-[#2a2521] hover:text-[#f3ede3] font-bold px-5 py-2.5 rounded-lg text-sm transition-colors"
+          >
+            <Download className="w-4 h-4" />
+            {selected.length ? `Download ${selected.length} selected invoice(s)` : "Download invoices (filtered)"}
+          </button>
         </form>
+        <p className="text-xs text-[#7b7166]">
+          Tick orders to download only those, or leave all unticked to download every order matching the filters above. 4 invoices per A4 page, in one PDF.
+        </p>
       </div>
 
       {isLoading ? (
@@ -147,6 +208,9 @@ export default function AdminOrdersPage() {
           <table className="w-full">
             <thead>
               <tr className="border-b border-[rgba(42,37,33,0.14)] text-left">
+                <th className="px-5 py-3">
+                  <input type="checkbox" onChange={toggleAll} checked={orders.length > 0 && orders.every((o) => selected.includes(o.id))} />
+                </th>
                 <th className="px-5 py-3 text-[#2a2521] text-xs font-medium uppercase">Order</th>
                 <th className="px-5 py-3 text-[#2a2521] text-xs font-medium uppercase">Customer</th>
                 <th className="px-5 py-3 text-[#2a2521] text-xs font-medium uppercase">Date</th>
@@ -159,6 +223,9 @@ export default function AdminOrdersPage() {
             <tbody>
               {orders.map((order) => (
                 <tr key={order.id} className="border-b border-[rgba(42,37,33,0.14)] last:border-0 hover:bg-[#fbf8f1]/30">
+                  <td className="px-5 py-3">
+                    <input type="checkbox" checked={selected.includes(order.id)} onChange={() => toggleOne(order.id)} />
+                  </td>
                   <td className="px-5 py-3 text-[#2a2521] font-mono text-sm">
                     {order.orderNumber}
                   </td>

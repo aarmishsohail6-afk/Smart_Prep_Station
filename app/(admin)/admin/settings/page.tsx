@@ -11,6 +11,7 @@ import {
   Save,
   CheckCircle2,
 } from "lucide-react";
+import DeliveryAreasUpload from "@/components/admin/DeliveryAreasUpload";
 
 type Tab = "general" | "homepage" | "shipping" | "email" | "seo";
 
@@ -246,6 +247,7 @@ export default function SettingsPage() {
               onChange={(v) => setShipping({ ...shipping, supportedCountries: v })}
               placeholder="Pakistan, UAE, UK"
             />
+            <DeliveryAreasUpload />
           </>
         )}
 

@@ -1,42 +1,164 @@
-import { Document, Page, Text, View, Image, Svg, Rect, StyleSheet } from "@react-pdf/renderer";
-import { INVOICE_LOGO_DATA_URI } from "@/lib/invoice-logo";
+import {
+  Document,
+  Page,
+  Text,
+  View,
+  StyleSheet,
+  Link,
+} from "@react-pdf/renderer";
 
-/**
- * Black & white invoice. One invoice = a quarter of an A4 sheet (148.5mm x 210mm);
- * the same invoice is drawn 4 times per page so it can be printed once, cut along
- * the dashed lines and attached to parcels.
- */
-
-const PAGE_W = 595.28;
-const PAGE_H = 841.89;
-const LABEL_W = PAGE_W / 2;
-const LABEL_H = PAGE_H / 2;
-const PAD = 14;
-const MAX_ITEMS = 5;
-
-export const BRAND = {
-  name: "SmartPrep Station",
-  tagline: "Smart prep, Better results",
-  address: "I.I Chundrigar Road, Karachi, Pakistan",
-  phone: "+92 334 3520477",
-  email: "smartprepstation@gmail.com",
-  website: "smartprepstation.liveblog365.com",
-  websiteUrl: "https://smartprepstation.liveblog365.com",
-};
-
-const INK = "#000000";
-const SOFT = "#333333";
-
-const s = StyleSheet.create({
-  page: { backgroundColor: "#FFFFFF", fontFamily: "Helvetica", color: INK, flexDirection: "row", flexWrap: "wrap" },
-  cell: { width: LABEL_W, height: LABEL_H, padding: PAD, borderRightWidth: 0.5, borderBottomWidth: 0.5, borderColor: INK, borderStyle: "dashed" },
-  row: { flexDirection: "row" },
-  bold: { fontFamily: "Helvetica-Bold" },
-  lbl: { fontFamily: "Helvetica-Bold", fontSize: 6.5, letterSpacing: 0.6, marginBottom: 3 },
-  th: { fontFamily: "Helvetica-Bold", fontSize: 6.8, color: "#FFFFFF", letterSpacing: 0.4 },
+const styles = StyleSheet.create({
+  page: {
+    padding: 0,
+    fontSize: 10,
+    fontFamily: "Helvetica",
+    color: "#161A35",
+    backgroundColor: "#FFFFFF",
+  },
+  header: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "flex-start",
+    backgroundColor: "#161A35",
+    padding: 40,
+    paddingBottom: 30,
+    borderBottomWidth: 4,
+    borderBottomColor: "#C8FF1F",
+  },
+  brandName: {
+    fontSize: 24,
+    fontWeight: "bold",
+    color: "#C8FF1F",
+  },
+  brandTagline: {
+    fontSize: 9,
+    color: "#C9C6D6",
+    marginTop: 2,
+  },
+  invoiceTitle: {
+    fontSize: 18,
+    fontWeight: "bold",
+    textAlign: "right",
+    color: "#FFFFFF",
+  },
+  invoiceMeta: {
+    fontSize: 9,
+    color: "#C9C6D6",
+    textAlign: "right",
+    marginTop: 4,
+  },
+  content: {
+    padding: 40,
+  },
+  section: {
+    marginBottom: 20,
+  },
+  row: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+  },
+  col: {
+    flexDirection: "column",
+    width: "48%",
+  },
+  labelText: {
+    fontSize: 9,
+    color: "#9995AD",
+    marginBottom: 3,
+    textTransform: "uppercase",
+    letterSpacing: 0.5,
+  },
+  valueText: {
+    fontSize: 10,
+    color: "#161A35",
+    marginBottom: 2,
+    fontWeight: "bold",
+  },
+  table: {
+    marginTop: 10,
+  },
+  tableHeader: {
+    flexDirection: "row",
+    backgroundColor: "#1D2244",
+    paddingVertical: 8,
+    paddingHorizontal: 10,
+    borderRadius: 4,
+  },
+  tableHeaderText: {
+    fontSize: 9,
+    fontWeight: "bold",
+    color: "#FFFFFF",
+    textTransform: "uppercase",
+  },
+  tableRow: {
+    flexDirection: "row",
+    paddingVertical: 10,
+    paddingHorizontal: 10,
+    borderBottomWidth: 1,
+    borderBottomColor: "#252B54",
+  },
+  colName: { width: "40%" },
+  colQty: { width: "15%", textAlign: "center" },
+  colPrice: { width: "20%", textAlign: "right" },
+  colTotal: { width: "25%", textAlign: "right" },
+  totalsSection: {
+    marginTop: 20,
+    alignItems: "flex-end",
+  },
+  totalsRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    width: 200,
+    marginBottom: 4,
+  },
+  totalsLabel: {
+    fontSize: 9,
+    color: "#9995AD",
+  },
+  totalsValue: {
+    fontSize: 9,
+    color: "#161A35",
+    fontWeight: "bold",
+  },
+  grandTotalRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    width: 200,
+    marginTop: 6,
+    paddingTop: 6,
+    borderTopWidth: 2,
+    borderTopColor: "#161A35",
+  },
+  grandTotalLabel: {
+    fontSize: 11,
+    fontWeight: "bold",
+    color: "#161A35",
+  },
+  grandTotalValue: {
+    fontSize: 11,
+    fontWeight: "bold",
+    color: "#161A35",
+  },
+  footer: {
+    position: "absolute",
+    bottom: 0,
+    left: 0,
+    right: 0,
+    backgroundColor: "#101329",
+    padding: 20,
+    textAlign: "center",
+  },
+  footerText: {
+    fontSize: 8,
+    color: "#C9C6D6",
+    marginBottom: 2,
+  },
+  footerHighlight: {
+    color: "#C8FF1F",
+  },
 });
 
-export interface InvoiceItem {
+interface InvoiceItem {
   productName: string;
   variantName?: string | null;
   quantity: number;
@@ -44,220 +166,157 @@ export interface InvoiceItem {
   total: number;
 }
 
-export interface InvoiceProps {
+interface InvoiceProps {
   orderNumber: string;
   orderDate: string;
   customerName: string;
-  customerEmail?: string;
+  customerEmail: string;
   customerPhone: string;
   shippingAddress: string;
-  city?: string;
+  mapPin?: { address: string; coords: string; link: string } | null;
   paymentMethod: string;
-  isCOD: boolean;
-  paymentStatus?: string;
   items: InvoiceItem[];
   subtotal: number;
   shippingCost: number;
   discount: number;
   total: number;
-  notes?: string | null;
 }
 
-export interface InvoiceAssets {
-  qrMatrix: boolean[][];
-  logoPath: string;
+function formatCurrency(amount: number): string {
+  const num = Number(amount);
+  if (isNaN(num)) return "Rs. 0";
+  return `Rs. ${num.toLocaleString("en-PK")}`;
 }
 
-// Pre-computed QR code (error correction M) for BRAND.websiteUrl - no external package needed.
-// If the website URL ever changes, regenerate this matrix.
-const QR_ROWS = [
-  "11111110111011000111101111111",
-  "10000010100101001010001000001",
-  "10111010001101000011001011101",
-  "10111010100111111101001011101",
-  "10111010010100110001001011101",
-  "10000010000000001111001000001",
-  "11111110101010101010101111111",
-  "00000000110000011100000000000",
-  "10110111001100100101101001011",
-  "01110001110111000111101110001",
-  "11111010100101001010010110110",
-  "01011101100001111001001000001",
-  "11001011011001111100000101100",
-  "11111100000111110001011000111",
-  "01001111010011100011001100111",
-  "00010001100110101010110010010",
-  "10111111101110100010010111010",
-  "00001100011110010100110101110",
-  "10010110110011111010110110100",
-  "00110001000111111111101010100",
-  "01111110110011111111111111100",
-  "00000000101000001001100011111",
-  "11111110101000100011101011010",
-  "10000010111001100000100011001",
-  "10111010011010000100111110111",
-  "10111010100111011100110111001",
-  "10111010111011001011000100101",
-  "10000010011010100001100101010",
-  "11111110110000100011110101010",
-];
-
-/** Logo path + QR matrix; built once and reused for the 4 copies. */
-export async function buildInvoiceAssets(): Promise<InvoiceAssets> {
-  const qrMatrix = QR_ROWS.map((r) => r.split("").map((c) => c === "1"));
-  return { qrMatrix, logoPath: INVOICE_LOGO_DATA_URI };
-}
-
-function rs(n: number) {
-  const v = Number(n);
-  return `Rs. ${Number.isFinite(v) ? Math.round(v).toLocaleString("en-US") : "0"}`;
-}
-
-function Qr({ matrix, size }: { matrix: boolean[][]; size: number }) {
-  const quiet = 1;
-  const n = matrix.length + quiet * 2;
-  const u = size / n;
-  const rects: JSX.Element[] = [];
-  matrix.forEach((row, y) =>
-    row.forEach((on, x) => {
-      if (on) rects.push(<Rect key={`${x}-${y}`} x={(x + quiet) * u} y={(y + quiet) * u} width={u + 0.15} height={u + 0.15} fill={INK} />);
-    })
-  );
+export default function InvoiceDocument({
+  orderNumber,
+  orderDate,
+  customerName,
+  customerEmail,
+  customerPhone,
+  shippingAddress,
+  mapPin,
+  paymentMethod,
+  items,
+  subtotal,
+  shippingCost,
+  discount,
+  total,
+}: InvoiceProps) {
   return (
-    <Svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
-      {rects}
-    </Svg>
-  );
-}
-
-function Field({ label, value, bold, size = 7.5 }: { label: string; value: string; bold?: boolean; size?: number }) {
-  return (
-    <View style={{ flexDirection: "row", marginBottom: 2.5 }}>
-      <Text style={{ fontSize: 7, width: 40, color: SOFT }}>{label}</Text>
-      <Text style={[{ fontSize: size, flex: 1 }, bold ? s.bold : {}]}>{value || "-"}</Text>
-    </View>
-  );
-}
-
-function Invoice({ p, assets }: { p: InvoiceProps; assets: InvoiceAssets }) {
-  const shown = p.items.slice(0, MAX_ITEMS);
-  const extra = p.items.length - shown.length;
-  const paidLabel = p.paymentStatus === "PAID" ? "Paid" : p.isCOD ? "Pay on delivery" : "Pending";
-
-  return (
-    <View style={s.cell}>
-      {/* Header */}
-      <View style={[s.row, { justifyContent: "space-between", alignItems: "flex-end", paddingBottom: 7, borderBottomWidth: 2, borderColor: INK }]}>
-        <View>
-          <Image src={assets.logoPath} style={{ width: 112, height: 32 }} />
+    <Document>
+      <Page size="A4" style={styles.page}>
+        {/* Header */}
+        <View style={styles.header}>
+          <View>
+            <Text style={styles.brandName}>SmartPrep Station</Text>
+            <Text style={styles.brandTagline}>Ace Your Exams</Text>
+          </View>
+          <View>
+            <Text style={styles.invoiceTitle}>INVOICE</Text>
+            <Text style={styles.invoiceMeta}>{orderNumber}</Text>
+            <Text style={styles.invoiceMeta}>{orderDate}</Text>
+          </View>
         </View>
-        <View style={{ alignItems: "flex-end" }}>
-          <Text style={[s.bold, { fontSize: 18, letterSpacing: 2 }]}>INVOICE</Text>
-          <Text style={{ fontSize: 6.5, color: SOFT, marginTop: 1 }}>{BRAND.tagline}</Text>
-        </View>
-      </View>
 
-      {/* Customer + order details */}
-      <View style={[s.row, { marginTop: 9 }]}>
-        <View style={{ width: "50%", paddingRight: 8 }}>
-          <Text style={s.lbl}>BILLED &amp; DELIVER TO</Text>
-          <Text style={[s.bold, { fontSize: 9.5, marginBottom: 3 }]}>{p.customerName}</Text>
-          <Field label="Phone" value={p.customerPhone} />
-          <Field label="Email" value={p.customerEmail || ""} />
-          <Field label="Address" value={p.shippingAddress} />
-        </View>
-        <View style={{ width: "50%", borderWidth: 1, borderColor: INK, padding: 5 }}>
-          <Text style={s.lbl}>ORDER DETAILS</Text>
-          <Field label="Order No." value={p.orderNumber} bold size={6.6} />
-          <Field label="Date" value={p.orderDate} />
-          <Field label="Payment" value={p.paymentMethod} />
-          <Field label="Status" value={paidLabel} />
-        </View>
-      </View>
+        <View style={styles.content}>
+          {/* Customer & Shipping Info */}
+          <View style={[styles.section, styles.row]}>
+            <View style={styles.col}>
+              <Text style={styles.labelText}>Billed To</Text>
+              <Text style={styles.valueText}>{customerName}</Text>
+              <Text style={styles.valueText}>{customerEmail}</Text>
+              <Text style={styles.valueText}>{customerPhone}</Text>
+            </View>
+            <View style={styles.col}>
+              <Text style={styles.labelText}>Shipping Address</Text>
+              <Text style={styles.valueText}>{shippingAddress}</Text>
+              {mapPin && (
+                <View style={{ marginTop: 6 }}>
+                  <Text style={styles.labelText}>Map Location</Text>
+                  {!!mapPin.address && (
+                    <Text style={{ fontSize: 9, color: "#161A35", marginBottom: 2 }}>
+                      {mapPin.address}
+                    </Text>
+                  )}
+                  <Text style={{ fontSize: 8, color: "#6B6880", marginBottom: 2 }}>
+                    {mapPin.coords}
+                  </Text>
+                  <Link src={mapPin.link} style={{ fontSize: 8, color: "#2563EB" }}>
+                    Open in Google Maps
+                  </Link>
+                </View>
+              )}
+              <Text style={[styles.labelText, { marginTop: 10 }]}>Payment Method</Text>
+              <Text style={styles.valueText}>{paymentMethod}</Text>
+            </View>
+          </View>
 
-      {/* Items table */}
-      <View style={{ marginTop: 9 }}>
-        <View style={[s.row, { backgroundColor: INK, paddingVertical: 4, paddingHorizontal: 4 }]}>
-          <Text style={[s.th, { width: "50%" }]}>ITEM</Text>
-          <Text style={[s.th, { width: "10%", textAlign: "center" }]}>QTY</Text>
-          <Text style={[s.th, { width: "19%", textAlign: "right" }]}>PRICE</Text>
-          <Text style={[s.th, { width: "21%", textAlign: "right" }]}>TOTAL</Text>
-        </View>
-        {shown.map((it, i) => (
-          <View key={i} wrap={false} style={[s.row, { paddingVertical: 3.5, paddingHorizontal: 4, borderBottomWidth: 0.5, borderColor: INK }]}>
-            <View style={{ width: "50%", paddingRight: 4 }}>
-              <Text style={[s.bold, { fontSize: 7.3 }]}>
-                {it.productName.length > 52 ? it.productName.slice(0, 51) + "…" : it.productName}
+          {/* Items Table */}
+          <View style={styles.table}>
+            <View style={styles.tableHeader}>
+              <Text style={[styles.tableHeaderText, styles.colName]}>Item</Text>
+              <Text style={[styles.tableHeaderText, styles.colQty]}>Qty</Text>
+              <Text style={[styles.tableHeaderText, styles.colPrice]}>Price</Text>
+              <Text style={[styles.tableHeaderText, styles.colTotal]}>Total</Text>
+            </View>
+
+            {items.map((item, i) => (
+              <View key={i} style={styles.tableRow}>
+                <View style={styles.colName}>
+                  <Text style={styles.valueText}>{item.productName}</Text>
+                  {item.variantName && (
+                    <Text style={{ marginTop: 2, fontSize: 8, color: "#6B6880" }}>
+                      {item.variantName}
+                    </Text>
+                  )}
+                </View>
+                <Text style={[styles.valueText, styles.colQty]}>{item.quantity}</Text>
+                <Text style={[styles.valueText, styles.colPrice]}>
+                  {formatCurrency(item.price)}
+                </Text>
+                <Text style={[styles.valueText, styles.colTotal]}>
+                  {formatCurrency(item.total)}
+                </Text>
+              </View>
+            ))}
+          </View>
+
+          {/* Totals */}
+          <View style={styles.totalsSection}>
+            <View style={styles.totalsRow}>
+              <Text style={styles.totalsLabel}>Subtotal</Text>
+              <Text style={styles.totalsValue}>{formatCurrency(subtotal)}</Text>
+            </View>
+            <View style={styles.totalsRow}>
+              <Text style={styles.totalsLabel}>Shipping</Text>
+              <Text style={styles.totalsValue}>
+                {shippingCost === 0 ? "Free" : formatCurrency(shippingCost)}
               </Text>
-              {it.variantName ? <Text style={{ fontSize: 6.3, color: SOFT, marginTop: 1 }}>Variant: {it.variantName}</Text> : null}
             </View>
-            <Text style={{ fontSize: 7.3, width: "10%", textAlign: "center" }}>{it.quantity}</Text>
-            <Text style={{ fontSize: 7.3, width: "19%", textAlign: "right" }}>{rs(it.price)}</Text>
-            <Text style={[s.bold, { fontSize: 7.3, width: "21%", textAlign: "right" }]}>{rs(it.total)}</Text>
-          </View>
-        ))}
-        {extra > 0 && <Text style={{ fontSize: 6.5, marginTop: 3, paddingHorizontal: 4 }}>+ {extra} more item(s) in this order</Text>}
-      </View>
-
-      {/* Totals */}
-      <View style={{ alignItems: "flex-end", marginTop: 7 }}>
-        <View style={{ width: 150 }}>
-          <View style={[s.row, { justifyContent: "space-between", marginBottom: 2.5 }]}>
-            <Text style={{ fontSize: 7.5 }}>Subtotal</Text>
-            <Text style={{ fontSize: 7.5 }}>{rs(p.subtotal)}</Text>
-          </View>
-          <View style={[s.row, { justifyContent: "space-between", marginBottom: 2.5 }]}>
-            <Text style={{ fontSize: 7.5 }}>Shipping</Text>
-            <Text style={{ fontSize: 7.5 }}>{p.shippingCost === 0 ? "Free" : rs(p.shippingCost)}</Text>
-          </View>
-          {p.discount > 0 && (
-            <View style={[s.row, { justifyContent: "space-between", marginBottom: 2.5 }]}>
-              <Text style={{ fontSize: 7.5 }}>Discount</Text>
-              <Text style={{ fontSize: 7.5 }}>- {rs(p.discount)}</Text>
+            {discount > 0 && (
+              <View style={styles.totalsRow}>
+                <Text style={styles.totalsLabel}>Discount</Text>
+                <Text style={styles.totalsValue}>-{formatCurrency(discount)}</Text>
+              </View>
+            )}
+            <View style={styles.grandTotalRow}>
+              <Text style={styles.grandTotalLabel}>Total</Text>
+              <Text style={styles.grandTotalValue}>{formatCurrency(total)}</Text>
             </View>
-          )}
-          <View style={[s.row, { justifyContent: "space-between", borderTopWidth: 1.5, borderBottomWidth: 1.5, borderColor: INK, paddingVertical: 4, marginTop: 2 }]}>
-            <Text style={[s.bold, { fontSize: 9.5 }]}>TOTAL</Text>
-            <Text style={[s.bold, { fontSize: 9.5 }]}>{rs(p.total)}</Text>
           </View>
-          {p.isCOD && p.paymentStatus !== "PAID" && (
-            <Text style={{ fontSize: 6.5, textAlign: "right", marginTop: 3 }}>Please pay {rs(p.total)} on delivery</Text>
-          )}
         </View>
-      </View>
 
-      {/* Footer: website QR + brand contact */}
-      <View style={{ position: "absolute", left: PAD, right: PAD, bottom: PAD, borderTopWidth: 0.75, borderColor: INK, paddingTop: 6, flexDirection: "row", alignItems: "center" }}>
-        <View style={{ width: 54, height: 54, borderWidth: 0.75, borderColor: INK, alignItems: "center", justifyContent: "center" }}>
-          <Qr matrix={assets.qrMatrix} size={50} />
+        {/* Footer */}
+        <View style={styles.footer}>
+          <Text style={styles.footerText}>
+            Thank you for shopping with <Text style={styles.footerHighlight}>SmartPrep Station</Text>!
+          </Text>
+          <Text style={styles.footerText}>
+            For questions, contact smartprepstation@gmail.com
+          </Text>
         </View>
-        <View style={{ marginLeft: 9, flex: 1 }}>
-          <Text style={[s.bold, { fontSize: 8, marginBottom: 2 }]}>Thank you for shopping with {BRAND.name}!</Text>
-          <Text style={{ fontSize: 6.5, marginBottom: 1 }}>{BRAND.address}</Text>
-          <Text style={{ fontSize: 6.5, marginBottom: 1 }}>Phone: {BRAND.phone}  |  Email: {BRAND.email}</Text>
-          <Text style={{ fontSize: 6.5 }}>Web: {BRAND.website}  (scan QR to visit)</Text>
-        </View>
-      </View>
-    </View>
-  );
-}
-
-/**
- * One or many invoices. Each A4 page holds up to 4 invoices (2 x 2). A single invoice
- * only fills the top-left quarter of its page; 8 invoices fill exactly 2 pages.
- */
-export default function InvoiceDocument({ invoices, ...assets }: { invoices: InvoiceProps[] } & InvoiceAssets) {
-  const pages: InvoiceProps[][] = [];
-  for (let i = 0; i < invoices.length; i += 4) pages.push(invoices.slice(i, i + 4));
-  return (
-    <Document title={invoices.length === 1 ? `Invoice ${invoices[0].orderNumber}` : `Invoices (${invoices.length})`}>
-      {pages.map((group, pi) => (
-        <Page key={pi} size="A4" style={s.page}>
-          {group.map((inv, i) => (
-            <Invoice key={i} p={inv} assets={assets} />
-          ))}
-        </Page>
-      ))}
+      </Page>
     </Document>
   );
 }

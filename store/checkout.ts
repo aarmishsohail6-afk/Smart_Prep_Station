@@ -19,6 +19,12 @@ export interface address {
   saveAddress?: boolean;
 }
 
+export interface MapLocation {
+  latitude: number;
+  longitude: number;
+  mapAddress: string;
+}
+
 export type CheckoutStep = "contact" | "shipping" | "payment" | "review";
 
 interface CheckoutStore {
@@ -28,6 +34,7 @@ interface CheckoutStore {
   selectedAddressId: string | null;
   areaName: string;
   deliveryFee: number;
+  mapLocation: MapLocation | null;
   paymentMethod: string;
   couponCode: string;
   discount: number;
@@ -38,6 +45,7 @@ interface CheckoutStore {
   setSelectedAddressId: (id: string | null) => void;
   setAreaName: (areaName: string) => void;
   setDeliveryFee: (fee: number) => void;
+  setMapLocation: (loc: MapLocation | null) => void;
   setPaymentMethod: (method: string) => void;
   setCouponCode: (code: string) => void;
   setDiscount: (amount: number) => void;
@@ -61,6 +69,7 @@ export const useCheckoutStore = create<CheckoutStore>((set) => ({
   selectedAddressId: null,
   areaName: "",
   deliveryFee: 0,
+  mapLocation: null,
   paymentMethod: "CASH_ON_DELIVERY",
   couponCode: "",
   discount: 0,
@@ -71,6 +80,7 @@ export const useCheckoutStore = create<CheckoutStore>((set) => ({
   setSelectedAddressId: (id) => set({ selectedAddressId: id }),
   setAreaName: (areaName) => set({ areaName }),
   setDeliveryFee: (fee) => set({ deliveryFee: fee }),
+  setMapLocation: (mapLocation) => set({ mapLocation }),
   setPaymentMethod: (method) => set({ paymentMethod: method }),
   setCouponCode: (code) => set({ couponCode: code }),
   setDiscount: (amount) => set({ discount: amount }),
@@ -88,6 +98,7 @@ export const useCheckoutStore = create<CheckoutStore>((set) => ({
         postalCode: "",
       },
       selectedAddressId: null,
+      mapLocation: null,
       paymentMethod: "CASH_ON_DELIVERY",
       couponCode: "",
       discount: 0,

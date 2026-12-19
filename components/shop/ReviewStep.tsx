@@ -19,7 +19,7 @@ export default function ReviewStep({ onBack, onOrderPlaced, onPack }: {
   const { data: session } = useSession();
   const { items: cartItems, buyNowItem, clearCart, setBuyNowItem } = useCartStore();
   const items = buyNowItem ? [buyNowItem] : cartItems;
-  const { contact, shipping, paymentMethod, couponCode, notes, areaName, deliveryFee, reset } = useCheckoutStore();
+  const { contact, shipping, paymentMethod, couponCode, notes, areaName, deliveryFee, mapLocation, reset } = useCheckoutStore();
 
   const { addToast } = useUIStore();
   const [isPlacing, setIsPlacing] = useState(false);
@@ -43,6 +43,7 @@ export default function ReviewStep({ onBack, onOrderPlaced, onPack }: {
           shipping,
           areaName,
           deliveryFee,
+          mapLocation,
           paymentMethod,
           couponCode: couponCode || null,
           notes,
@@ -146,6 +147,11 @@ export default function ReviewStep({ onBack, onOrderPlaced, onPack }: {
           {shipping.address}, {shipping.city}, {shipping.country} - {shipping.postalCode}
         </p>
         <p className="text-[var(--ink)] text-sm">{shipping.phone}</p>
+        {mapLocation && (
+          <p className="text-[var(--dim)] text-xs mt-1.5">
+            Map pin: {mapLocation.mapAddress}
+          </p>
+        )}
       </div>
 
       {/* Payment */}

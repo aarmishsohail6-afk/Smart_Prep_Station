@@ -95,6 +95,14 @@ export const createOrderSchema = z.object({
   }),
   areaName: z.string().optional(),
   deliveryFee: z.number().optional(),
+  mapLocation: z
+    .object({
+      latitude: z.number().min(-90).max(90),
+      longitude: z.number().min(-180).max(180),
+      mapAddress: z.string().max(500),
+    })
+    .optional()
+    .nullable(),
   paymentMethod: z.string(),
   couponCode: z.string().optional().nullable(),
   notes: z.string().optional(),

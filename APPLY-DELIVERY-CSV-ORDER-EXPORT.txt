@@ -1,0 +1,6 @@
+Unzip into the project root (folder with package.json), overwrite when asked, restart npm run dev.
+No database migration and no new npm packages are needed.
+
+1) Admin > Settings > Shipping: "Delivery charges by area (CSV)" panel (upload / download current list / restore defaults).
+   CSV header: Area,Delivery Price. If nothing is uploaded, the built-in default prices are used.
+2) Admin > Orders: "Export CSV" button (status + time period filters).

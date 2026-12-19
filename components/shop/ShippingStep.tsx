@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { useSession } from "next-auth/react";
 import { useCheckoutStore } from "@/store/checkout";
 import { checkoutShippingSchema } from "@/lib/validations/order";
+import MapLocationPicker from "@/components/shop/MapLocationPicker";
 import { MapPin, Phone, User, Hash, Check, Plus, Loader2, Package } from "lucide-react";
 
 
@@ -191,6 +192,7 @@ export default function ShippingStep({
     selectedAddressId, setSelectedAddressId,
     areaName, setAreaName,
     deliveryFee, setDeliveryFee,
+    mapLocation, setMapLocation,
     contact,
   } = useCheckoutStore();
 
@@ -414,6 +416,18 @@ export default function ShippingStep({
           </div>
         )}
       </div>
+      )}
+
+      {/* -- MAP PIN (appears once the delivery area is chosen) -- */}
+      {areaName && (
+        <MapLocationPicker
+          value={mapLocation}
+          onChange={setMapLocation}
+          onAddressPicked={(addr) => {
+            // Prefill the typed address from the pin only if it's still empty
+            setFormData((prev) => (prev.address.trim() ? prev : { ...prev, address: addr }));
+          }}
+        />
       )}
 
       {/* -- FULL ADDRESS -- */}
@@ -655,4 +669,4 @@ export default function ShippingStep({
       </div>
     </form>
   );
-}
+}

@@ -1,0 +1,14 @@
+SmartPrep Station - combined update (everything works together)
+
+Unzip into your project root (folder with package.json), overwrite when asked, restart npm run dev.
+No database migration and no npm install needed (no new packages).
+
+Included:
+ A) Delivery charges CSV upload (Admin > Settings > Shipping) + areas used at checkout
+ B) Orders CSV export (Admin > Orders > "Export CSV": status + time period)
+ C) Invoices: black & white, 4 per A4 page, bulk download, payment-status filter, checkboxes
+ D) Invoice logo fix (logo embedded in code) + order number fit
+
+Orders page (app/(admin)/admin/orders/page.tsx) is a merge of B and C.
+Delete lib/code128.ts if you applied an earlier invoice version.
+Apply this zip only (not the individual earlier zips) - it already contains them.

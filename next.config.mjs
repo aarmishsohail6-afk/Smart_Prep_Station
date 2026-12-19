@@ -1,5 +1,16 @@
 /** @type {import('next').NextConfig} */
+// Expose the Google Maps keys (VITE_GOOGLE_MAPS_API_KEY ... _8) to the browser.
+// They are referrer-restricted browser keys, so inlining them is expected.
+const mapsKeyEnv = {};
+for (const name of [
+  "VITE_GOOGLE_MAPS_API_KEY",
+  ...Array.from({ length: 7 }, (_, i) => `VITE_GOOGLE_MAPS_API_KEY_${i + 2}`),
+]) {
+  mapsKeyEnv[name] = process.env[name] ?? "";
+}
+
 const nextConfig = {
+  env: mapsKeyEnv,
   eslint: {
     ignoreDuringBuilds: true,
   },

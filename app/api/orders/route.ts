@@ -26,7 +26,7 @@ export async function POST(req: NextRequest) {
       return errorResponse(result.error.issues[0]?.message ?? "Invalid data.", 400);
     }
 
-    const { items, contact, shipping, areaName, deliveryFee, paymentMethod, couponCode, notes } = result.data;
+    const { items, contact, shipping, areaName, deliveryFee, mapLocation, paymentMethod, couponCode, notes } = result.data;
 
     // 1. Validate stock for each item
     const productIds = items.map((i) => i.productId);
@@ -194,6 +194,9 @@ export async function POST(req: NextRequest) {
               city: shipping.city,
               address: shipping.address,
               postalCode: shipping.postalCode,
+              latitude: mapLocation?.latitude ?? null,
+              longitude: mapLocation?.longitude ?? null,
+              mapAddress: mapLocation?.mapAddress ?? null,
             },
           },
           statusHistory: {
@@ -272,7 +275,11 @@ export async function POST(req: NextRequest) {
 
     // 6. Send confirmation email
     // Pull variantName from variantSnapshot where we stored it above.
-    const addressText = `${shipping.address}, ${shipping.city}, ${shipping.country} - ${shipping.postalCode}`;
+    const addressText =
+      `${shipping.address}, ${shipping.city}, ${shipping.country} - ${shipping.postalCode}` +
+      (mapLocation
+        ? ` (Map pin: https://www.google.com/maps/search/?api=1&query=${mapLocation.latitude},${mapLocation.longitude})`
+        : "");
 
     const orderForClient = {
       ...order,
@@ -284,7 +291,12 @@ export async function POST(req: NextRequest) {
         quantity: item.quantity,
         totalPrice: item.totalPrice,
       })),
-      address: shipping,
+      address: {
+        ...shipping,
+        latitude: mapLocation?.latitude ?? null,
+        longitude: mapLocation?.longitude ?? null,
+        mapAddress: mapLocation?.mapAddress ?? null,
+      },
     };
 
     // Preload order into serverCache so confirmation page loads instantaneously

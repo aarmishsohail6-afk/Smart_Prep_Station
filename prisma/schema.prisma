@@ -299,6 +299,10 @@ model OrderAddress {
   city       String
   address    String
   postalCode String?
+  // Optional precise delivery pin chosen on the map at checkout
+  latitude   Float?
+  longitude  Float?
+  mapAddress String?
   order      Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
 
   @@map("order_addresses")

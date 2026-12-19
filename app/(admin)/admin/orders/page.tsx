@@ -28,6 +28,18 @@ const STATUS_OPTIONS = [
   "REFUNDED",
 ];
 
+const EXPORT_PERIODS = [
+  { value: "all", label: "All time" },
+  { value: "today", label: "Today" },
+  { value: "yesterday", label: "Yesterday" },
+  { value: "last7", label: "Last 7 days" },
+  { value: "last30", label: "Last 30 days" },
+  { value: "thisMonth", label: "This month" },
+  { value: "lastMonth", label: "Last month" },
+  { value: "thisYear", label: "This year" },
+  { value: "custom", label: "Custom range" },
+];
+
 const PAYMENT_STATUS_OPTIONS = ["ALL", "PENDING", "PAID", "FAILED", "REFUNDED"];
 
 const STATUS_STYLES: Record<string, string> = {
@@ -52,6 +64,15 @@ export default function AdminOrdersPage() {
   const [selected, setSelected] = useState<string[]>([]);
   const [page, setPage] = useState(1);
 
+  // CSV export
+  const [showExport, setShowExport] = useState(false);
+  const [exportStatus, setExportStatus] = useState("ALL");
+  const [exportPeriod, setExportPeriod] = useState("all");
+  const [exportFrom, setExportFrom] = useState("");
+  const [exportTo, setExportTo] = useState("");
+  const [isExporting, setIsExporting] = useState(false);
+  const [exportError, setExportError] = useState("");
+
   useEffect(() => {
     fetchOrders();
   }, [status, paymentStatus, page]);
@@ -75,6 +96,56 @@ export default function AdminOrdersPage() {
       setPagination(data.pagination);
     }
     setIsLoading(false);
+  }
+
+  async function handleExport() {
+    setExportError("");
+    if (exportPeriod === "custom" && !exportFrom && !exportTo) {
+      setExportError("Pick a start and/or end date.");
+      return;
+    }
+    if (exportPeriod === "custom" && exportFrom && exportTo && exportFrom > exportTo) {
+      setExportError("Start date must be before end date.");
+      return;
+    }
+    setIsExporting(true);
+    try {
+      const params = new URLSearchParams({ status: exportStatus, period: exportPeriod });
+      if (exportPeriod === "custom") {
+        if (exportFrom) params.set("dateFrom", exportFrom);
+        if (exportTo) params.set("dateTo", exportTo);
+      }
+      const res = await fetch(`/api/admin/orders/export?${params}`);
+      if (!res.ok) {
+        let msg = "Export failed.";
+        try {
+          msg = (await res.json()).error || msg;
+        } catch {}
+        setExportError(msg);
+        return;
+      }
+      const count = Number(res.headers.get("X-Row-Count") || "0");
+      if (count === 0) {
+        setExportError("No orders match these filters.");
+        return;
+      }
+      const blob = await res.blob();
+      const cd = res.headers.get("Content-Disposition") || "";
+      const filename = /filename="([^"]+)"/.exec(cd)?.[1] || "orders.csv";
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      setShowExport(false);
+    } catch {
+      setExportError("Export failed. Please try again.");
+    } finally {
+      setIsExporting(false);
+    }
   }
 
   // Download invoices (4 per A4 page) for the ticked orders, or for ALL orders matching the filters
@@ -113,7 +184,89 @@ export default function AdminOrdersPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold text-[#2a2521]">Orders</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-bold text-[#2a2521]">Orders</h1>
+        <button
+          type="button"
+          onClick={() => {
+            setExportStatus(status);
+            setExportError("");
+            setShowExport((v) => !v);
+          }}
+          className="inline-flex items-center gap-2 bg-[#2a2521] hover:bg-[#453d36] text-[#f3ede3] font-bold px-4 py-2.5 rounded-lg text-sm transition-colors"
+        >
+          <Download className="w-4 h-4" /> Export CSV
+        </button>
+      </div>
+
+      {showExport && (
+        <div className="bg-[#fbf8f1] border border-[rgba(42,37,33,0.14)] rounded-2xl p-4 space-y-3">
+          <p className="text-[#2a2521] text-sm font-bold">Download orders as CSV</p>
+          <div className="flex flex-wrap items-end gap-3">
+            <label className="text-xs text-[#7b7166] space-y-1">
+              <span className="block">Status</span>
+              <select
+                value={exportStatus}
+                onChange={(e) => setExportStatus(e.target.value)}
+                className="bg-[#fbf8f1] border border-[rgba(42,37,33,0.14)] rounded-lg px-4 py-2.5 text-[#2a2521] text-sm focus:outline-none focus:border-[#9c4a2f]"
+              >
+                {STATUS_OPTIONS.map((st) => (
+                  <option key={st} value={st}>
+                    {st === "ALL" ? "All statuses" : st}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="text-xs text-[#7b7166] space-y-1">
+              <span className="block">Time period</span>
+              <select
+                value={exportPeriod}
+                onChange={(e) => setExportPeriod(e.target.value)}
+                className="bg-[#fbf8f1] border border-[rgba(42,37,33,0.14)] rounded-lg px-4 py-2.5 text-[#2a2521] text-sm focus:outline-none focus:border-[#9c4a2f]"
+              >
+                {EXPORT_PERIODS.map((p) => (
+                  <option key={p.value} value={p.value}>
+                    {p.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {exportPeriod === "custom" && (
+              <>
+                <label className="text-xs text-[#7b7166] space-y-1">
+                  <span className="block">From</span>
+                  <input
+                    type="date"
+                    value={exportFrom}
+                    onChange={(e) => setExportFrom(e.target.value)}
+                    className="bg-[#fbf8f1] border border-[rgba(42,37,33,0.14)] rounded-lg px-4 py-2.5 text-[#2a2521] text-sm focus:outline-none focus:border-[#9c4a2f]"
+                  />
+                </label>
+                <label className="text-xs text-[#7b7166] space-y-1">
+                  <span className="block">To</span>
+                  <input
+                    type="date"
+                    value={exportTo}
+                    onChange={(e) => setExportTo(e.target.value)}
+                    className="bg-[#fbf8f1] border border-[rgba(42,37,33,0.14)] rounded-lg px-4 py-2.5 text-[#2a2521] text-sm focus:outline-none focus:border-[#9c4a2f]"
+                  />
+                </label>
+              </>
+            )}
+            <button
+              type="button"
+              onClick={handleExport}
+              disabled={isExporting}
+              className="inline-flex items-center gap-2 bg-[#9c4a2f] hover:bg-[#843c25] disabled:opacity-60 text-white font-bold px-5 py-2.5 rounded-lg text-sm transition-colors"
+            >
+              {isExporting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
+              {isExporting ? "Preparing..." : "Download"}
+            </button>
+          </div>
+          {exportError && <p className="text-red-700 text-xs">{exportError}</p>}
+          <p className="text-[#7b7166] text-xs">Dates use Pakistan time. Opens in Excel / Google Sheets.</p>
+        </div>
+      )}
 
       {/* Filters */}
       <div className="bg-[#fbf8f1] border border-[rgba(42,37,33,0.14)] rounded-2xl p-4 space-y-3">

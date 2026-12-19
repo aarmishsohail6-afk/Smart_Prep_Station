@@ -71,6 +71,9 @@ interface OrderDetail {
     city: string;
     country: string;
     postalCode: string;
+    latitude?: number | null;
+    longitude?: number | null;
+    mapAddress?: string | null;
   };
   statusHistory: { id: string; status: string; note?: string; createdAt: string }[];
 }
@@ -270,6 +273,11 @@ export default function AdminOrderDetailPage() {
               {order.address.country} - {order.address.postalCode}
             </p>
             <p className="text-[#2a2521] text-sm">{order.address.phone}</p>
+{order.address?.latitude != null && order.address?.longitude != null && (
+  <a href={`https://www.google.com/maps/search/?api=1&query=${order.address.latitude},${order.address.longitude}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 mt-3 text-xs font-semibold text-[#9c4a2f] underline underline-offset-2">
+    <MapPin className="w-3.5 h-3.5" />Open map pin in Google Maps{order.address.mapAddress ? ` — ${order.address.mapAddress}` : ""}
+  </a>
+)}
           </div>
 
           {/* Customer notes */}
@@ -370,4 +378,4 @@ export default function AdminOrderDetailPage() {
       </div>
     </div>
   );
-}
+}

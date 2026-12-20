@@ -36,15 +36,15 @@ export default function BundleDealsSection() {
     : 0;
 
   return (
-    <section className="py-12 md:py-16 bg-[#101329]">
+    <section className="py-12 md:py-16 bg-[#ebe3d6]">
       <div className="max-w-7xl mx-auto px-4 md:px-6">
         <div className="flex items-center justify-between mb-8 gap-4">
-          <h2 className="text-2xl md:text-3xl font-bold text-[#C9C6D6] tracking-[-0.01em]">
+          <h2 className="text-2xl md:text-3xl font-bold text-[#2a2521] tracking-[-0.01em]">
             Bundle Deals
           </h2>
           <Link
             href="/products?isBundleDeal=true"
-            className="flex items-center gap-1.5 text-[#C9C6D6] hover:text-[#C8FF1F] transition-colors text-sm font-medium shrink-0"
+            className="flex items-center gap-1.5 text-[#2a2521] hover:text-[#9c4a2f] transition-colors text-sm font-medium shrink-0"
           >
             View All <ArrowRight className="w-4 h-4" strokeWidth={1.5} />
           </Link>
@@ -60,9 +60,9 @@ export default function BundleDealsSection() {
           /* Single bundle spotlight layout to avoid 75% empty 4-column row */
           <Link
             href={`/products?open=${singleBundle.slug}`}
-            className="group grid grid-cols-1 md:grid-cols-12 bg-[#1D2244] border border-[rgba(201,198,214,0.14)] hover:border-[rgba(201,198,214,0.14)] rounded-xl overflow-hidden transition-colors"
+            className="group grid grid-cols-1 md:grid-cols-12 bg-[#fbf8f1] border border-[rgba(42, 37, 33, 0.13)] hover:border-[rgba(42, 37, 33, 0.13)] rounded-xl overflow-hidden transition-colors"
           >
-            <div className="md:col-span-4 aspect-[16/10] md:aspect-auto md:min-h-[220px] bg-[#1D1673] relative flex items-center justify-center">
+            <div className="md:col-span-4 aspect-[16/10] md:aspect-auto md:min-h-[220px] bg-[#9c4a2f] relative flex items-center justify-center">
               {singleBundle.media?.[0]?.url ? (
                 <OptimizedImage
                   src={singleBundle.media[0].url}
@@ -72,45 +72,45 @@ export default function BundleDealsSection() {
                   className="object-cover"
                 />
               ) : (
-                <ShoppingCart className="w-12 h-12 text-[#9995AD]" strokeWidth={1.5} />
+                <ShoppingCart className="w-12 h-12 text-[#7b7166]" strokeWidth={1.5} />
               )}
             </div>
             <div className="md:col-span-8 p-6 md:p-8 flex flex-col justify-between gap-4">
               <div>
                 <div className="flex items-center gap-2 mb-2">
                   {singleDiscount > 0 && (
-                    <span className="bg-[#C8FF1F] text-[#161A35] text-xs font-semibold px-2.5 py-0.5 rounded-md tabular-nums">
+                    <span className="bg-[#9c4a2f] text-[#fbf8f1] text-xs font-semibold px-2.5 py-0.5 rounded-md tabular-nums">
                       Save {singleDiscount}%
                     </span>
                   )}
                   {singleOutOfStock && (
-                    <span className="bg-[#101329] text-[#C9C6D6] text-xs font-medium px-2.5 py-0.5 rounded-md">
+                    <span className="bg-[#ebe3d6] text-[#2a2521] text-xs font-medium px-2.5 py-0.5 rounded-md">
                       Out of Stock
                     </span>
                   )}
                 </div>
-                <h3 className="text-xl md:text-2xl font-bold text-[#C9C6D6] group-hover:text-[#C8FF1F] transition-colors">
+                <h3 className="text-xl md:text-2xl font-bold text-[#2a2521] group-hover:text-[#9c4a2f] transition-colors">
                   {singleBundle.name}
                 </h3>
                 {singleBundle.shortDescription && (
-                  <p className="text-[#C9C6D6] text-sm md:text-base mt-2 max-w-2xl">
+                  <p className="text-[#2a2521] text-sm md:text-base mt-2 max-w-2xl">
                     {singleBundle.shortDescription}
                   </p>
                 )}
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-[rgba(201,198,214,0.14)]">
+              <div className="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-[rgba(42, 37, 33, 0.13)]">
                 <div className="flex items-baseline gap-2.5">
-                  <span className="text-2xl font-bold text-[#C9C6D6] tabular-nums">
+                  <span className="text-2xl font-bold text-[#2a2521] tabular-nums">
                     {formatPrice(singleBundle.salePrice || singleBundle.regularPrice)}
                   </span>
                   {singleBundle.salePrice && (
-                    <span className="text-sm text-[#9995AD] line-through tabular-nums">
+                    <span className="text-sm text-[#7b7166] line-through tabular-nums">
                       {formatPrice(singleBundle.regularPrice)}
                     </span>
                   )}
                 </div>
-                <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#C8FF1F]">
+                <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#9c4a2f]">
                   View Bundle <ArrowRight className="w-4 h-4" strokeWidth={1.75} />
                 </span>
               </div>

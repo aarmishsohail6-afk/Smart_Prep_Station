@@ -21,7 +21,7 @@ export default function NewsletterWelcomeEmail({
       </Text>
 
       <Section style={{ textAlign: "center", margin: "28px 0" }}>
-        <EmailButton href="https://smartprepstation.com/products">
+        <EmailButton href="https://smartprepstation.store/products">
           Browse study materials
         </EmailButton>
       </Section>

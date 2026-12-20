@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState, type Ref } from "react";
+import { Share2 } from "lucide-react";
+import ShareModal from "@/components/shared/ShareModal";
 import type { BookshopItem } from "@/components/shop/OpenBookModal";
 
 interface Props {
@@ -21,6 +23,7 @@ interface Props {
 export default function BookCard({ book, index, picRef, fallback, pbRef, frontRef, away, onHover, onPreview, onAdd }: Props) {
   const rootRef = useRef<HTMLElement>(null);
   const [inView, setInView] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
 
   useEffect(() => {
     const el = rootRef.current;
@@ -85,6 +88,16 @@ export default function BookCard({ book, index, picRef, fallback, pbRef, frontRe
           <button type="button" className="pc-btn is-solid" onClick={onAdd} disabled={away}>
             {away ? "Added" : "Add"}
           </button>
+          <button type="button" className="pc-btn pc-share" onClick={() => setShareOpen(true)} aria-label={`Share ${book.title}`} title="Share">
+            <Share2 width={17} height={17} strokeWidth={1.6} />
+          </button>
+          <ShareModal
+            isOpen={shareOpen}
+            onClose={() => setShareOpen(false)}
+            title={`${book.title} — Smart Prep Station`}
+            text={`Check out ${book.title} on Smart Prep Station.`}
+            url={typeof window !== "undefined" ? `${window.location.origin}/products${book.slug ? `?open=${encodeURIComponent(book.slug)}` : ""}` : undefined}
+          />
         </div>
       </div>
     </article>

@@ -1,0 +1,9 @@
+SmartPrep Station - UI fixes (quick view removed, cream floating buttons, share popup + share icon, social preview)
+
+1. Unzip into the repo root, letting files overwrite.
+2. Delete the removed file:
+     Windows (PowerShell):  Remove-Item components\shop\QuickViewModal.tsx
+     Mac/Linux:             rm components/shop/QuickViewModal.tsx
+3. npm run dev  (or deploy).
+4. After deploying, refresh the link preview on Facebook's Sharing Debugger
+   (WhatsApp picks it up through the new ?v=2 on the image URL).

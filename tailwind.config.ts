@@ -18,45 +18,32 @@ const config: Config = {
     },
     extend: {
       fontFamily: {
+        serif: ["var(--font-newsreader)", "Newsreader", "Iowan Old Style", "Georgia", "serif"],
+        sans: ["var(--font-inter)", "Inter", "system-ui", "sans-serif"],
         sora: ["Sora", "sans-serif"],
         inter: ["Inter", "sans-serif"],
         "space-mono": ["Space Mono", "monospace"],
       },
       colors: {
-        /* 60-30-10 Palette: Abyss Indigo (#161A35), Silver Lilac (#C9C6D6), Lime Laser (#C8FF1F) */
-        abyss: {
-          DEFAULT: "#161A35",
-          deep: "#101329",
-          card: "#1D2244",
-          raised: "#252B54",
+        /* Marginalia paper palette: the one palette for the whole site.
+           Use e.g. bg-paper, bg-page, bg-paper-deep, text-ink, text-ink-dim, text-terracotta, border-line.
+           Values live in app/globals.css (CSS variables), so changing them there re-themes every utility. */
+        paper: {
+          DEFAULT: "rgb(var(--paper-bg-rgb) / <alpha-value>)",   /* #f3ede3 page background */
+          page: "rgb(var(--page-rgb) / <alpha-value>)",          /* #fbf8f1 cards / popups */
+          deep: "rgb(var(--paper-2-rgb) / <alpha-value>)",       /* #ebe3d6 recessed / hover */
         },
-        lilac: {
-          DEFAULT: "#C9C6D6",
-          bright: "#C9C6D6",
-          muted: "#9995AD",
+        ink: {
+          DEFAULT: "rgb(var(--ink-rgb) / <alpha-value>)",        /* #2a2521 text, solid buttons */
+          dim: "rgb(var(--dim-rgb) / <alpha-value>)",            /* #7b7166 secondary text */
         },
-        lime: {
-          laser: "#C8FF1F",
-          hover: "#B4EA10",
+        terracotta: {
+          DEFAULT: "rgb(var(--terracotta-rgb) / <alpha-value>)",      /* #9c4a2f */
+          dark: "rgb(var(--terracotta-dark-rgb) / <alpha-value>)",    /* #7f3a23 hover */
         },
-        "sps-primary": "#161A35",
-        "sps-secondary": "#1D2244",
-        "sps-footer": "#101329",
-        "neon-yellow": "#C8FF1F",
-        "whatsapp-green": "#25D366",
-        "sps-surface": {
-          DEFAULT: "#161A35",
-          dim: "#101329",
-          bright: "#252B54",
-          "container-lowest": "#101329",
-          "container-low": "#161A35",
-          container: "#1D2244",
-          "container-high": "#252B54",
-          "container-highest": "#2E3566",
-        },
-        "sps-text": {
-          primary: "#C9C6D6",
-          muted: "#C9C6D6",
+        line: {
+          DEFAULT: "var(--line)",       /* hairline border */
+          input: "var(--line-input)",
         },
 
         /* Shadcn UI token pass-through */
@@ -104,11 +91,12 @@ const config: Config = {
         "sps-pill": "9999px",
       },
       boxShadow: {
-        "sps-card": "0 4px 16px rgba(8,10,24,0.35)",
-        "sps-hover": "0 8px 24px rgba(8,10,24,0.45)",
-        "sps-glow": "0 2px 12px rgba(200,255,31,0.22)",
-        "sps-glow-sm": "0 1px 6px rgba(200,255,31,0.16)",
-        "sps-deep": "0 8px 28px rgba(8,10,24,0.5)",
+        /* warm paper shadows */
+        "sps-card": "0 4px 16px rgba(70,48,25,0.12)",
+        "sps-hover": "0 8px 24px rgba(70,48,25,0.18)",
+        "sps-glow": "0 2px 12px rgba(156,74,47,0.22)",
+        "sps-glow-sm": "0 1px 6px rgba(156,74,47,0.16)",
+        "sps-deep": "0 18px 40px -16px rgba(70,48,25,0.45)",
       },
       keyframes: {
         marquee: {

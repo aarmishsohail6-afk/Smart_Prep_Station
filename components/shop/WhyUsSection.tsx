@@ -35,10 +35,10 @@ const FEATURES = [
 
 export default function WhyUsSection() {
   return (
-    <section className="py-12 md:py-16 bg-[#101329]">
+    <section className="py-12 md:py-16 bg-[#ebe3d6]">
       <div className="max-w-7xl mx-auto px-4 md:px-6">
         <div className="mb-8">
-          <h2 className="text-2xl md:text-3xl font-bold text-[#C9C6D6] tracking-[-0.01em]">
+          <h2 className="text-2xl md:text-3xl font-bold text-[#2a2521] tracking-[-0.01em]">
             Why Shop With Us
           </h2>
         </div>
@@ -47,12 +47,12 @@ export default function WhyUsSection() {
           {FEATURES.map(({ icon: Icon, title, description }) => (
             <div
               key={title}
-              className="p-5 bg-[#161A35] border border-[rgba(201,198,214,0.14)] rounded-xl flex items-start gap-4"
+              className="p-5 bg-[#f3ede3] border border-[rgba(42, 37, 33, 0.13)] rounded-xl flex items-start gap-4"
             >
-              <Icon className="w-5 h-5 text-[#C8FF1F] shrink-0 mt-0.5" strokeWidth={1.5} />
+              <Icon className="w-5 h-5 text-[#9c4a2f] shrink-0 mt-0.5" strokeWidth={1.5} />
               <div>
-                <h3 className="text-[#C9C6D6] font-semibold text-base leading-snug">{title}</h3>
-                <p className="text-[#C9C6D6] text-sm leading-relaxed mt-1">{description}</p>
+                <h3 className="text-[#2a2521] font-semibold text-base leading-snug">{title}</h3>
+                <p className="text-[#2a2521] text-sm leading-relaxed mt-1">{description}</p>
               </div>
             </div>
           ))}

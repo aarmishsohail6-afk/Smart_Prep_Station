@@ -1,0 +1,1 @@
+Extract into the repo root (folder with package.json), Replace files. Then run .\apply-ui-fixes.ps1 and npm run dev (hard refresh Ctrl+Shift+R).

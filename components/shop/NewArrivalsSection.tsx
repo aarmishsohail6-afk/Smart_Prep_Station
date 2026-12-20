@@ -22,18 +22,18 @@ export default function NewArrivalsSection() {
 
   return (
     <FadeInSection>
-      <section className="py-20 bg-[#101329]">
+      <section className="py-20 bg-[#ebe3d6]">
         <div className="max-w-7xl mx-auto px-4">
           <div className="flex items-center justify-between mb-10">
             <div>
-              <p className="text-[#C8FF1F] text-sm font-medium uppercase tracking-wider mb-2 flex items-center gap-1">
+              <p className="text-[#9c4a2f] text-sm font-medium uppercase tracking-wider mb-2 flex items-center gap-1">
                 <Sparkles className="w-3.5 h-3.5" /> Just arrived
               </p>
-              <h2 className="text-3xl font-bold text-[#C9C6D6]">New Arrivals</h2>
+              <h2 className="text-3xl font-bold text-[#2a2521]">New Arrivals</h2>
             </div>
             <Link
               href="/products?sort=newest"
-              className="hidden md:flex items-center gap-2 text-[#C9C6D6] hover:text-[#C8FF1F] transition-colors text-sm font-medium"
+              className="hidden md:flex items-center gap-2 text-[#2a2521] hover:text-[#9c4a2f] transition-colors text-sm font-medium"
             >
               View All <ArrowRight className="w-4 h-4" />
             </Link>
@@ -47,7 +47,7 @@ export default function NewArrivalsSection() {
             </div>
           ) : products.length === 0 ? (
             <div className="text-center py-12">
-              <p className="text-[#C9C6D6]">No products yet.</p>
+              <p className="text-[#2a2521]">No products yet.</p>
             </div>
           ) : (
             <div className="flex sm:grid overflow-x-auto snap-x snap-mandatory sm:overflow-visible gap-4 py-12 -my-12 sm:py-0 sm:my-0 -mx-5 px-5 sm:mx-0 sm:px-0 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 hide-scrollbar">

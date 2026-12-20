@@ -2,11 +2,12 @@
 
 import ProductStars from "@/components/shop/ProductStars";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { X, ShoppingBag, Check, Star, Minus, Plus, Link2 } from "lucide-react";
+import { X, ShoppingBag, Check, Star, Minus, Plus, Link2, Share2 } from "lucide-react";
 import { useSession } from "next-auth/react";
 import { toast } from "sonner";
 import { useCartStore } from "@/store/cart";
 import { flyToBag } from "@/lib/flyToBag";
+import ShareModal from "@/components/shared/ShareModal";
 import BookSpin from "./BookSpin";
 import { getPreloadedProduct } from "@/lib/preloadProduct";
 import { coverOf, modelOf } from "./modelViewer";
@@ -67,6 +68,7 @@ export default function ProductBook({ slug, title, cover, model, origin, onClose
   const [sel, setSel] = useState<Record<string, string>>({});
   const [qty, setQty] = useState(1);
   const [added, setAdded] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
   const [showSpin, setShowSpin] = useState(false); // the 3D book is only drawn while the pages are open
   const desk = useDesktop();
   const addItem = useCartStore((s) => s.addItem);
@@ -340,16 +342,28 @@ export default function ProductBook({ slug, title, cover, model, origin, onClose
                   {p.category?.name && <p className="cb-eyebrow">{p.category.name}</p>}
                   <h3 className="cb-title">{p.name}</h3>
                   <div className="cb-stars"><ProductStars id={p.id} /></div>
+                  <ShareModal
+                    isOpen={shareOpen}
+                    onClose={() => setShareOpen(false)}
+                    title={`${p.name} — Smart Prep Station`}
+                    text={`Check out ${p.name} on Smart Prep Station.`}
+                    url={typeof window !== "undefined" ? `${window.location.origin}/products?open=${encodeURIComponent(slug)}` : undefined}
+                  />
                   {affCode && (
                     <button type="button" className="cb-share" onClick={copyAffiliateLink} aria-label="Copy your affiliate link for this product">
                       {linkCopied ? <Check className="w-3.5 h-3.5" /> : <Link2 className="w-3.5 h-3.5" />}
                       {linkCopied ? "Link copied" : "Copy affiliate link"}
                     </button>
                   )}
-                  <p className="cb-price">
-                    Rs {unit.toLocaleString()}
-                    {!variant?.price && p.salePrice ? <s>Rs {p.regularPrice.toLocaleString()}</s> : null}
-                  </p>
+                  <div className="cb-pricerow">
+                    <p className="cb-price">
+                      Rs {unit.toLocaleString()}
+                      {!variant?.price && p.salePrice ? <s>Rs {p.regularPrice.toLocaleString()}</s> : null}
+                    </p>
+                    <button type="button" className="cb-share-ic" onClick={() => setShareOpen(true)} aria-label={`Share ${p.name}`} title="Share">
+                      <Share2 className="w-[17px] h-[17px]" strokeWidth={1.6} />
+                    </button>
+                  </div>
                 </div>
 
                 <hr className="cb-divider cb-up" style={up(0.55)} />

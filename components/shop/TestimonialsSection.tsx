@@ -55,10 +55,10 @@ export default function TestimonialsSection() {
   const testimonial = TESTIMONIALS[current];
 
   return (
-    <section className="py-12 md:py-16 bg-[#161A35]">
+    <section className="py-12 md:py-16 bg-[#f3ede3]">
       <div className="max-w-3xl mx-auto px-4 md:px-6">
         <div className="text-center mb-8">
-          <h2 className="text-2xl md:text-3xl font-bold text-[#C9C6D6] tracking-[-0.01em]">
+          <h2 className="text-2xl md:text-3xl font-bold text-[#2a2521] tracking-[-0.01em]">
             What Students Say
           </h2>
         </div>
@@ -66,42 +66,42 @@ export default function TestimonialsSection() {
         <div
           onMouseEnter={() => setIsHovered(true)}
           onMouseLeave={() => setIsHovered(false)}
-          className="bg-[#C9C6D6] text-[#161A35] rounded-xl p-6 sm:p-8 md:p-10"
+          className="bg-[#2a2521] text-[#fbf8f1] rounded-xl p-6 sm:p-8 md:p-10"
         >
           <div className="flex items-center gap-1 mb-4 justify-center" aria-label={`${testimonial.rating} out of 5 stars`}>
             {Array.from({ length: testimonial.rating }).map((_, i) => (
-              <Star key={i} className="w-4 h-4 text-[#161A35] fill-current" strokeWidth={1.5} />
+              <Star key={i} className="w-4 h-4 text-[#fbf8f1] fill-current" strokeWidth={1.5} />
             ))}
           </div>
 
-          <p className="text-[#161A35] leading-relaxed mb-5 text-center text-base md:text-lg font-medium" style={{ textWrap: "pretty" }}>
+          <p className="text-[#fbf8f1] leading-relaxed mb-5 text-center text-base md:text-lg font-medium" style={{ textWrap: "pretty" }}>
             &ldquo;{testimonial.text}&rdquo;
           </p>
 
-          <p className="text-[#252B54] text-xs mb-6 text-center">
-            Purchased: <span className="text-[#161A35] font-semibold">{testimonial.product}</span>
+          <p className="text-[#fbf8f1] text-xs mb-6 text-center">
+            Purchased: <span className="text-[#fbf8f1] font-semibold">{testimonial.product}</span>
           </p>
 
-          <div className="flex items-center justify-between pt-5 border-t border-[rgba(22,26,53,0.12)] gap-4">
+          <div className="flex items-center justify-between pt-5 border-t border-[rgba(42, 37, 33, 0.12)] gap-4">
             <button
               type="button"
               onClick={prev}
               aria-label="Previous review"
-              className="w-9 h-9 bg-[#161A35] hover:bg-[#101329] rounded-lg flex items-center justify-center text-[#C9C6D6] hover:text-[#C8FF1F] transition-colors shrink-0"
+              className="w-9 h-9 bg-[#f3ede3] hover:bg-[#ebe3d6] rounded-lg flex items-center justify-center text-[#2a2521] hover:text-[#9c4a2f] transition-colors shrink-0"
             >
               <ChevronLeft className="w-4 h-4" strokeWidth={1.75} />
             </button>
 
             <div className="text-center">
-              <p className="text-[#161A35] text-sm font-semibold">{testimonial.name}</p>
-              <p className="text-[#252B54] text-xs">{testimonial.location}</p>
+              <p className="text-[#fbf8f1] text-sm font-semibold">{testimonial.name}</p>
+              <p className="text-[#fbf8f1] text-xs">{testimonial.location}</p>
             </div>
 
             <button
               type="button"
               onClick={next}
               aria-label="Next review"
-              className="w-9 h-9 bg-[#161A35] hover:bg-[#101329] rounded-lg flex items-center justify-center text-[#C9C6D6] hover:text-[#C8FF1F] transition-colors shrink-0"
+              className="w-9 h-9 bg-[#f3ede3] hover:bg-[#ebe3d6] rounded-lg flex items-center justify-center text-[#2a2521] hover:text-[#9c4a2f] transition-colors shrink-0"
             >
               <ChevronRight className="w-4 h-4" strokeWidth={1.75} />
             </button>
@@ -116,7 +116,7 @@ export default function TestimonialsSection() {
               onClick={() => setCurrent(i)}
               aria-label={`View review by ${item.name}`}
               className={`h-1.5 rounded-full transition-all duration-200 ${
-                i === current ? "w-6 bg-[#C8FF1F]" : "w-2 bg-[#252B54] hover:bg-[#2E3566]"
+                i === current ? "w-6 bg-[#9c4a2f]" : "w-2 bg-[#ebe3d6] hover:bg-[#e2d8c8]"
               }`}
             />
           ))}

@@ -108,12 +108,12 @@ const E = {
 /* ---------------------------------------------------------------- cover art */
 
 const PALETTE = {
-  abyss: "#9c4a2f", // rust cover
-  abyssDeep: "#5f2a1a",
+  rust: "#9c4a2f", // rust cover
+  rustDeep: "#5f2a1a",
   card: "#7d3a24",
   raised: "#7d3a24",
-  lilac: "#f6efe2", // cream text
-  lilacMuted: "#e3cdae",
+  cream: "#f6efe2", // cream text
+  creamMuted: "#e3cdae",
   lime: "#e6cfa6", // oak accent
 };
 
@@ -146,7 +146,7 @@ async function drawCover(spec: CoverSpec): Promise<HTMLCanvasElement> {
   const bg = ctx.createLinearGradient(0, 0, cw, ch);
   bg.addColorStop(0, "#b95d3b");
   bg.addColorStop(0.42, "#9c4a2f");
-  bg.addColorStop(1, PALETTE.abyssDeep);
+  bg.addColorStop(1, PALETTE.rustDeep);
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, cw, ch);
 
@@ -213,7 +213,7 @@ async function drawCover(spec: CoverSpec): Promise<HTMLCanvasElement> {
 
   ctx.textBaseline = "alphabetic";
   // kicker
-  ctx.fillStyle = PALETTE.lilac;
+  ctx.fillStyle = PALETTE.cream;
   ctx.font = `600 25px ${sans}`;
   spaced("SMART PREP STATION", 132, 176, 8, "left");
   ctx.fillStyle = PALETTE.lime;
@@ -257,7 +257,7 @@ async function drawCover(spec: CoverSpec): Promise<HTMLCanvasElement> {
   if (line) ctx.fillText(line, 132, ly);
 
   // footer
-  ctx.fillStyle = PALETTE.lilacMuted;
+  ctx.fillStyle = PALETTE.creamMuted;
   ctx.font = `600 22px ${sans}`;
   spaced("ACE YOUR EXAMS", 132, ch - 150, 7, "left");
   ctx.fillStyle = PALETTE.lime;

@@ -2,7 +2,7 @@
 
 /* The bag drawer's book stack, reused: same classes (bookshop.css), same order, same drop animation. */
 
-const SPINES = ["#4A3D33", "#3F4B57", "#5F6B56", "#7C5D43", "#9C4A2F", "#2F3A5C"];
+const SPINES = ["#4A3D33", "#3F4B57", "#5F6B56", "#7C5D43", "#9C4A2F", "#6B4A3A"];
 const MAX_SPINES = 5;
 
 const hash = (s: string) => {

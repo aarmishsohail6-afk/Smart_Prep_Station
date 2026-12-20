@@ -48,7 +48,7 @@ export default function ProductRecommendationCarousel({
   return (
     <div className="py-8">
       <div className="flex items-center justify-between mb-5">
-        <h2 className="text-xl font-bold text-[#C9C6D6]">{title}</h2>
+        <h2 className="text-xl font-bold text-[#2a2521]">{title}</h2>
 
         {uniqueProducts.length > 2 && (
           <div className="flex items-center gap-2">
@@ -56,7 +56,7 @@ export default function ProductRecommendationCarousel({
               type="button"
               onClick={() => scroll("left")}
               aria-label={`Scroll ${title} left`}
-              className="w-8 h-8 bg-[#1D2244] hover:bg-[#252B54] border border-[rgba(201,198,214,0.14)] rounded-lg flex items-center justify-center text-[#C9C6D6] hover:text-[#C9C6D6] transition-colors"
+              className="w-8 h-8 bg-[#fbf8f1] hover:bg-[#ebe3d6] border border-[rgba(42, 37, 33, 0.13)] rounded-lg flex items-center justify-center text-[#2a2521] hover:text-[#2a2521] transition-colors"
             >
               <ChevronLeft className="w-4 h-4" strokeWidth={1.75} />
             </button>
@@ -64,7 +64,7 @@ export default function ProductRecommendationCarousel({
               type="button"
               onClick={() => scroll("right")}
               aria-label={`Scroll ${title} right`}
-              className="w-8 h-8 bg-[#1D2244] hover:bg-[#252B54] border border-[rgba(201,198,214,0.14)] rounded-lg flex items-center justify-center text-[#C9C6D6] hover:text-[#C9C6D6] transition-colors"
+              className="w-8 h-8 bg-[#fbf8f1] hover:bg-[#ebe3d6] border border-[rgba(42, 37, 33, 0.13)] rounded-lg flex items-center justify-center text-[#2a2521] hover:text-[#2a2521] transition-colors"
             >
               <ChevronRight className="w-4 h-4" strokeWidth={1.75} />
             </button>

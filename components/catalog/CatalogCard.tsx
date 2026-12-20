@@ -1,7 +1,7 @@
 "use client";
 
 import type { Ref } from "react";
-import { Check } from "lucide-react";
+import { Check, Share2 } from "lucide-react";
 import { coverOf } from "./modelViewer";
 import "./catalog.css";
 
@@ -30,10 +30,11 @@ interface Props {
   onHover: (on: boolean) => void;
   onOpen: () => void;
   onAdd: () => void;
+  onShare: () => void;
 }
 
 /** Same card structure as the landing page's "Our Products": a tile (the 3D book is drawn over it) + text + buttons. */
-export default function CatalogCard({ product, index, picRef, fallback, away, onHover, onOpen, onAdd }: Props) {
+export default function CatalogCard({ product, index, picRef, fallback, away, onHover, onOpen, onAdd, onShare }: Props) {
   const price = product.salePrice || product.regularPrice;
   const stock = product.variants?.reduce((n, v) => n + v.stock, 0) ?? 0;
   const soldOut = Boolean(product.variants && product.variants.length > 0 && stock === 0);
@@ -62,6 +63,9 @@ export default function CatalogCard({ product, index, picRef, fallback, away, on
         <button type="button" className="cg-pill ghost" onClick={onOpen}>View Details</button>
         <button type="button" className="cg-pill solid" onClick={onAdd} disabled={soldOut || away}>
           {soldOut ? "Sold out" : away ? <><Check className="w-4 h-4" /> Added</> : "Add"}
+        </button>
+        <button type="button" className="cg-share-ic" onClick={onShare} aria-label={`Share ${product.name}`} title="Share">
+          <Share2 className="w-[18px] h-[18px]" strokeWidth={1.6} />
         </button>
       </div>
     </article>

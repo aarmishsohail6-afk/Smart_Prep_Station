@@ -1,0 +1,32 @@
+import ShopShell from "@/components/shop/ShopShell";
+import MobileNav from "@/components/layout/MobileNav";
+import SearchModal from "@/components/layout/SearchModal";
+import CartSync from "@/components/shared/CartSync";
+import ToastNotifications from "@/components/shared/ToastNotifications";
+import ScrollToTop from "@/components/shared/ScrollToTop";
+import WhatsAppButton from "@/components/shared/WhatsAppButton";
+import AffiliateTracker from "@/components/shared/AffiliateTracker";
+
+export default function ShopLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <ShopShell
+      portals={
+        <>
+          <AffiliateTracker />
+          <CartSync />
+          <MobileNav />
+          <SearchModal />
+          <ToastNotifications />
+          <ScrollToTop />
+          <WhatsAppButton />
+        </>
+      }
+    >
+      {children}
+    </ShopShell>
+  );
+}

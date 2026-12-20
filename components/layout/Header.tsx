@@ -76,7 +76,7 @@ export default function Header() {
 
   return (
     <header
-      className="sticky top-0 z-50 bg-[#161A35] border-b border-[rgba(201,198,214,0.14)]"
+      className="sticky top-0 z-50 bg-[#f3ede3] border-b border-[rgba(42, 37, 33, 0.13)]"
     >
       <div className="max-w-7xl mx-auto px-4">
         <div className="flex items-center justify-between h-16">
@@ -84,7 +84,7 @@ export default function Header() {
             <button
               onClick={toggleMobileMenu}
               aria-label={isMobileMenuOpen ? "Close menu" : "Open menu"}
-              className="md:hidden w-10 h-10 flex items-center justify-center text-[#C9C6D6] hover:text-[#C9C6D6] transition-colors"
+              className="md:hidden w-10 h-10 flex items-center justify-center text-[#2a2521] hover:text-[#2a2521] transition-colors"
             >
               {isMobileMenuOpen ? (
                 <X className="w-6 h-6" strokeWidth={1.75} />
@@ -95,8 +95,8 @@ export default function Header() {
 
           {/* Logo */}
           <Link href="/" className="text-[1.2rem] sm:text-xl md:text-2xl font-bold whitespace-nowrap shrink-0 mx-auto md:mx-0 absolute left-[45%] sm:left-1/2 -translate-x-1/2 md:static md:translate-x-0">
-            <span className="text-[#C9C6D6]">Smart Prep</span>{" "}
-            <span className="text-[#C8FF1F]">Station</span>
+            <span className="text-[#2a2521]">Smart Prep</span>{" "}
+            <span className="text-[#9c4a2f]">Station</span>
           </Link>
 
           {/* Desktop Nav */}
@@ -119,12 +119,12 @@ export default function Header() {
                   key={link.href}
                   href={link.href}
                   className={`text-sm font-medium transition-colors relative py-1 ${
-                    isActive ? "text-[#C9C6D6] font-bold" : "text-[#C9C6D6] hover:text-[#C9C6D6]"
+                    isActive ? "text-[#2a2521] font-bold" : "text-[#2a2521] hover:text-[#2a2521]"
                   }`}
                 >
                   {link.label}
                   {isActive && (
-                    <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#C8FF1F] rounded-full" />
+                    <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#9c4a2f] rounded-full" />
                   )}
                 </Link>
               );
@@ -136,7 +136,7 @@ export default function Header() {
             {/* Search */}
             <button
               onClick={openSearch}
-              className="w-10 h-10 md:w-9 md:h-9 flex items-center justify-center text-[#C9C6D6] hover:text-[#C9C6D6] transition-colors">
+              className="w-10 h-10 md:w-9 md:h-9 flex items-center justify-center text-[#2a2521] hover:text-[#2a2521] transition-colors">
               <Search className="w-6 h-6 md:w-5 md:h-5" />
             </button>
 
@@ -144,10 +144,10 @@ export default function Header() {
             <button
               onClick={openCart}
               data-bag-target
-              className={`relative w-10 h-10 md:w-9 md:h-9 flex items-center justify-center text-[#C9C6D6] hover:text-[#C9C6D6] transition-colors ${cartBounce ? "scale-125" : ""}`}>
+              className={`relative w-10 h-10 md:w-9 md:h-9 flex items-center justify-center text-[#2a2521] hover:text-[#2a2521] transition-colors ${cartBounce ? "scale-125" : ""}`}>
               <ShoppingCart className="w-6 h-6 md:w-5 md:h-5" />
               {mounted && totalItems > 0 && (
-                <span className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-[#C8FF1F] text-[#161A35] text-xs rounded-full flex items-center justify-center font-bold">
+                <span className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-[#9c4a2f] text-[#fbf8f1] text-xs rounded-full flex items-center justify-center font-bold">
                   {totalItems > 9 ? "9+" : totalItems}
                 </span>
               )}
@@ -158,10 +158,10 @@ export default function Header() {
               <div className="relative hidden sm:block">
                   <button
                     onClick={() => setUserMenuOpen(!userMenuOpen)}
-                    className="flex items-center gap-1.5 text-[#C9C6D6] hover:text-[#C9C6D6] transition-colors"
+                    className="flex items-center gap-1.5 text-[#2a2521] hover:text-[#2a2521] transition-colors"
                 >
-                  <div className="w-8 h-8 bg-[#C8FF1F]/10 rounded-full flex items-center justify-center">
-                    <User className="w-4 h-4 text-[#C8FF1F]" />
+                  <div className="w-8 h-8 bg-[#9c4a2f]/10 rounded-full flex items-center justify-center">
+                    <User className="w-4 h-4 text-[#9c4a2f]" />
                   </div>
                 </button>
 
@@ -171,12 +171,12 @@ export default function Header() {
                       className="fixed inset-0 z-10"
                       onClick={() => setUserMenuOpen(false)}
                     />
-                    <div className="absolute right-0 top-full mt-2 w-48 bg-[#1D2244] border border-[rgba(201,198,214,0.14)] rounded-xl shadow-xl z-20 overflow-hidden">
-                      <div className="px-4 py-3 border-b border-[rgba(201,198,214,0.14)]">
-                        <p className="text-[#C9C6D6] text-sm font-medium truncate">
+                    <div className="absolute right-0 top-full mt-2 w-48 bg-[#fbf8f1] border border-[rgba(42, 37, 33, 0.13)] rounded-xl shadow-xl z-20 overflow-hidden">
+                      <div className="px-4 py-3 border-b border-[rgba(42, 37, 33, 0.13)]">
+                        <p className="text-[#2a2521] text-sm font-medium truncate">
                           {session.user.name}
                         </p>
-                        <p className="text-[#C9C6D6] text-xs truncate">
+                        <p className="text-[#2a2521] text-xs truncate">
                           {session.user.email}
                         </p>
                       </div>
@@ -185,7 +185,7 @@ export default function Header() {
                           <Link
                             href="/admin"
                             onClick={() => setUserMenuOpen(false)}
-                            className="flex items-center gap-2 px-3 py-2 text-sm text-[#C9C6D6] hover:text-[#C9C6D6] hover:bg-[#1D2244] rounded-lg transition-colors"
+                            className="flex items-center gap-2 px-3 py-2 text-sm text-[#2a2521] hover:text-[#2a2521] hover:bg-[#fbf8f1] rounded-lg transition-colors"
                           >
                             <Settings className="w-4 h-4" />
                             Admin Panel
@@ -194,7 +194,7 @@ export default function Header() {
                         <Link
                           href="/account/orders"
                           onClick={() => setUserMenuOpen(false)}
-                          className="flex items-center gap-2 px-3 py-2 text-sm text-[#C9C6D6] hover:text-[#C9C6D6] hover:bg-[#1D2244] rounded-lg transition-colors"
+                          className="flex items-center gap-2 px-3 py-2 text-sm text-[#2a2521] hover:text-[#2a2521] hover:bg-[#fbf8f1] rounded-lg transition-colors"
                         >
                           <Package className="w-4 h-4" />
                           My Orders
@@ -202,7 +202,7 @@ export default function Header() {
                         <Link
                           href="/account/profile"
                           onClick={() => setUserMenuOpen(false)}
-                          className="flex items-center gap-2 px-3 py-2 text-sm text-[#C9C6D6] hover:text-[#C9C6D6] hover:bg-[#1D2244] rounded-lg transition-colors"
+                          className="flex items-center gap-2 px-3 py-2 text-sm text-[#2a2521] hover:text-[#2a2521] hover:bg-[#fbf8f1] rounded-lg transition-colors"
                         >
                           <User className="w-4 h-4" />
                           Profile
@@ -211,7 +211,7 @@ export default function Header() {
                           <Link
                             href="/affiliate/dashboard"
                             onClick={() => setUserMenuOpen(false)}
-                            className="flex items-center gap-2 px-3 py-2 text-sm text-[#C8FF1F] hover:bg-[#1D2244] rounded-lg transition-colors"
+                            className="flex items-center gap-2 px-3 py-2 text-sm text-[#9c4a2f] hover:bg-[#fbf8f1] rounded-lg transition-colors"
                           >
                             <TrendingUp className="w-4 h-4" />
                             Affiliate Dashboard
@@ -222,7 +222,7 @@ export default function Header() {
                             setUserMenuOpen(false);
                             signOut({ callbackUrl: "/" });
                           }}
-                          className="w-full flex items-center gap-2 px-3 py-2 text-sm text-red-400 hover:bg-[#1D2244] rounded-lg transition-colors"
+                          className="w-full flex items-center gap-2 px-3 py-2 text-sm text-red-400 hover:bg-[#fbf8f1] rounded-lg transition-colors"
                         >
                           <LogOut className="w-4 h-4" />
                           Sign Out
@@ -235,7 +235,7 @@ export default function Header() {
             ) : mounted ? (
               <Link
                 href="/login"
-                className="hidden sm:flex items-center gap-1.5 text-sm text-[#C9C6D6] hover:text-[#C9C6D6] transition-colors"
+                className="hidden sm:flex items-center gap-1.5 text-sm text-[#2a2521] hover:text-[#2a2521] transition-colors"
               >
                 <User className="w-4 h-4" />
                 Login

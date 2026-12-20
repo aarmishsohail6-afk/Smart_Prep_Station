@@ -18,37 +18,37 @@ const PILLARS = [
 
 export default function BrandStory() {
   return (
-    <section className="py-12 md:py-16 bg-[#161A35] border-t border-[rgba(201,198,214,0.14)]">
+    <section className="py-12 md:py-16 bg-[#f3ede3] border-t border-[rgba(42, 37, 33, 0.13)]">
       <div className="max-w-7xl mx-auto px-4 md:px-6">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
           <div className="lg:col-span-6">
             <h2
-              className="text-2xl md:text-3xl font-bold text-[#C9C6D6] mb-4 tracking-[-0.01em]"
+              className="text-2xl md:text-3xl font-bold text-[#2a2521] mb-4 tracking-[-0.01em]"
               style={{ textWrap: "balance" }}
             >
               Built for Focused Exam Preparation
             </h2>
-            <p className="text-[#C9C6D6] leading-relaxed mb-4" style={{ textWrap: "pretty" }}>
+            <p className="text-[#2a2521] leading-relaxed mb-4" style={{ textWrap: "pretty" }}>
               Smart Prep Station was created so Grade 9-12 students have direct access to targeted AKU-EB study resources — past papers, comprehensive notes, and complete SLO guides without guesswork.
             </p>
-            <p className="text-[#C9C6D6] leading-relaxed mb-6" style={{ textWrap: "pretty" }}>
+            <p className="text-[#2a2521] leading-relaxed mb-6" style={{ textWrap: "pretty" }}>
               Every pack is reviewed by educators and formatted for clarity, helping students revise faster and focus on what is actually tested.
             </p>
             <Link
               href="/about"
-              className="inline-flex items-center gap-2 border border-[#C9C6D6]/30 hover:border-[#C8FF1F] text-[#C9C6D6] hover:text-[#C8FF1F] font-medium py-2.5 px-5 rounded-lg transition-colors text-sm"
+              className="inline-flex items-center gap-2 border border-[#2a2521]/30 hover:border-[#9c4a2f] text-[#2a2521] hover:text-[#9c4a2f] font-medium py-2.5 px-5 rounded-lg transition-colors text-sm"
             >
               About Smart Prep Station <ArrowRight className="w-4 h-4" strokeWidth={1.75} />
             </Link>
           </div>
 
-          <div className="lg:col-span-6 bg-[#C9C6D6] text-[#161A35] rounded-xl divide-y divide-[rgba(22,26,53,0.12)]">
+          <div className="lg:col-span-6 bg-[#2a2521] text-[#fbf8f1] rounded-xl divide-y divide-[rgba(42, 37, 33, 0.12)]">
             {PILLARS.map((item) => (
               <div key={item.title} className="p-5 flex items-start gap-3.5">
-                <Check className="w-4 h-4 text-[#161A35] shrink-0 mt-1" strokeWidth={2.25} />
+                <Check className="w-4 h-4 text-[#fbf8f1] shrink-0 mt-1" strokeWidth={2.25} />
                 <div>
-                  <h3 className="text-[#161A35] font-semibold text-base">{item.title}</h3>
-                  <p className="text-[#252B54] text-sm mt-1 leading-relaxed">{item.detail}</p>
+                  <h3 className="text-[#fbf8f1] font-semibold text-base">{item.title}</h3>
+                  <p className="text-[#fbf8f1] text-sm mt-1 leading-relaxed">{item.detail}</p>
                 </div>
               </div>
             ))}

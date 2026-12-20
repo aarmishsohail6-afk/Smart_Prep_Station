@@ -30,29 +30,29 @@ export default function TrendingSection() {
   const totalSold = products.reduce((sum, p) => sum + (p.soldCount || 0), 0);
 
   return (
-    <section className="py-12 md:py-16 bg-[#101329]">
+    <section className="py-12 md:py-16 bg-[#ebe3d6]">
       <div className="max-w-7xl mx-auto px-4 md:px-6">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-4">
           <div>
-            <h2 className="text-2xl md:text-3xl font-bold text-[#C9C6D6] tracking-[-0.01em]">
+            <h2 className="text-2xl md:text-3xl font-bold text-[#2a2521] tracking-[-0.01em]">
               Trending Now
             </h2>
             {!isLoading && (totalViews > 0 || totalSold > 0) && (
-              <div className="flex flex-wrap items-center gap-6 mt-2 text-sm text-[#9995AD] tabular-nums">
+              <div className="flex flex-wrap items-center gap-6 mt-2 text-sm text-[#7b7166] tabular-nums">
                 <span className="inline-flex items-center gap-1.5">
-                  <Eye className="w-4 h-4 text-[#C9C6D6]" strokeWidth={1.5} />
-                  <strong className="text-[#C9C6D6] font-medium">{totalViews.toLocaleString()}</strong> views this week
+                  <Eye className="w-4 h-4 text-[#2a2521]" strokeWidth={1.5} />
+                  <strong className="text-[#2a2521] font-medium">{totalViews.toLocaleString()}</strong> views this week
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <ShoppingBag className="w-4 h-4 text-[#C9C6D6]" strokeWidth={1.5} />
-                  <strong className="text-[#C9C6D6] font-medium">{totalSold.toLocaleString()}</strong> sold this week
+                  <ShoppingBag className="w-4 h-4 text-[#2a2521]" strokeWidth={1.5} />
+                  <strong className="text-[#2a2521] font-medium">{totalSold.toLocaleString()}</strong> sold this week
                 </span>
               </div>
             )}
           </div>
           <Link
             href="/products?sort=trending"
-            className="flex items-center gap-1.5 text-[#C9C6D6] hover:text-[#C8FF1F] transition-colors text-sm font-medium shrink-0"
+            className="flex items-center gap-1.5 text-[#2a2521] hover:text-[#9c4a2f] transition-colors text-sm font-medium shrink-0"
           >
             View All <ArrowRight className="w-4 h-4" strokeWidth={1.5} />
           </Link>

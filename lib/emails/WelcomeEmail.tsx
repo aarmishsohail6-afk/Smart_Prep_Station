@@ -21,7 +21,7 @@ export default function WelcomeEmail({
         tracking and exclusive member offers.
       </Text>
       <Section style={{ textAlign: "center", margin: "24px 0" }}>
-        <EmailButton href={`${process.env.NEXT_PUBLIC_APP_URL || "https://smartprepstation.com"}/products`}>Browse study materials</EmailButton>
+        <EmailButton href={`${process.env.NEXT_PUBLIC_APP_URL || "https://smartprepstation.store"}/products`}>Browse study materials</EmailButton>
       </Section>
     </EmailLayout>
   );

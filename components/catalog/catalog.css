@@ -30,13 +30,17 @@
 .cg-root .cg-s{font-size:13px;color:var(--dim);margin:0 4px 8px}
 .cg-root .cg-p{font-size:13.5px;margin:0 4px 12px;font-variant-numeric:tabular-nums}
 .cg-root .cg-p s{color:var(--dim);margin-left:8px}
-.cg-root .cg-act{display:flex;gap:9px;margin:auto 0 0 4px}
+.cg-root .cg-act{display:flex;align-items:center;gap:8px;margin:auto 0 0 4px}
+.cg-root .cg-act .cg-pill{padding:0 17px}
 .cg-root .cg-pill{height:42px;padding:0 20px;border-radius:999px;font:500 13px var(--font-sans);border:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:background-color .35s,color .35s,transform .35s var(--ease),box-shadow .35s}
 .cg-root .cg-pill.solid{background:var(--ink);color:var(--page)}
 .cg-root .cg-pill.solid:hover{background:var(--accent);color:#fbf8f1;transform:translateY(-2px)}
 .cg-root .cg-pill.ghost{background:none;color:var(--ink);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 28%,transparent)}
 .cg-root .cg-pill.ghost:hover{background:var(--ink);color:var(--page);box-shadow:none}
 .cg-root .cg-pill:disabled{opacity:.45;pointer-events:none}
+.cg-root .cg-share-ic{margin-left:auto;flex:none;width:42px;height:42px;border-radius:50%;border:0;padding:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;background:none;color:var(--ink);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ink) 28%,transparent);transition:background-color .35s,color .35s,box-shadow .35s,transform .35s var(--ease)}
+.cg-root .cg-share-ic:hover{background:var(--accent);color:#fbf8f1;box-shadow:none;transform:translateY(-2px)}
+.cg-root .cg-share-ic:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .cg-root .cg-empty{padding:60px 0;font:italic 300 28px/1.2 var(--font-serif);color:var(--dim)}
 .cg-root .cg-pg{display:flex;gap:12px;align-items:center;justify-content:center;margin-top:48px;color:var(--dim);font-size:13px}
 /* ---- landing-page "Our Products" cards: one shared canvas draws the 3D books over the tiles ---- */
@@ -191,7 +195,14 @@
 .cg-root .cg-p{font:500 18px/1.2 var(--font-sans);margin:0 4px 18px}
 .cg-root .cg-p s{font-weight:400;font-size:14.5px;margin-left:10px}
 .cg-root .cg-pill{height:44px;font-size:14px}
+.cg-root .cg-share-ic{width:44px;height:44px}
 
 /* affiliate: copy-link button inside the opened book */
 .cb-share { display: inline-flex; align-items: center; gap: 8px; margin-top: 12px; padding: 8px 14px; border: 0; border-radius: 999px; background: transparent; box-shadow: inset 0 0 0 1px var(--i30, rgba(42, 37, 33, 0.3)); color: var(--ink, #2a2521); font: 500 12px/1 var(--font-sans, system-ui); letter-spacing: 0.04em; cursor: pointer; transition: background-color 0.3s, color 0.3s, box-shadow 0.3s; }
 .cb-share:hover { background: var(--ink, #2a2521); color: var(--page, #fbf8f1); box-shadow: none; }
+
+/* share icon inside the opened book */
+.cb-share-ic{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;margin:0;flex:none;padding:0;border:0;border-radius:50%;background:none;color:var(--ink,#2a2521);box-shadow:inset 0 0 0 1px var(--i30,rgba(42,37,33,.3));cursor:pointer;transition:background-color .3s,color .3s,box-shadow .3s}
+.cb-share-ic:hover{background:var(--accent,#9c4a2f);color:#fbf8f1;box-shadow:none}
+.cg-root .cb-pricerow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:clamp(12px,2.4cqh,20px)}
+.cg-root .cb-pricerow .cb-price{margin:0}

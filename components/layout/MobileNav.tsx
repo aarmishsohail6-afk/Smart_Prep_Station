@@ -9,9 +9,7 @@ import { X, User, ShoppingBag, Settings, LogOut, Home, Package, Tag, TrendingUp,
 import ShareModal from "@/components/shared/ShareModal";
 
 const CATEGORIES = [
-  { href: "/kitchen-gadgets", label: "Kitchen Gadgets" },
-  { href: "/desk-organizers", label: "Desk Organizers" },
-  { href: "/bathroom-essentials", label: "Bathroom Essentials" },
+  { href: "/study-materials", label: "Study Materials" },
 ];
 
 export default function MobileNav() {

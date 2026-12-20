@@ -42,9 +42,9 @@ export default function ReviewsList({
 
   if (reviews.length === 0) {
     return (
-      <div className="bg-[#1D2244] border border-[rgba(201,198,214,0.14)] rounded-2xl p-8 text-center">
-        <Star className="w-10 h-10 text-[#9995AD] mx-auto mb-3" />
-        <p className="text-[#C9C6D6]">No reviews yet. Be the first to review!</p>
+      <div className="bg-[#fbf8f1] border border-[rgba(42, 37, 33, 0.13)] rounded-2xl p-8 text-center">
+        <Star className="w-10 h-10 text-[#7b7166] mx-auto mb-3" />
+        <p className="text-[#2a2521]">No reviews yet. Be the first to review!</p>
       </div>
     );
   }
@@ -54,27 +54,27 @@ export default function ReviewsList({
       {reviews.map((review) => (
         <div
           key={review.id}
-          className="bg-[#1D2244] border border-[rgba(201,198,214,0.14)] rounded-2xl p-5"
+          className="bg-[#fbf8f1] border border-[rgba(42, 37, 33, 0.13)] rounded-2xl p-5"
         >
           <div className="flex items-center justify-between mb-2">
             <div className="flex items-center gap-2">
-              <div className="w-9 h-9 bg-[#C8FF1F]/10 rounded-full flex items-center justify-center">
-                <span className="text-[#C8FF1F] text-sm font-bold">
+              <div className="w-9 h-9 bg-[#9c4a2f]/10 rounded-full flex items-center justify-center">
+                <span className="text-[#9c4a2f] text-sm font-bold">
                   {review.user.name?.[0] || "U"}
                 </span>
               </div>
               <div>
                 <div className="flex items-center gap-1.5">
-                  <span className="text-[#C9C6D6] text-sm font-medium">
+                  <span className="text-[#2a2521] text-sm font-medium">
                     {review.user.name || "Anonymous"}
                   </span>
                   {review.isVerifiedPurchase && (
-                    <span className="flex items-center gap-0.5 text-[#C8FF1F] text-xs">
+                    <span className="flex items-center gap-0.5 text-[#9c4a2f] text-xs">
                       <BadgeCheck className="w-3.5 h-3.5" /> Verified
                     </span>
                   )}
                 </div>
-                <p className="text-[#C9C6D6] text-xs">
+                <p className="text-[#2a2521] text-xs">
                   {formatDate(new Date(review.createdAt))}
                 </p>
               </div>
@@ -85,8 +85,8 @@ export default function ReviewsList({
                   key={star}
                   className={`w-3.5 h-3.5 ${
                     star <= review.rating
-                      ? "text-[#C8FF1F] fill-current"
-                      : "text-[#9995AD]"
+                      ? "text-[#9c4a2f] fill-current"
+                      : "text-[#7b7166]"
                   }`}
                 />
               ))}
@@ -94,10 +94,10 @@ export default function ReviewsList({
           </div>
 
           {review.title && (
-            <p className="text-[#C9C6D6] font-medium text-sm mb-1">{review.title}</p>
+            <p className="text-[#2a2521] font-medium text-sm mb-1">{review.title}</p>
           )}
           {review.body && (
-            <p className="text-[#C9C6D6] text-sm leading-relaxed">{review.body}</p>
+            <p className="text-[#2a2521] text-sm leading-relaxed">{review.body}</p>
           )}
 
           {review.images.length > 0 && (
@@ -109,7 +109,7 @@ export default function ReviewsList({
                     {isVideo ? (
                       <video
                         src={img}
-                        className="w-16 h-16 rounded-lg object-cover border border-[rgba(201,198,214,0.14)]"
+                        className="w-16 h-16 rounded-lg object-cover border border-[rgba(42, 37, 33, 0.13)]"
                         muted
                         playsInline
                       />
@@ -117,7 +117,7 @@ export default function ReviewsList({
                       <img
                         src={img}
                         alt={`Review media ${i + 1}`}
-                        className="w-16 h-16 rounded-lg object-cover border border-[rgba(201,198,214,0.14)]"
+                        className="w-16 h-16 rounded-lg object-cover border border-[rgba(42, 37, 33, 0.13)]"
                       />
                     )}
                   </button>
@@ -131,8 +131,8 @@ export default function ReviewsList({
             disabled={voted.has(review.id)}
             className={`flex items-center gap-1.5 mt-4 text-xs transition-colors ${
               voted.has(review.id)
-                ? "text-[#C8FF1F]"
-                : "text-[#C9C6D6] hover:text-[#C9C6D6]"
+                ? "text-[#9c4a2f]"
+                : "text-[#2a2521] hover:text-[#2a2521]"
             }`}
           >
             <ThumbsUp className={`w-3.5 h-3.5 ${voted.has(review.id) ? "fill-current" : ""}`} />
@@ -142,8 +142,8 @@ export default function ReviewsList({
       ))}
     
       {selectedMedia && (
-        <div className="fixed inset-0 z-[9999] bg-[#161A35]/95 flex items-center justify-center p-4 backdrop-blur-sm" onClick={() => setSelectedMedia(null)}>
-          <button className="absolute top-4 right-4 text-[#C9C6D6] hover:text-[#C8FF1F] z-50 p-2 transition-colors" onClick={() => setSelectedMedia(null)}>
+        <div className="fixed inset-0 z-[9999] bg-[#f3ede3]/95 flex items-center justify-center p-4 backdrop-blur-sm" onClick={() => setSelectedMedia(null)}>
+          <button className="absolute top-4 right-4 text-[#2a2521] hover:text-[#9c4a2f] z-50 p-2 transition-colors" onClick={() => setSelectedMedia(null)}>
             <X className="w-8 h-8" />
           </button>
           <div className="relative max-w-5xl w-full max-h-[90vh] flex items-center justify-center" onClick={(e) => e.stopPropagation()}>

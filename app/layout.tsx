@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter, Sora, Space_Mono, Newsreader } from "next/font/google";
 import "./globals.css";
 import SessionProvider from "@/components/shared/SessionProvider";
@@ -36,6 +36,10 @@ const newsreader = Newsreader({
   adjustFontFallback: false,
   variable: "--font-newsreader",
 });
+
+export const viewport: Viewport = {
+  themeColor: "#f3ede3",
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),

@@ -40,7 +40,7 @@ export default function AffiliateWithdrawalPaidEmail({
       </Text>
 
       <Section style={{ textAlign: "center", margin: "24px 0" }}>
-        <EmailButton href={`${process.env.NEXTAUTH_URL || "https://smartprepstation.com"}/affiliate/dashboard`}>
+        <EmailButton href={`${process.env.NEXTAUTH_URL || "https://smartprepstation.store"}/affiliate/dashboard`}>
           View My Dashboard
         </EmailButton>
       </Section>

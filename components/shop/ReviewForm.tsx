@@ -85,9 +85,9 @@ export default function ReviewForm({
 
   if (!session?.user) {
     return (
-      <div className="bg-[#1D2244] border border-[rgba(201,198,214,0.14)] rounded-2xl p-6 text-center">
-        <p className="text-[#C9C6D6] mb-3">Sign in to write a review</p>
-        <Link href="/login" className="inline-block bg-[#C8FF1F] hover:bg-[#B4EA10] text-[#161A35] font-bold py-2 px-6 rounded-lg text-sm transition-colors">
+      <div className="bg-[#fbf8f1] border border-[rgba(42, 37, 33, 0.13)] rounded-2xl p-6 text-center">
+        <p className="text-[#2a2521] mb-3">Sign in to write a review</p>
+        <Link href="/login" className="inline-block bg-[#9c4a2f] hover:bg-[#7f3a23] text-[#fbf8f1] font-bold py-2 px-6 rounded-lg text-sm transition-colors">
           Sign In
         </Link>
       </div>
@@ -98,16 +98,16 @@ export default function ReviewForm({
     <>
       
 
-      <form onSubmit={handleSubmit} className="bg-[#1D2244] border border-[rgba(201,198,214,0.14)] rounded-2xl p-6 space-y-4">
-        <h3 className="text-[#C9C6D6] font-bold">Write a Review</h3>
+      <form onSubmit={handleSubmit} className="bg-[#fbf8f1] border border-[rgba(42, 37, 33, 0.13)] rounded-2xl p-6 space-y-4">
+        <h3 className="text-[#2a2521] font-bold">Write a Review</h3>
 
         {error && (
   <div className={`p-3 rounded-lg border ${
     error.includes("already reviewed")
-      ? "bg-[#C8FF1F]/10 border-[#C8FF1F]/20"
+      ? "bg-[#9c4a2f]/10 border-[#9c4a2f]/20"
       : "bg-red-500/10 border-red-500/20"
   }`}>
-    <p className={`text-sm ${error.includes("already reviewed") ? "text-[#C8FF1F]" : "text-red-400"}`}>
+    <p className={`text-sm ${error.includes("already reviewed") ? "text-[#9c4a2f]" : "text-red-400"}`}>
       {error}
     </p>
   </div>
@@ -115,46 +115,46 @@ export default function ReviewForm({
 
 
         <div>
-          <label className="block text-sm text-[#C9C6D6] mb-2">Your Rating</label>
+          <label className="block text-sm text-[#2a2521] mb-2">Your Rating</label>
           <div className="flex gap-1">
             {[1, 2, 3, 4, 5].map((star) => (
               <button key={star} type="button" onClick={() => setRating(star)}
                 onMouseEnter={() => setHoverRating(star)} onMouseLeave={() => setHoverRating(0)}
                 className="transition-transform hover:scale-110">
-                <Star className={`w-8 h-8 ${star <= (hoverRating || rating) ? "text-[#C8FF1F] fill-current" : "text-[#9995AD]"}`} />
+                <Star className={`w-8 h-8 ${star <= (hoverRating || rating) ? "text-[#9c4a2f] fill-current" : "text-[#7b7166]"}`} />
               </button>
             ))}
           </div>
         </div>
 
         <div>
-          <label htmlFor="review-title" className="block text-sm text-[#C9C6D6] mb-1">Review Title <span className="text-[#C9C6D6]">(optional)</span></label>
+          <label htmlFor="review-title" className="block text-sm text-[#2a2521] mb-1">Review Title <span className="text-[#2a2521]">(optional)</span></label>
           <input id="review-title" name="title" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Summarize your experience"
-            className="w-full bg-[#1D2244] border border-[rgba(201,198,214,0.14)] rounded-lg px-4 py-2.5 text-[#C9C6D6] placeholder-[#9995AD] focus:outline-none focus:border-[#C8FF1F] text-sm" />
+            className="w-full bg-[#fbf8f1] border border-[rgba(42, 37, 33, 0.13)] rounded-lg px-4 py-2.5 text-[#2a2521] placeholder-[#7b7166] focus:outline-none focus:border-[#9c4a2f] text-sm" />
         </div>
 
         <div>
-          <label htmlFor="review-body" className="block text-sm text-[#C9C6D6] mb-1">Your Review <span className="text-[#C9C6D6]">(optional)</span></label>
+          <label htmlFor="review-body" className="block text-sm text-[#2a2521] mb-1">Your Review <span className="text-[#2a2521]">(optional)</span></label>
           <textarea id="review-body" name="body" value={body} onChange={(e) => setBody(e.target.value)} rows={4} placeholder="Share how these study materials helped you"
-            className="w-full bg-[#1D2244] border border-[rgba(201,198,214,0.14)] rounded-lg px-4 py-2.5 text-[#C9C6D6] placeholder-[#9995AD] focus:outline-none focus:border-[#C8FF1F] text-sm resize-none" />
+            className="w-full bg-[#fbf8f1] border border-[rgba(42, 37, 33, 0.13)] rounded-lg px-4 py-2.5 text-[#2a2521] placeholder-[#7b7166] focus:outline-none focus:border-[#9c4a2f] text-sm resize-none" />
         </div>
 
         <div>
-          <label htmlFor="review-img-input" className="block text-sm text-[#C9C6D6] mb-2">Add Photos <span className="text-[#C9C6D6]">(up to 3)</span></label>
+          <label htmlFor="review-img-input" className="block text-sm text-[#2a2521] mb-2">Add Photos <span className="text-[#2a2521]">(up to 3)</span></label>
           <div className="flex gap-2">
             {previews.map((url, i) => (
               <div key={i} className="relative w-16 h-16 rounded-lg overflow-hidden">
                 <img src={url} alt="" className="w-full h-full object-cover" />
-                <button type="button" onClick={() => removeImage(i)} aria-label="Remove photo" className="absolute top-0.5 right-0.5 bg-[#161A35]/85 rounded-full p-0.5">
-                  <X className="w-3 h-3 text-[#C9C6D6]" />
+                <button type="button" onClick={() => removeImage(i)} aria-label="Remove photo" className="absolute top-0.5 right-0.5 bg-[#2a2521]/45 rounded-full p-0.5">
+                  <X className="w-3 h-3 text-[#2a2521]" />
                 </button>
               </div>
             ))}
             {images.length < 3 && (
               <button type="button" onClick={() => document.getElementById("review-img-input")?.click()}
                 aria-label="Add review photo"
-                className="w-16 h-16 border border-[rgba(201,198,214,0.14)] hover:border-[#C8FF1F] rounded-lg flex items-center justify-center transition-colors">
-                <ImageIcon className="w-5 h-5 text-[#C9C6D6]" />
+                className="w-16 h-16 border border-[rgba(42, 37, 33, 0.13)] hover:border-[#9c4a2f] rounded-lg flex items-center justify-center transition-colors">
+                <ImageIcon className="w-5 h-5 text-[#2a2521]" />
               </button>
             )}
             <input id="review-img-input" name="reviewImages" type="file" accept="image/*" multiple className="hidden" onChange={handleImageSelect} />
@@ -162,7 +162,7 @@ export default function ReviewForm({
         </div>
 
         <button type="submit" disabled={isSubmitting}
-          className="flex items-center gap-2 bg-[#C8FF1F] hover:bg-[#B4EA10] disabled:opacity-50 text-[#161A35] font-bold py-2.5 px-6 rounded-lg text-sm transition-colors">
+          className="flex items-center gap-2 bg-[#9c4a2f] hover:bg-[#7f3a23] disabled:opacity-50 text-[#fbf8f1] font-bold py-2.5 px-6 rounded-lg text-sm transition-colors">
           {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
           Submit Review
         </button>

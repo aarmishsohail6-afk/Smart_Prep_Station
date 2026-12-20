@@ -106,7 +106,7 @@ export default function CategoryForm({ initialData, isEdit }: Props) {
           </label>
           <input
             {...register("name")}
-            placeholder="e.g. Kitchen Gadgets"
+            placeholder="e.g. Study Materials"
             className="w-full bg-[#fbf8f1] border border-[rgba(42,37,33,0.14)] rounded-lg px-4 py-3 text-[#2a2521] placeholder-[#7b7166]/50 focus:outline-none focus:border-[#9c4a2f] transition-colors"
           />
           {errors.name && (
@@ -120,7 +120,7 @@ export default function CategoryForm({ initialData, isEdit }: Props) {
           </label>
           <input
             {...register("slug")}
-            placeholder="kitchen-gadgets"
+            placeholder="study-materials"
             className="w-full bg-[#fbf8f1] border border-[rgba(42,37,33,0.14)] rounded-lg px-4 py-3 text-[#2a2521] placeholder-[#7b7166]/50 focus:outline-none focus:border-[#9c4a2f] transition-colors font-mono text-sm"
           />
           {errors.slug && (

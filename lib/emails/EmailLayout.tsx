@@ -48,7 +48,7 @@ export default function EmailLayout({ preview, children }: EmailLayoutProps) {
               </Link>
             </Text>
             <Text style={footerText}>
-              <Link href="https://smartprepstation.com" style={footerLink}>
+              <Link href="https://smartprepstation.store" style={footerLink}>
                 Visit Smart Prep Station
               </Link>
             </Text>

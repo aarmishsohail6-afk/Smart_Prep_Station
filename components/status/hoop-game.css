@@ -1,5 +1,5 @@
 /* 404 hoop game. Uses the palette and type from status.css (.st), scoped under .hg. */
-.hg { --ball:#f47c20; --ball-ink:#1d1f2b; --rim:#f07a1a; --board:#1f2230; --pole:#9aa0ae; --net:#8d94a4;
+.hg { --ball:#f47c20; --ball-ink:#2a2521; --rim:#f07a1a; --board:#3a322c; --pole:#a89d8e; --net:#9a8f80;
   max-width:940px; margin:0 auto; padding:clamp(12px,2vw,24px) clamp(14px,4vw,32px) clamp(14px,2vw,24px); text-align:left; }
 .hg-head { display:flex; justify-content:space-between; align-items:flex-end; gap:20px; padding:0 2%; }
 .st .hg-title { font:400 clamp(30px,4.6vw,50px)/1.02 var(--serif); letter-spacing:-.025em; margin:0 0 8px; max-width:none; }

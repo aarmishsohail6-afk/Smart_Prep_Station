@@ -63,12 +63,12 @@ export default function RecentlyViewedSection({
   if (products.length === 0) return null;
 
   return (
-    <div className="border-t border-[rgba(201,198,214,0.14)] mt-8 pt-8">
+    <div className="border-t border-[rgba(42, 37, 33, 0.13)] mt-8 pt-8">
       <ProductRecommendationCarousel
         title="Recently Viewed"
         subtitle="Your history"
         products={products}
-        accentColor="text-[#C9C6D6]"
+        accentColor="text-[#2a2521]"
       />
     </div>
   );

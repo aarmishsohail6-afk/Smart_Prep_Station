@@ -758,7 +758,9 @@
 .shop-bookshop .pc-title a:hover { color: var(--accent); }
 .shop-bookshop .pc-sub { color: var(--dim); font-size: 13px; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .shop-bookshop .pc-price { font-size: 14px; margin-top: 8px; font-variant-numeric: tabular-nums; }
-.shop-bookshop .pc-btns { display: flex; gap: 8px; margin-top: 14px; }
+.shop-bookshop .pc-btns { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; }
+.shop-bookshop .pc-btn.pc-share { margin-left: auto; width: 38px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
+.shop-bookshop .pc-btn.pc-share:hover { background: var(--accent); border-color: var(--accent); color: #fbf8f1; }
 .shop-bookshop .pc-btn {
   height: 38px; padding: 0 18px; border-radius: 999px; font-size: 13px; font-weight: 500; cursor: pointer; background: transparent; color: var(--ink);
   border: 1px solid var(--i15); transition: background-color .35s, color .35s, border-color .35s, transform .35s var(--ease);
@@ -943,12 +945,12 @@ html:has(.shop-bookshop), body:has(.shop-bookshop) { background: #f3ede3; }
 html:has(.shop-bookshop) { overflow-x: clip; }
 body:has(.shop-bookshop) { overflow-x: clip; max-width: 100%; }
 
-/* ---- Floating buttons in brand colours (shop pages only) ---- */
+/* ---- Floating buttons in brand colours (shop + auth pages): cream scroll-to-top, terracotta WhatsApp ---- */
 .shop-bookshop .fab-top.fab-top { background: #fbf8f1; border: 1px solid rgba(42, 37, 33, 0.15); color: #2a2521; box-shadow: 0 10px 24px -12px rgba(70, 48, 25, 0.5); }
-.shop-bookshop .fab-top.fab-top:hover { background: #2a2521; border-color: #2a2521; color: #fbf8f1; }
-.shop-bookshop .fab-wa-pill.fab-wa-pill { background: #2a2521; color: #fbf8f1; border: 1px solid #2a2521; font-family: var(--font-sans); letter-spacing: 0.02em; }
+.shop-bookshop .fab-top.fab-top:hover { background: #ebe3d6; border-color: #9c4a2f; color: #9c4a2f; }
+.shop-bookshop .fab-wa-pill.fab-wa-pill { background: #fbf8f1; color: #2a2521; border: 1px solid rgba(42, 37, 33, 0.15); font-family: var(--font-sans); letter-spacing: 0.02em; box-shadow: 0 10px 24px -12px rgba(70, 48, 25, 0.5); }
 .shop-bookshop .fab-wa-dot.fab-wa-dot { background: #9c4a2f !important; box-shadow: 0 12px 26px -10px rgba(156, 74, 47, 0.7); transition: background-color 0.3s, transform 0.3s; }
-.shop-bookshop .group:hover .fab-wa-dot.fab-wa-dot { background: #2a2521 !important; }
+.shop-bookshop .group:hover .fab-wa-dot.fab-wa-dot { background: #7f3a23 !important; }
 .shop-bookshop .fab-wa-dot svg { fill: #fbf8f1; }
 
 /* ---- Round 3: bag drawer, header ---- */
@@ -995,7 +997,6 @@ body:has(.shop-bookshop) { overflow-x: clip; max-width: 100%; }
   position: relative;
 }
 
-/* Non-landing pages keep their own dark body between the shared header and footer */
 
 /* ---- Bag drawer: empty state + spine title truncation ---- */
 .shop-bookshop .bd-empty { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 12px; padding: 24px 32px 90px; }

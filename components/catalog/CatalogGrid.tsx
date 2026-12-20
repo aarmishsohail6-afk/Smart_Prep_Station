@@ -9,6 +9,7 @@ import { coverFor } from "@/components/shop/shelfCovers";
 import { useCartStore } from "@/store/cart";
 import { useUIStore } from "@/store/ui";
 import { flyToBag } from "@/lib/flyToBag";
+import ShareModal from "@/components/shared/ShareModal";
 import "./catalog.css";
 
 /** After landing in the bag, the book re-appears in its tile after this long (same as the landing page). */
@@ -41,6 +42,7 @@ export default function CatalogGrid({
   const timers = useRef<number[]>([]);
   const [fallback, setFallback] = useState(false);
   const [away, setAway] = useState<Record<string, boolean>>({});
+  const [sharing, setSharing] = useState<CardProduct | null>(null);
 
   const sig = products.map((p) => `${p.id}|${coverOf(p) || ""}|${modelOf(p) || ""}`).join(",");
   useEffect(() => {
@@ -128,8 +130,16 @@ export default function CatalogGrid({
           onHover={(on) => ctl.current?.setHover(i, on)}
           onOpen={() => onOpen(p)}
           onAdd={() => add(i)}
+          onShare={() => setSharing(p)}
         />
       ))}
+      <ShareModal
+        isOpen={!!sharing}
+        onClose={() => setSharing(null)}
+        title={sharing ? `${sharing.name} — Smart Prep Station` : undefined}
+        text={sharing ? `Check out ${sharing.name} on Smart Prep Station.` : undefined}
+        url={sharing && typeof window !== "undefined" ? `${window.location.origin}/products?open=${encodeURIComponent(sharing.slug)}` : undefined}
+      />
     </div>
   );
 }

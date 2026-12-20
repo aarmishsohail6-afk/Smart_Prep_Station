@@ -5,7 +5,7 @@ import { useState } from "react";
 import { Eye, ShoppingCart, Star } from "lucide-react";
 import { formatPrice, calculateDiscount } from "@/lib/utils";
 import { useCartStore } from "@/store/cart";
-import { useUIStore } from "@/store/ui";
+import { useRouter } from "next/navigation";
 import OptimizedImage from "@/components/shared/OptimizedImage";
 
 interface ProductVariant {
@@ -67,7 +67,7 @@ export default function ProductCard({ product }: { product: Product }) {
   const [addedToCart, setAddedToCart] = useState(false);
 
   const { addItem } = useCartStore();
-  const { openQuickView } = useUIStore();
+  const router = useRouter();
 
   const productHasVariants = detectHasVariants(product);
   const totalStock = product.variants
@@ -104,7 +104,7 @@ export default function ProductCard({ product }: { product: Product }) {
       className="group relative h-full flex flex-col bg-[#fbf8f1] border border-[rgba(42,37,33,0.13)] hover:border-[rgba(42,37,33,0.13)] rounded-xl overflow-hidden cursor-pointer transition-colors duration-150"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
-      onClick={() => openQuickView(product.slug)}
+      onClick={() => router.push(`/products?open=${encodeURIComponent(product.slug)}`)}
     >
       {/* Product Image */}
       <div className="relative w-full aspect-square bg-[#ebe3d6] shrink-0 overflow-hidden">
@@ -122,18 +122,6 @@ export default function ProductCard({ product }: { product: Product }) {
           </div>
         )}
 
-        {/* Quick View Button */}
-        <button
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            e.preventDefault();
-            openQuickView(product.slug);
-          }}
-          className="hidden md:inline-flex items-center justify-center absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-[#f3ede3]/95 hover:bg-[#2a2521] text-[#2a2521] hover:text-[#fbf8f1] border border-[rgba(42,37,33,0.13)] text-xs font-semibold px-3.5 py-1.5 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-150 whitespace-nowrap z-20"
-        >
-          Quick View
-        </button>
 
         {/* Badges (left-aligned without stretching) */}
         <div className="absolute top-2.5 left-2.5 flex flex-col items-start gap-1 z-10">

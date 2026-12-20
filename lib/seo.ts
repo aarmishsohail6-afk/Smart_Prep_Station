@@ -9,14 +9,14 @@ function getSiteUrl(): string {
   if (process.env.NEXTAUTH_URL && !process.env.NEXTAUTH_URL.includes("localhost") && !process.env.NEXTAUTH_URL.includes("127.0.0.1")) {
     return process.env.NEXTAUTH_URL.replace(/\/$/, "");
   }
-  return "https://smartprepstation.com";
+  return "https://smartprepstation.store";
 }
 
 export const SITE_NAME = "Smart Prep Station";
 export const SITE_URL = getSiteUrl();
 export const SITE_DESCRIPTION =
   "Premium study materials and exam preparation resources for grade 9-12 students. Ace your exams with Smart Prep Station.";
-export const DEFAULT_OG_IMAGE = `${SITE_URL}/og-image.png`;
+export const DEFAULT_OG_IMAGE = `${SITE_URL}/og-image.png?v=2`; // ?v= busts WhatsApp/Facebook caches of the old image
 
 export function buildTitle(title?: string): string {
   if (!title) return `${SITE_NAME} — Ace your exams`;

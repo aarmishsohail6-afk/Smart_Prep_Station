@@ -36,7 +36,7 @@ export default function CheckoutPage() {
 
   useEffect(() => {
     if (mounted && items.length === 0 && !orderPlaced) {
-      router.push("/cart");
+      router.push("/products");
     }
   }, [mounted, items, router, orderPlaced]);
 
@@ -79,11 +79,11 @@ export default function CheckoutPage() {
     <div className="ck">
       <div className="ck-wrap">
         <header className="sp-page ck-top">
-          <Link href="/cart" className="ck-back">
+          <Link href="/products" className="ck-back">
             <span aria-hidden="true">
               <ArrowLeft className="w-4 h-4" />
             </span>
-            Back to Cart
+            Continue shopping
           </Link>
 
           <p className="sp-eyebrow">Almost yours</p>

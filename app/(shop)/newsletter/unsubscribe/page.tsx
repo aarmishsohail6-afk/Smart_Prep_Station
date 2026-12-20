@@ -53,22 +53,25 @@ function UnsubscribeContent() {
   }
 
   return (
-    <div className="bg-[#f3ede3] flex items-center justify-center px-4">
-      <div className="max-w-md w-full text-center">
+    <div className="bg-[#f3ede3] min-h-[calc(100svh-var(--hdr,62px))] flex items-center justify-center px-6 py-16 md:py-24">
+      <div className="w-full max-w-lg text-center flex flex-col items-center">
         {status === "loading" && (
-          <div>
-            <Loader2 className="w-12 h-12 text-[#9c4a2f] animate-spin mx-auto mb-4" />
-            <p className="text-[#2a2521]">Processing your request...</p>
+          <div className="flex flex-col items-center">
+            <Loader2 className="w-14 h-14 text-[#9c4a2f] animate-spin mb-6" />
+            <p className="text-[#2a2521] text-lg">Processing your request...</p>
           </div>
         )}
 
         {status === "success" && (
-          <div>
-            <div className="w-20 h-20 bg-[#2a2521]/10 rounded-full flex items-center justify-center mx-auto mb-5">
-              <CheckCircle2 className="w-10 h-10 text-[#9c4a2f]" />
+          <div className="flex flex-col items-center">
+            <div className="w-28 h-28 md:w-32 md:h-32 bg-[#fbf8f1] rounded-full flex items-center justify-center mb-8 shadow-[inset_0_0_0_1px_rgba(42,37,33,0.13)]">
+              <CheckCircle2 className="w-12 h-12 md:w-14 md:h-14 text-[#9c4a2f]" strokeWidth={1.5} />
             </div>
-            <h1 className="text-2xl font-normal font-[family-name:var(--font-newsreader)] text-[#2a2521] mb-2">Unsubscribed</h1>
-            <p className="text-[#2a2521] mb-6">{message}</p>
+            <p className="text-[11px] font-medium tracking-[0.2em] uppercase text-[#9c4a2f] mb-4">All done</p>
+            <h1 className="text-4xl md:text-5xl font-normal font-[family-name:var(--font-newsreader)] text-[#2a2521] mb-4 tracking-[-0.025em] leading-[1.02]">
+              You&apos;re <i className="text-[#9c4a2f]">unsubscribed</i>.
+            </h1>
+            <p className="text-[#7b7166] text-base md:text-lg leading-relaxed max-w-[42ch] mb-10">{message}</p>
             <Link
               href="/"
               className="inline-flex items-center gap-2 bg-[#2a2521] hover:bg-[#9c4a2f] text-[#fbf8f1] font-bold py-3 px-8 rounded-xl transition-colors"
@@ -79,12 +82,14 @@ function UnsubscribeContent() {
         )}
 
         {status === "error" && (
-          <div>
-            <div className="w-20 h-20 bg-red-700/10 rounded-full flex items-center justify-center mx-auto mb-5">
-              <AlertCircle className="w-10 h-10 text-red-700" />
+          <div className="flex flex-col items-center">
+            <div className="w-28 h-28 md:w-32 md:h-32 bg-red-700/10 rounded-full flex items-center justify-center mb-8">
+              <AlertCircle className="w-12 h-12 md:w-14 md:h-14 text-red-700" strokeWidth={1.5} />
             </div>
-            <h1 className="text-2xl font-normal font-[family-name:var(--font-newsreader)] text-[#2a2521] mb-2">Oops!</h1>
-            <p className="text-red-700 mb-6">{message}</p>
+            <h1 className="text-4xl md:text-5xl font-normal font-[family-name:var(--font-newsreader)] text-[#2a2521] mb-4 tracking-[-0.025em] leading-[1.02]">
+              Something <i className="text-[#9c4a2f]">went wrong</i>.
+            </h1>
+            <p className="text-red-700 text-base md:text-lg mb-8 max-w-[42ch]">{message}</p>
             <button
               onClick={() => setStatus("form")}
               className="text-[#9c4a2f] text-sm hover:underline"
@@ -95,15 +100,18 @@ function UnsubscribeContent() {
         )}
 
         {status === "form" && (
-          <div>
-            <div className="w-20 h-20 bg-[#fbf8f1] rounded-full flex items-center justify-center mx-auto mb-5">
-              <MailX className="w-10 h-10 text-[#2a2521]" />
+          <div className="flex flex-col items-center w-full">
+            <div className="w-28 h-28 md:w-32 md:h-32 bg-[#fbf8f1] rounded-full flex items-center justify-center mb-8 shadow-[inset_0_0_0_1px_rgba(42,37,33,0.13)]">
+              <MailX className="w-12 h-12 md:w-14 md:h-14 text-[#2a2521]" strokeWidth={1.5} />
             </div>
-            <h1 className="text-2xl font-normal font-[family-name:var(--font-newsreader)] text-[#2a2521] mb-2">Unsubscribe</h1>
-            <p className="text-[#2a2521] mb-6">
+            <p className="text-[11px] font-medium tracking-[0.2em] uppercase text-[#9c4a2f] mb-4">Newsletter</p>
+            <h1 className="text-4xl md:text-5xl font-normal font-[family-name:var(--font-newsreader)] text-[#2a2521] mb-4 tracking-[-0.025em] leading-[1.02]">
+              <i className="text-[#9c4a2f]">Unsubscribe</i>
+            </h1>
+            <p className="text-[#7b7166] text-base md:text-lg leading-relaxed max-w-[40ch] mb-10">
               Enter your email address to unsubscribe from the SPS newsletter.
             </p>
-            <form onSubmit={handleEmailUnsubscribe} className="space-y-3">
+            <form onSubmit={handleEmailUnsubscribe} className="space-y-3 w-full max-w-sm">
               <input
                 type="email"
                 value={email}
@@ -119,7 +127,7 @@ function UnsubscribeContent() {
                 Unsubscribe
               </button>
             </form>
-            <Link href="/" className="block mt-4 text-[#7b7166] text-sm hover:text-[#2a2521]">
+            <Link href="/" className="block mt-6 text-[#7b7166] text-sm hover:text-[#2a2521]">
               Cancel, take me back
             </Link>
           </div>
@@ -133,7 +141,7 @@ export default function UnsubscribePage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-[60vh] bg-[#f3ede3] flex items-center justify-center">
+        <div className="min-h-[calc(100svh-var(--hdr,62px))] bg-[#f3ede3] flex items-center justify-center">
           <Loader2 className="w-8 h-8 text-[#9c4a2f] animate-spin" />
         </div>
       }
@@ -141,4 +149,4 @@ export default function UnsubscribePage() {
       <UnsubscribeContent />
     </Suspense>
   );
-}
+}

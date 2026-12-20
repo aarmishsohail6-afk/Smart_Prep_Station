@@ -63,7 +63,7 @@ const SAMPLE_DATA = {
         { name: "Smart Desk Organizer", quantity: 1, price: 1499 },
       ],
       cartTotal: 2897,
-      checkoutUrl: "https://smartprepstation.com/cart",
+      checkoutUrl: "https://smartprepstation.com/checkout",
     }),
   "affiliate-commission": () =>
     AffiliateCommissionEmail({

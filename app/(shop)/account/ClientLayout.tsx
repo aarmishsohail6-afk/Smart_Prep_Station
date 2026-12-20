@@ -28,7 +28,7 @@ function heroFor(pathname: string, firstName: string): HeroCopy {
     eyebrow: "Your account",
     lead: firstName ? `Welcome back, ` : "Welcome",
     accent: firstName ? `${firstName}.` : "back.",
-    sub: "Your study desk: orders, saved items and delivery details, all in one place.",
+    sub: "Your study desk: orders and delivery details, all in one place.",
   };
 }
 

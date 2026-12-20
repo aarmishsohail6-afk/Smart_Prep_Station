@@ -183,9 +183,6 @@ export default function BookshopCartDrawer() {
               <Link href="/checkout" className="bd-checkout" onClick={close}>
                 Checkout <ArrowRight className="w-4 h-4" />
               </Link>
-              <Link href="/cart" className="uline bd-view" onClick={close}>
-                View bag
-              </Link>
             </div>
           </>
         )}

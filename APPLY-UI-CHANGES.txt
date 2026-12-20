@@ -1,0 +1,15 @@
+Smart Prep Station - UI changes v2 (cumulative: includes everything from the first zip)
+
+1. Extract into the project root (next to package.json), overwrite files.
+2. Run delete-removed-pages.ps1 from the project root (PowerShell), or delete by hand:
+     app/(shop)/cart
+     app/(shop)/products/[slug]
+     app/(shop)/products/not-found.tsx
+     app/(shop)/wishlist
+     app/(shop)/account/wishlist
+     app/api/account/wishlist
+     components/shared/WishlistSync.tsx
+     store/wishlist.ts
+3. Delete the .next folder, then restart the dev server.
+
+Not changed: prisma/schema.prisma still has the Wishlist model (dropping it needs a migration).

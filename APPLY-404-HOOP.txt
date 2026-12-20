@@ -1,0 +1,5 @@
+404 page update (orange ball + hoop, fits one screen)
+
+1. Unzip this into the ROOT of Smart_Prep_Station (same folder as package.json), allow overwrite.
+   It replaces one file only: components/status/hoop-game.css
+2. Restart dev server (npm run dev) and open any bad URL, e.g. /old-page

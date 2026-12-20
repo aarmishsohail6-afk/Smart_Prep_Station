@@ -1,0 +1,7 @@
+1. Extract this zip into the project root (overwrite when asked).
+2. Add the 3 subject products:
+   $env:TS_NODE_COMPILER_OPTIONS='{"module":"CommonJS"}'; npx ts-node prisma/seed-study-subjects.ts
+3. Remove products outside study-materials (preview first, then apply):
+   npx ts-node prisma/keep-study-materials-only.ts
+   npx ts-node prisma/keep-study-materials-only.ts --apply
+Prices are placeholders (Rs 650 / 250 / 800): edit PRICE in seed-study-subjects.ts before step 2, or later in admin.

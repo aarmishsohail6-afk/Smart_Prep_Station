@@ -2,7 +2,7 @@
 
 import ProductStars from "@/components/shop/ProductStars";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { X, ShoppingBag, Check, Star, Minus, Plus, Link2, Share2 } from "lucide-react";
+import { X, ShoppingBag, Check, Star, Minus, Plus, Link2, Share2, ChevronDown } from "lucide-react";
 import { useSession } from "next-auth/react";
 import { toast } from "sonner";
 import { useCartStore } from "@/store/cart";
@@ -70,6 +70,7 @@ export default function ProductBook({ slug, title, cover, model, origin, onClose
   const [added, setAdded] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
   const [showSpin, setShowSpin] = useState(false); // the 3D book is only drawn while the pages are open
+  const [ddOpen, setDdOpen] = useState<string | null>(null); // id of the variant dropdown that is open
   const desk = useDesktop();
   const addItem = useCartStore((s) => s.addItem);
 
@@ -231,6 +232,16 @@ export default function ProductBook({ slug, title, cover, model, origin, onClose
   }, [requestClose]);
   useEffect(() => () => clearTimers(), []);
 
+  // An open variant dropdown closes on an outside click or Escape (Escape then does not also close the book).
+  useEffect(() => {
+    if (!ddOpen) return;
+    const down = (e: MouseEvent) => { if (!(e.target as HTMLElement).closest?.(".cb-dd")) setDdOpen(null); };
+    const key = (e: KeyboardEvent) => { if (e.key === "Escape") { e.stopPropagation(); setDdOpen(null); } };
+    document.addEventListener("mousedown", down);
+    document.addEventListener("keydown", key, true);
+    return () => { document.removeEventListener("mousedown", down); document.removeEventListener("keydown", key, true); };
+  }, [ddOpen]);
+
   /* ---------- variants: groups appear one after another and only when they apply ---------- */
   const groups = useMemo(() => p?.variantGroups ?? [], [p]);
   const variants = useMemo(() => p?.variants ?? [], [p]);
@@ -272,6 +283,13 @@ export default function ProductBook({ slug, title, cover, model, origin, onClose
   const optionOk = (g: Group, o: Opt) => {
     const k = keptBefore(g);
     return variants.some((v) => v.stock > 0 && fits(v, k) && v.options.some((x) => x.id === o.id));
+  };
+
+  // Subject books have many choices per group, so they use dropdowns; bundles keep the pills.
+  const dropdowns = /-subject$/.test(slug);
+  const optionExists = (g: Group, o: Opt) => {
+    const k = keptBefore(g);
+    return variants.some((v) => fits(v, k) && v.options.some((x) => x.id === o.id));
   };
 
   const base = p ? p.salePrice || p.regularPrice : 0;
@@ -380,23 +398,57 @@ export default function ProductBook({ slug, title, cover, model, origin, onClose
                   {state.visible.map((g, i) => (
                     <div key={g.id} className="cb-up" style={up(0.62 + i * 0.1)}>
                       <p className="cb-cap">{g.name}</p>
-                      <div className="cb-pills">
-                        {g.options.map((o) => {
-                          const ok = g.options.length && optionOk(g, o);
-                          return (
-                            <button
-                              key={o.id}
-                              type="button"
-                              className={"cb-pill" + (state.kept[g.id] === o.id ? " is-active" : "")}
-                              disabled={!ok}
-                              onClick={() => setSel((s) => ({ ...s, [g.id]: o.id }))}
-                            >
-                              {o.colorHex && <span className="cb-dot" style={{ background: o.colorHex }} />}
-                              {o.value}
-                            </button>
-                          );
-                        })}
-                      </div>
+                      {dropdowns ? (
+                        <div className="cb-dd">
+                          <button
+                            type="button"
+                            className={"cb-dd-btn" + (state.kept[g.id] ? " has" : "")}
+                            aria-haspopup="listbox"
+                            aria-expanded={ddOpen === g.id}
+                            onClick={() => setDdOpen((c) => (c === g.id ? null : g.id))}
+                          >
+                            <span>{g.options.find((o) => o.id === state.kept[g.id])?.value ?? `Select ${g.name}`}</span>
+                            <ChevronDown aria-hidden="true" />
+                          </button>
+                          <div className={"cb-dd-menu" + (ddOpen === g.id ? " open" : "")}>
+                            <div className="cb-dd-list" role="listbox" aria-label={g.name}>
+                              {g.options.filter((o) => optionExists(g, o)).map((o) => (
+                                <button
+                                  key={o.id}
+                                  type="button"
+                                  role="option"
+                                  aria-selected={state.kept[g.id] === o.id}
+                                  className={"cb-dd-opt" + (state.kept[g.id] === o.id ? " on" : "")}
+                                  disabled={!optionOk(g, o)}
+                                  tabIndex={ddOpen === g.id ? 0 : -1}
+                                  onClick={() => { setSel((x) => ({ ...x, [g.id]: o.id })); setDdOpen(null); }}
+                                >
+                                  {o.value}
+                                  {state.kept[g.id] === o.id && <Check aria-hidden="true" />}
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="cb-pills">
+                          {g.options.map((o) => {
+                            const ok = g.options.length && optionOk(g, o);
+                            return (
+                              <button
+                                key={o.id}
+                                type="button"
+                                className={"cb-pill" + (state.kept[g.id] === o.id ? " is-active" : "")}
+                                disabled={!ok}
+                                onClick={() => setSel((s) => ({ ...s, [g.id]: o.id }))}
+                              >
+                                {o.colorHex && <span className="cb-dot" style={{ background: o.colorHex }} />}
+                                {o.value}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      )}
                     </div>
                   ))}
                 </div>

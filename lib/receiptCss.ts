@@ -8,8 +8,8 @@ export const RECEIPT_CSS = `
 .rcpt .r-logo{display:block;margin:calc(var(--u)*4px) auto 0;height:calc(var(--u)*58px);width:auto;max-width:90%;object-fit:contain;color:var(--thermal)}
 .rcpt .r-logo.wet{opacity:.45}
 .rcpt .r-items{table-layout:fixed}
-.rcpt .r-items .vr{display:block;margin-top:calc(var(--u)*2px);font-size:calc(var(--u)*9.5px);line-height:1.25;letter-spacing:.02em;font-weight:400;color:#7a746b;text-transform:none;overflow:hidden;text-overflow:ellipsis}
-.rcpt .r-items td:nth-child(2){overflow:hidden;text-overflow:ellipsis}
+.rcpt .r-items .vr{display:block;margin-top:calc(var(--u)*2px);font-size:calc(var(--u)*9.5px);line-height:1.25;letter-spacing:.02em;font-weight:400;color:#7a746b;text-transform:none;white-space:normal;overflow-wrap:anywhere}
+.rcpt .r-items td:nth-child(2){overflow:hidden}
 .rcpt .r-items td:last-child{width:calc(var(--u)*118px)}
 .rcpt .r-tot dt,.rcpt .r-total dt{white-space:nowrap}
 .rcpt .paper {position: absolute; left: 0; top: 0; width: calc(var(--u) * 400px); transform-origin: 0 0; pointer-events: none; font-family: var(--mono); color: var(--thermal); visibility: hidden;}

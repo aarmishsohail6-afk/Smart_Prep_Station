@@ -1,2 +1,16 @@
-Extract into the project root (folder with package.json), choose Replace, then RESTART npm run dev.
-No database migration needed.
+404 hoop game - update (bigger area + level changes)
+
+Unzip into the project root (the folder with package.json), allow overwrite:
+  components/status/HoopGame.tsx
+  components/status/hoop-game.css
+  components/status/PageNotFound.tsx
+No new packages. Restart `npm run dev`.
+
+What changed:
+- Game area is larger (wider scene, bigger on screen) and sits lower, with more space around it.
+- Every level (3 baskets) changes the hoop one way, in a random order each visit:
+  farther, higher, or smaller. A small "Level N - hoop farther" note shows, and the hoop glides over
+  once the ball is back home.
+- After level 11 (hardest) the same changes are undone in reverse - closer, lower, bigger -
+  back to the start at level 21, then it repeats forever.
+- "Reset game" puts the hoop back to its starting spot.

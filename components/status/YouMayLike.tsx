@@ -13,26 +13,32 @@ import "@/components/catalog/catalog.css";
  */
 const PATH =
   "M285 117 C262 150 235 180 195 193 C150 207 108 185 94 140 C88 120 100 98 125 92 C150 88 165 108 158 124 C150 142 122 140 108 125 C98 114 92 108 80 88 L62 56";
+// same arrow, same shape: only the final straight stretch is longer, so on wide screens it can run down the left side to the "Scroll down!" label
+const PATH_LONG =
+  "M285 117 C262 150 235 180 195 193 C150 207 108 185 94 140 C88 120 100 98 125 92 C150 88 165 108 158 124 C150 142 122 140 108 125 C98 114 92 108 80 88 L-46 -136";
 const TURN = "rotate(208 180 125)";
 
-function Arrow() {
+function Arrow({ long = false }: { long?: boolean }) {
+  const id = long ? "st-arrow-mask-l" : "st-arrow-mask";
+  const d = long ? PATH_LONG : PATH;
+  const head = long ? "translate(-47 -140) rotate(-29)" : "translate(61 52) rotate(-29)";
   return (
-    <svg viewBox="30 20 270 190" className="st-arrow" aria-hidden="true" focusable="false">
+    <svg viewBox="30 20 270 190" className={`st-arrow ${long ? "st-arrow-l" : "st-arrow-s"}`} aria-hidden="true" focusable="false">
       <defs>
         {/* a solid pen stroke that draws itself; the dashes only show where it has been */}
-        <mask id="st-arrow-mask" maskUnits="userSpaceOnUse" x="-100" y="-100" width="600" height="500">
+        <mask id={id} maskUnits="userSpaceOnUse" x="-100" y="-300" width="700" height="900">
           <g transform={TURN}>
-            <path d={PATH} pathLength={1} className="st-draw" fill="none" stroke="#fff" strokeWidth="14" />
+            <path d={d} pathLength={1} className="st-draw" fill="none" stroke="#fff" strokeWidth="14" />
           </g>
         </mask>
       </defs>
-      <g mask="url(#st-arrow-mask)">
+      <g mask={`url(#${id})`}>
         <g transform={TURN}>
-          <path d={PATH} fill="none" stroke="currentColor" strokeWidth="5" strokeDasharray="13 11" />
+          <path d={d} fill="none" stroke="currentColor" strokeWidth="5" strokeDasharray="13 11" />
         </g>
       </g>
       <g transform={TURN}>
-        <polygon className="st-head" points="0,-17 -13,13 13,13" fill="currentColor" transform="translate(61 52) rotate(-29)" />
+        <polygon className="st-head" points="0,-17 -13,13 13,13" fill="currentColor" transform={head} />
       </g>
     </svg>
   );
@@ -56,6 +62,7 @@ export default function YouMayLike({ products }: { products: CardProduct[] }) {
       <a href="#you-may-like" className="st-hint" onClick={scrollDown} aria-label="Scroll down to see products you may like">
         <span className="st-hint-t">Scroll down!</span>
         <Arrow />
+        <Arrow long />
       </a>
 
       <section id="you-may-like" className="st-like">

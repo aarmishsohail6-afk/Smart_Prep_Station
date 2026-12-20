@@ -237,7 +237,7 @@ export async function sendAbandonedCartEmail({
   const { render } = await import("@react-email/components");
   const AbandonedCartEmail = (await import("@/lib/emails/AbandonedCartEmail")).default;
 
-  const checkoutUrl = `${process.env.NEXTAUTH_URL}/cart`;
+  const checkoutUrl = `${process.env.NEXTAUTH_URL}/checkout`;
 
   const html = await render(
     AbandonedCartEmail({ customerName, items, cartTotal, checkoutUrl })

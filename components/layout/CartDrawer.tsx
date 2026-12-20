@@ -228,13 +228,6 @@ export default function CartDrawer() {
             >
               Checkout <ArrowRight className="w-4 h-4" />
             </Link>
-            <Link
-              href="/cart"
-              onClick={closeCart}
-              className="flex items-center justify-center w-full border border-[rgba(201,198,214,0.14)] hover:border-[rgba(201,198,214,0.14)] text-[#C9C6D6] hover:text-[#C9C6D6] font-medium py-2.5 rounded-lg transition-colors text-sm"
-            >
-              View Cart
-            </Link>
           </div>
         )}
       </div>

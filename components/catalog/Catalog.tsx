@@ -20,7 +20,16 @@ const SORTS = [
   { value: "name-asc", label: "Name A–Z" },
 ];
 
-export default function Catalog() {
+interface CatalogProps {
+  /** Pin the catalogue to one category (used by /[category]). Defaults to the ?category= query on /products. */
+  category?: string;
+  /** Where filter, sort and page changes navigate to. Defaults to /products. */
+  basePath?: string;
+  /** Display name of the pinned category, shown in the page heading. */
+  title?: string;
+}
+
+export default function Catalog({ category: pinnedCategory, basePath = "/products", title }: CatalogProps = {}) {
   const sp = useSearchParams();
   const router = useRouter();
   const [products, setProducts] = useState<CardProduct[]>([]);
@@ -34,13 +43,15 @@ export default function Catalog() {
 
   const featured = sp.get("isFeatured") === "true";
   const bundle = sp.get("isBundleDeal") === "true";
-  const category = sp.get("category") || "";
+  const category = pinnedCategory ?? (sp.get("category") || "");
   const sort = sp.get("sort") || "newest";
   const page = sp.get("page") || "1";
   const search = sp.get("search") || "";
   const inStock = sp.get("inStock") || "";
 
-  const head = featured
+  const head = pinnedCategory && title
+    ? { eyebrow: "Category", lead: "The", it: title, tail: "shelf", lede: "Everything filed under this category. Open a book to see what’s inside." }
+    : featured
     ? { eyebrow: "Hand-picked", lead: "Our", it: "featured", tail: "picks", lede: "The titles our team reaches for first. Open one to read the details." }
     : bundle
     ? { eyebrow: "Syllabi & bundles", lead: "Bundle", it: "deals", tail: "", lede: "Whole-syllabus sets at a better price. Open a book to see what’s inside." }
@@ -50,8 +61,8 @@ export default function Catalog() {
     const n = new URLSearchParams(sp.toString());
     Object.entries(patch).forEach(([k, v]) => (v ? n.set(k, v) : n.delete(k)));
     if (!("page" in patch)) n.delete("page");
-    router.replace(`/products${n.toString() ? "?" + n : ""}`, { scroll: false });
-  }, [sp, router]);
+    router.replace(`${basePath}${n.toString() ? "?" + n : ""}`, { scroll: false });
+  }, [sp, router, basePath, pinnedCategory]);
 
   useEffect(() => {
     setLoading(true);

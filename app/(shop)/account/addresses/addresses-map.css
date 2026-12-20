@@ -1,0 +1,11 @@
+/* The checkout map picker is built with the checkout's "ck-*" field classes, whose styles
+   only ship with checkout.css. These scoped copies make the same picker look right inside
+   the account "New address" card. */
+.shop-bookshop .acct-newaddr .ck-label { display: flex; align-items: center; gap: 7px; font-size: 13.5px; font-weight: 500; margin-bottom: 7px; }
+.shop-bookshop .acct-newaddr .ck-req { color: var(--accent); }
+.shop-bookshop .acct-newaddr .ck-err { color: var(--danger, #b3261e); margin-top: 5px; }
+.shop-bookshop .acct-newaddr .ck-input { display: block; width: 100%; min-height: 50px; padding: 12px 16px; background: var(--paper-bg); border: 1px solid var(--i15); border-radius: 10px; color: var(--ink); transition: border-color 0.25s, background-color 0.25s, box-shadow 0.25s; }
+.shop-bookshop .acct-newaddr .ck-input::placeholder { color: var(--dim); opacity: 0.75; }
+.shop-bookshop .acct-newaddr .ck-input:focus { outline: none; background: var(--page); border-color: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 14%, transparent); }
+.shop-bookshop .acct-newaddr .ck-input:disabled { opacity: 0.65; cursor: not-allowed; }
+.shop-bookshop .acct-newaddr .ck-tag { display: inline-flex; align-items: center; gap: 8px; margin-top: 10px; padding: 8px 14px; border-radius: 999px; background: color-mix(in srgb, var(--accent) 10%, transparent); color: var(--accent); }

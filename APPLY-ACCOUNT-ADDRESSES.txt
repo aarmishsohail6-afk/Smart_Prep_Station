@@ -1,0 +1,29 @@
+Account addresses: map pin + locked country + "area not found" -> WhatsApp
+===========================================================================
+Built on top of commit ae8973a (main).
+
+1. Unzip over the project root (keeps folder structure).
+   Overwrites 2 files, adds 4 (listed below).
+2. No database migration and no new env vars (uses the existing
+   VITE_GOOGLE_MAPS_API_KEY ... _8 keys already used by checkout).
+3. Restart `npm run dev`.
+
+Files
+  NEW  lib/whatsapp.ts                                   shared brand WhatsApp URL
+  NEW  components/shop/AreaNotFound.tsx                  "No results found" + highlighted "contact us" link
+  NEW  app/(shop)/account/addresses/addresses-map.css    scopes checkout field styles for the map picker
+  MOD  app/(shop)/account/addresses/page.tsx             map picker + fallback + no-results panel
+  MOD  components/shop/ShippingStep.tsx                  locked Country, no-results panel
+
+Behaviour
+- /account/addresses > Add address: once a delivery area is picked, the same map picker as
+  checkout appears (search + click/drag pin). The pinned address is saved as the street address.
+    Maps loading      -> "Loading map..." only
+    Maps available    -> map picker (required)
+    Maps unavailable  -> plain Street address box (all keys failed / none configured)
+- Country is a fixed, non-editable field like City (no dropdown arrow), checkout shipping step.
+- Typing an area that isn't in the list shows "No results found" and below it
+  "Can't find your area, contact us." ("contact us" is a highlighted link opening the brand
+  WhatsApp chat in a new tab, pre-filled with: Hi! I can't find my delivery area: "<what they typed>"). Applied to /account addresses and the checkout shipping step.
+- Saved address cards now use the shared address formatter so a Google address that already
+  ends in "Karachi, Pakistan" isn't repeated.

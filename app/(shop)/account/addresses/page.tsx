@@ -4,6 +4,12 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Loader2, Plus, Trash2, MapPin, AlertCircle } from "lucide-react";
+import MapLocationPicker, { type PickedLocation } from "@/components/shop/MapLocationPicker";
+import AreaNotFound from "@/components/shop/AreaNotFound";
+import { useGoogleMaps } from "@/lib/googleMapsProvider";
+import { isCoordinateText } from "@/lib/mapLinks";
+import { formatShippingAddress } from "@/lib/formatAddress";
+import "./addresses-map.css";
 
 
 const addressSchema = z.object({
@@ -66,6 +72,12 @@ export default function AddressesPage() {
   const [showAreaDropdown, setShowAreaDropdown] = useState(false);
   const [selectedArea, setSelectedArea] = useState("");
   const [areaError, setAreaError] = useState("");
+  const [mapLocation, setMapLocation] = useState<PickedLocation | null>(null);
+  const [mapError, setMapError] = useState("");
+  // Same fallback chain as checkout: Maps loading -> map picker, key failures
+  // move to the next key, and when every key fails we show a typed address box.
+  const { status: mapsStatus } = useGoogleMaps();
+  const usingMap = mapsStatus !== "unavailable";
 
   const { register, handleSubmit, reset, setValue, formState: { errors } } =
     useForm<AddressForm>({
@@ -90,24 +102,47 @@ export default function AddressesPage() {
       return;
     }
     setAreaError("");
+
+    if (usingMap && (!mapLocation || isCoordinateText(mapLocation.mapAddress))) {
+      setMapError("Please pin your delivery location on the map");
+      return;
+    }
+    setMapError("");
+
+    // Single source of truth: the pinned map address replaces the typed one
+    const payload = usingMap && mapLocation ? { ...data, address: mapLocation.mapAddress } : data;
+
     setIsSaving(true);
     setError("");
     const res = await fetch("/api/account/addresses", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(data),
+      body: JSON.stringify(payload),
     });
     const result = await res.json();
     if (res.ok) {
       await fetchAddresses();
       setIsAdding(false);
       reset();
-      setAreaSearch("");
-      setSelectedArea("");
+      resetAreaAndMap();
     } else {
       setError(result.error || "Something went wrong.");
     }
     setIsSaving(false);
+  }
+
+  function resetAreaAndMap() {
+    setAreaSearch("");
+    setSelectedArea("");
+    setAreaError("");
+    setMapLocation(null);
+    setMapError("");
+  }
+
+  // Show the area error even when other fields fail validation first
+  function onFormSubmit(e: React.FormEvent<HTMLFormElement>) {
+    if (!selectedArea) setAreaError("Please select a delivery area");
+    return handleSubmit(onSubmit)(e);
   }
 
   async function deleteAddress(id: string) {
@@ -129,6 +164,9 @@ export default function AddressesPage() {
   const filteredAreas = KARACHI_AREAS.filter((a) =>
     a.toLowerCase().includes(areaSearch.toLowerCase())
   );
+  // In map mode the street field is hidden, so surface its error on the map instead
+  const mapErrorText =
+    mapError || (usingMap && errors.address ? "Please pin your delivery location on the map" : "");
 
   return (
     <div className="acct-stack">
@@ -150,7 +188,7 @@ export default function AddressesPage() {
             </div>
           )}
 
-          <form onSubmit={handleSubmit(onSubmit)} noValidate>
+          <form onSubmit={onFormSubmit} noValidate>
             <div className="acct-form-grid">
               <label className="acct-field">
                 <span className="lb">Full name *</span>
@@ -172,7 +210,8 @@ export default function AddressesPage() {
                     onChange={(e) => {
                       setAreaSearch(e.target.value);
                       setShowAreaDropdown(true);
-                      if (!e.target.value) setSelectedArea("");
+                      // Editing the text invalidates the previous pick: choose from the list
+                      if (e.target.value !== selectedArea) setSelectedArea("");
                     }}
                     onFocus={() => setShowAreaDropdown(true)}
                     placeholder="Search area (e.g. Gulshan, Clifton…)"
@@ -200,7 +239,7 @@ export default function AddressesPage() {
                             </button>
                           ))
                         ) : (
-                          <p className="none">No area found</p>
+                          <AreaNotFound query={areaSearch} />
                         )}
                       </div>
                     </>
@@ -210,11 +249,32 @@ export default function AddressesPage() {
               </div>
             </div>
 
-            <label className="acct-field">
-              <span className="lb">Street address *</span>
-              <input {...register("address")} className={`acct-input ${errors.address ? "err" : ""}`} autoComplete="street-address" />
-              {errors.address && <p className="acct-msg">{errors.address.message}</p>}
-            </label>
+            {/* Map pin appears once a delivery area is chosen (same as checkout) */}
+            {selectedArea && usingMap && (
+              <div style={{ marginBottom: 18 }}>
+                <MapLocationPicker
+                  value={mapLocation}
+                  error={mapErrorText}
+                  onChange={(loc) => {
+                    setMapLocation(loc);
+                    if (loc) setMapError("");
+                  }}
+                  onAddressPicked={(addr) => {
+                    // The pinned address IS the street address (single value)
+                    setValue("address", addr, { shouldValidate: !!addr });
+                  }}
+                />
+              </div>
+            )}
+
+            {/* Typed street address: only when Google Maps is unavailable */}
+            {!usingMap && (
+              <label className="acct-field">
+                <span className="lb">Street address *</span>
+                <input {...register("address")} className={`acct-input ${errors.address ? "err" : ""}`} autoComplete="street-address" />
+                {errors.address && <p className="acct-msg">{errors.address.message}</p>}
+              </label>
+            )}
 
             <label className="acct-check" htmlFor="isDefault">
               <input {...register("isDefault")} type="checkbox" id="isDefault" />
@@ -231,9 +291,7 @@ export default function AddressesPage() {
                 onClick={() => {
                   setIsAdding(false);
                   reset();
-                  setAreaSearch("");
-                  setSelectedArea("");
-                  setAreaError("");
+                  resetAreaAndMap();
                 }}
               >
                 Cancel
@@ -260,10 +318,7 @@ export default function AddressesPage() {
             <article key={addr.id} className="acct-addr acct-in" style={{ ["--d" as string]: Math.min(i, 8) }}>
               {addr.isDefault && <span className="acct-stamp">Default</span>}
               <div className="nm">{addr.fullName}</div>
-              <p>
-                {addr.address}, {addr.city}
-                , {addr.country}
-              </p>
+              <p>{formatShippingAddress(addr)}</p>
               <p className="ph">{addr.phone}</p>
               <div className="foot">
                 <button onClick={() => deleteAddress(addr.id)} className="acct-iconbtn" aria-label="Delete address">

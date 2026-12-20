@@ -5,6 +5,7 @@ import { useSession } from "next-auth/react";
 import { useCheckoutStore } from "@/store/checkout";
 import { checkoutShippingSchema } from "@/lib/validations/order";
 import MapLocationPicker from "@/components/shop/MapLocationPicker";
+import AreaNotFound from "@/components/shop/AreaNotFound";
 import { isCoordinateText } from "@/lib/mapLinks";
 import { useGoogleMaps } from "@/lib/googleMapsProvider";
 import { formatShippingAddress } from "@/lib/formatAddress";
@@ -22,8 +23,6 @@ interface SavedAddress {
   areaName?: string | null;
   deliveryFee?: number | null;
 }
-
-const COUNTRIES = ["Pakistan"];
 
 // Karachi areas with delivery fees from the Excel file
 const KARACHI_AREAS: { name: string; fee: number }[] = [
@@ -210,7 +209,7 @@ export default function ShippingStep({
   const [formData, setFormData] = useState({
     fullName: shipping.fullName || contact.fullName || "",
     phone: shipping.phone || contact.phone || "",
-    country: shipping.country || "Pakistan",
+    country: "Pakistan",
     city: "Karachi",
     address: shipping.address,
     saveAddress: false,
@@ -408,8 +407,8 @@ export default function ShippingStep({
           )}
 
           {showAreaDropdown && areaSearch.length > 0 && filteredAreas.length === 0 && (
-            <div className="absolute z-50 w-full mt-1 bg-[var(--page)] border border-[var(--i15)] rounded-xl p-4">
-              <p className="text-[var(--ink)] text-sm text-center">No area found. Try a different search.</p>
+            <div className="absolute z-50 w-full mt-1 bg-[var(--page)] border border-[var(--i15)] rounded-xl shadow-2xl">
+              <AreaNotFound query={areaSearch} />
             </div>
           )}
         </div>
@@ -533,6 +532,11 @@ export default function ShippingStep({
                 ))}
               </div>
             )}
+            {showAreaDropdown && areaSearch.length > 0 && filteredAreas.length === 0 && (
+              <div className="absolute z-50 w-full mt-1 bg-[var(--page)] border border-[var(--i15)] rounded-xl shadow-2xl">
+                <AreaNotFound query={areaSearch} />
+              </div>
+            )}
             {showAreaDropdown && (
               <div className="fixed inset-0 z-40" onClick={() => setShowAreaDropdown(false)} />
             )}
@@ -621,15 +625,12 @@ export default function ShippingStep({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label className="ck-label">Country</label>
-              <select
-                value={formData.country}
-                onChange={(e) => handleChange("country", e.target.value)}
-                className="ck-input"
-              >
-                {COUNTRIES.map((c) => (
-                  <option key={c} value={c}>{c}</option>
-                ))}
-              </select>
+              <input
+                value="Pakistan"
+                readOnly
+                tabIndex={-1}
+                className="ck-input is-locked"
+              />
             </div>
 
             <div>

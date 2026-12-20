@@ -1,2 +1,2 @@
-Extract into the project root (folder with package.json), choose Replace, then run: npm run dev
-No database migration needed (order numbers are plain strings; old orders keep their old numbers).
+Extract into the project root (folder with package.json), choose Replace, then RESTART npm run dev.
+No database migration needed. Emails use public/images/logo-email.png (a small 4 KB copy of the logo).

@@ -1,4 +1,5 @@
 import { Text, Section, Link } from "@react-email/components";
+import { SERIF } from "./theme";
 import EmailLayout from "./EmailLayout";
 import EmailButton from "./EmailButton";
 
@@ -10,17 +11,18 @@ export default function NewsletterWelcomeEmail({
   unsubscribeUrl: string;
 }) {
   return (
-    <EmailLayout preview="You're subscribed! Welcome to the SmartPrep Station Newsletter 🎉">
-      <Text style={heading}>You're in! 🎉</Text>
+    <EmailLayout preview="You're subscribed to the SmartPrep Station newsletter">
+      <Text style={heading}>You're in!</Text>
       <Text style={paragraph}>Hi {name || "there"},</Text>
       <Text style={paragraph}>
-        Thanks for subscribing to the SmartPrep Station newsletter! You'll be the
-        first to hear about new arrivals, premium study materials, and discounts.
+        Thanks for subscribing to the SmartPrep Station newsletter. You'll be the
+        first to hear about new AKU-EB past papers, notes and study materials
+        to aid your preparation, along with exclusive offers.
       </Text>
 
       <Section style={{ textAlign: "center", margin: "28px 0" }}>
         <EmailButton href="https://smartprepstation.com/products">
-          Shop Now
+          Browse study materials
         </EmailButton>
       </Section>
 
@@ -35,27 +37,29 @@ export default function NewsletterWelcomeEmail({
 }
 
 const heading = {
-  fontSize: "22px",
-  fontWeight: "bold",
-  color: "#FFFFFF",
+  fontFamily: SERIF,
+  letterSpacing: "-0.01em",
+  fontSize: "28px",
+  fontWeight: "400",
+  color: "#2a2521",
   margin: "0 0 16px",
 };
 
 const paragraph = {
   fontSize: "15px",
-  color: "#BFBFBF",
+  color: "#5a5148",
   lineHeight: "1.6",
   margin: "0 0 16px",
 };
 
 const unsubscribeText = {
   fontSize: "12px",
-  color: "#8B8B8B",
+  color: "#7b7166",
   textAlign: "center" as const,
   marginTop: "32px",
 };
 
 const unsubscribeLink = {
-  color: "#F7FF00",
+  color: "#9c4a2f",
   textDecoration: "none",
 };

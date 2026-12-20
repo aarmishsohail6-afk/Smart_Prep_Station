@@ -1,4 +1,6 @@
 import { NextRequest } from "next/server";
+import fs from "fs";
+import path from "path";
 import { render } from "@react-email/components";
 import { requireAdmin } from "@/lib/auth-helpers";
 import WelcomeEmail from "@/lib/emails/WelcomeEmail";
@@ -31,7 +33,7 @@ const SAMPLE_DATA = {
       shippingCost: 0,
       discount: 200,
       total: 2697,
-      address: "House 12, Street 5, DHA Phase 6, Karachi, Pakistan - 75500",
+      address: "House 12, Street 5, DHA Phase 6, Karachi, Pakistan",
       trackUrl: "https://SmartPrep Station.com/track-order",
     }),
   "order-status": () =>
@@ -45,11 +47,10 @@ const SAMPLE_DATA = {
     ShippingNotificationEmail({
       customerName: "Sarah Ahmed",
       orderNumber: "SPS-482913",
-      trackingNumber: "TCS-1234567890",
       estimatedDelivery: "June 23, 2026",
       trackUrl: "https://SmartPrep Station.com/track-order",
     }),
-  "newsletter-welcome": () =>                                              // ✅ new
+"newsletter-welcome": () =>
     NewsletterWelcomeEmail({
       name: "Sarah Ahmed",
       unsubscribeUrl: "https://SmartPrep Station.com/newsletter/unsubscribe?token=sample",
@@ -93,7 +94,9 @@ export async function GET(
     return new Response("Template not found", { status: 404 });
   }
 
-  const html = await render(generator());
+  // in a real email the logo is attached (cid:); in the browser preview point it at the public file
+  const logoUri = "data:image/png;base64," + fs.readFileSync(path.join(process.cwd(), "public", "images", "logo-email.png")).toString("base64");
+  const html = (await render(generator())).replace("cid:sps-logo", logoUri);
 
   return new Response(html, {
     headers: { "Content-Type": "text/html" },

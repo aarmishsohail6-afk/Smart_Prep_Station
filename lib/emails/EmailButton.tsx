@@ -1,4 +1,5 @@
 import { Button } from "@react-email/components";
+import { mail, SANS } from "./theme";
 
 export default function EmailButton({
   href,
@@ -14,13 +15,15 @@ export default function EmailButton({
   );
 }
 
+// the landing page's ink pill
 const button = {
-  backgroundColor: "#C8FF1F",
-  color: "#161A35",
-  fontSize: "15px",
-  fontWeight: "bold",
-  padding: "14px 32px",
-  borderRadius: "12px",
+  backgroundColor: mail.ink,
+  color: mail.page,
+  fontFamily: SANS,
+  fontSize: "14px",
+  fontWeight: "500",
+  padding: "15px 34px",
+  borderRadius: "999px",
   textDecoration: "none",
   textAlign: "center" as const,
   display: "inline-block",

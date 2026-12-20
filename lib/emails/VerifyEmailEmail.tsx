@@ -1,4 +1,5 @@
 import { Text, Section } from "@react-email/components";
+import { SERIF } from "./theme";
 import EmailLayout from "./EmailLayout";
 
 export default function VerifyEmailEmail({
@@ -29,23 +30,25 @@ export default function VerifyEmailEmail({
 }
 
 const heading = {
-  fontSize: "22px",
-  fontWeight: "bold",
-  color: "#F4F3F8",
+  fontFamily: SERIF,
+  letterSpacing: "-0.01em",
+  fontSize: "28px",
+  fontWeight: "400",
+  color: "#2a2521",
   margin: "0 0 16px",
 };
 
 const paragraph = {
   fontSize: "15px",
-  color: "#C9C6D6",
+  color: "#7b7166",
   lineHeight: "1.6",
   margin: "0 0 16px",
 };
 
 const otpContainer = {
-  backgroundColor: "#1D2244",
-  border: "1px solid rgba(200, 255, 31, 0.35)",
-  borderRadius: "12px",
+  backgroundColor: "#f3ede3",
+  border: "1px solid #e4dccd",
+  borderRadius: "22px",
   padding: "20px 16px",
   textAlign: "center" as const,
   margin: "24px 0",
@@ -56,19 +59,19 @@ const otpCode = {
   fontSize: "34px",
   fontWeight: "bold",
   letterSpacing: "10px",
-  color: "#C8FF1F",
+  color: "#9c4a2f",
   margin: "0",
   paddingLeft: "10px",
 };
 
 const expiryText = {
   fontSize: "13px",
-  color: "#C9C6D6",
+  color: "#7b7166",
   margin: "12px 0 0",
 };
 
 const smallText = {
   fontSize: "13px",
-  color: "#9995AD",
+  color: "#7b7166",
   margin: "16px 0 0",
 };

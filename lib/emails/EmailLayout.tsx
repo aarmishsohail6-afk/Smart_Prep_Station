@@ -6,8 +6,10 @@ import {
   Section,
   Text,
   Link,
+  Img,
   Preview,
 } from "@react-email/components";
+import { mail, SANS, SERIF, LOGO_CID } from "./theme";
 
 interface EmailLayoutProps {
   preview: string;
@@ -17,14 +19,21 @@ interface EmailLayoutProps {
 export default function EmailLayout({ preview, children }: EmailLayoutProps) {
   return (
     <Html>
-      <Head />
+      <Head>
+        {/* web fonts where the mail app allows them; Georgia / Helvetica elsewhere */}
+        <link
+          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Newsreader:ital,wght@0,400;1,400&display=swap"
+          rel="stylesheet"
+        />
+        <meta name="color-scheme" content="light only" />
+        <meta name="supported-color-schemes" content="light only" />
+      </Head>
       <Preview>{preview}</Preview>
       <Body style={main}>
         <Container style={container}>
           {/* Header */}
           <Section style={header}>
-            <Text style={brandName}>SmartPrep Station</Text>
-            <Text style={tagline}>Ace Your Exams</Text>
+            <Img src={`cid:${LOGO_CID}`} alt="SmartPrep Station" width="190" height="55" style={logo} />
           </Section>
 
           {/* Content */}
@@ -33,7 +42,7 @@ export default function EmailLayout({ preview, children }: EmailLayoutProps) {
           {/* Footer */}
           <Section style={footer}>
             <Text style={footerText}>
-              Questions? Contact us at{" "}
+              Questions? Write to us at{" "}
               <Link href="mailto:smartprepstation@gmail.com" style={footerLink}>
                 smartprepstation@gmail.com
               </Link>
@@ -54,64 +63,71 @@ export default function EmailLayout({ preview, children }: EmailLayoutProps) {
 }
 
 const main = {
-  backgroundColor: "#101329",
-  fontFamily: "Helvetica, Arial, sans-serif",
-  padding: "40px 0",
+  backgroundColor: mail.paper,
+  fontFamily: SANS,
+  padding: "40px 12px",
 };
 
 const container = {
   margin: "0 auto",
   maxWidth: "600px",
-  backgroundColor: "#161A35",
-  borderRadius: "16px",
+  backgroundColor: mail.page,
+  borderRadius: "26px",
   overflow: "hidden",
-  border: "1px solid rgba(201,198,214,0.14)",
+  border: `1px solid ${mail.line}`,
 };
 
 const header = {
-  backgroundColor: "#1D2244",
-  padding: "32px 24px",
+  backgroundColor: mail.page,
+  padding: "30px 24px 28px",
+  textAlign: "center" as const,
+  borderBottom: `1px solid ${mail.line}`,
+};
+
+// If the image is blocked or missing, mail apps show the alt text instead; these font styles
+// make that fallback look like the old text header (serif brand name, centred).
+const logo = {
+  display: "block",
+  margin: "0 auto",
+  width: "190px",
+  maxWidth: "100%",
+  height: "auto",
+  border: "0",
+  outline: "none",
+  textDecoration: "none",
+  fontFamily: SERIF,
+  fontSize: "21px",
+  lineHeight: "55px",
+  letterSpacing: "-0.02em",
+  color: mail.ink,
   textAlign: "center" as const,
 };
 
-const brandName = {
-  color: "#C8FF1F",
-  fontSize: "26px",
-  fontWeight: "bold",
-  margin: "0",
-};
-
-const tagline = {
-  color: "#C9C6D6",
-  fontSize: "13px",
-  margin: "4px 0 0",
-};
-
 const content = {
-  padding: "32px 24px",
-  color: "#F4F3F8",
+  padding: "34px 28px",
+  color: mail.ink,
 };
 
 const footer = {
   padding: "24px",
-  borderTop: "1px solid rgba(201,198,214,0.12)",
+  borderTop: `1px solid ${mail.line}`,
   textAlign: "center" as const,
-  backgroundColor: "#101329",
+  backgroundColor: mail.paper2,
 };
 
 const footerText = {
-  color: "#8B8B8B",
-  fontSize: "12px",
+  color: mail.dim,
+  fontSize: "12.5px",
   margin: "4px 0",
 };
 
 const footerLink = {
-  color: "#C8FF1F",
-  textDecoration: "none",
+  color: mail.ink,
+  textDecoration: "underline",
 };
 
 const copyright = {
-  color: "#8B8B8B",
+  color: mail.dim,
   fontSize: "11px",
   marginTop: "12px",
 };

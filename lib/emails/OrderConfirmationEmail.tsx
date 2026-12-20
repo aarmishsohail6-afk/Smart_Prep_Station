@@ -1,4 +1,5 @@
 import { Text, Section, Row, Column, Hr } from "@react-email/components";
+import { SERIF } from "./theme";
 import EmailLayout from "./EmailLayout";
 import EmailButton from "./EmailButton";
 
@@ -34,7 +35,7 @@ export default function OrderConfirmationEmail({
 }) {
   return (
     <EmailLayout preview={`Order confirmed: ${orderNumber}`}>
-      <Text style={heading}>Order Confirmed! ✅</Text>
+      <Text style={heading}>Order Confirmed!</Text>
       <Text style={paragraph}>Hi {customerName},</Text>
       <Text style={paragraph}>
         Thank you for your order! We've received it and we're getting it
@@ -88,7 +89,7 @@ export default function OrderConfirmationEmail({
             <Text style={totalsLabel}>Discount</Text>
           </Column>
           <Column style={{ textAlign: "right" as const }}>
-            <Text style={{ ...totalsValue, color: "#C8FF1F" }}>
+            <Text style={{ ...totalsValue, color: "#9c4a2f" }}>
               -Rs. {discount.toLocaleString()}
             </Text>
           </Column>
@@ -115,21 +116,23 @@ export default function OrderConfirmationEmail({
 }
 
 const heading = {
-  fontSize: "22px",
-  fontWeight: "bold",
-  color: "#FFFFFF",
+  fontFamily: SERIF,
+  letterSpacing: "-0.01em",
+  fontSize: "28px",
+  fontWeight: "400",
+  color: "#2a2521",
   margin: "0 0 16px",
 };
 
 const paragraph = {
   fontSize: "15px",
-  color: "#BFBFBF",
+  color: "#5a5148",
   lineHeight: "1.6",
   margin: "0 0 16px",
 };
 
 const orderBox = {
-  backgroundColor: "#252B54",
+  backgroundColor: "#f3ede3",
   borderRadius: "10px",
   padding: "16px",
   textAlign: "center" as const,
@@ -138,57 +141,58 @@ const orderBox = {
 
 const orderNumberLabel = {
   fontSize: "12px",
-  color: "#8B8B8B",
+  color: "#7b7166",
   margin: "0",
 };
 
 const orderNumberValue = {
-  fontSize: "18px",
-  fontWeight: "bold",
-  color: "#C8FF1F",
+  fontFamily: SERIF,
+  fontSize: "24px",
+  fontWeight: "400",
+  color: "#9c4a2f",
   margin: "4px 0 0",
 };
 
 const sectionHeading = {
   fontSize: "15px",
   fontWeight: "bold",
-  color: "#FFFFFF",
+  color: "#2a2521",
   margin: "20px 0 10px",
 };
 
 const itemRow = {
-  borderBottom: "1px solid #3A2FA0",
+  borderBottom: "1px solid #e4dccd",
   paddingBottom: "10px",
   marginBottom: "10px",
 };
 
 const itemName = {
   fontSize: "14px",
-  color: "#FFFFFF",
+  color: "#2a2521",
   margin: "0",
 };
 
 const itemVariant = {
   fontSize: "12px",
-  color: "#8B8B8B",
+  color: "#7b7166",
   margin: "2px 0 0",
 };
 
 const itemQty = {
   fontSize: "12px",
-  color: "#8B8B8B",
+  color: "#7b7166",
   margin: "2px 0 0",
 };
 
 const itemPrice = {
   fontSize: "14px",
   fontWeight: "bold",
-  color: "#FFFFFF",
+  color: "#2a2521",
   margin: "0",
 };
 
 const divider = {
-  borderColor: "#3A2FA0",
+  borderColor: "#e4dccd",
   margin: "12px 0",
 };
 
@@ -198,26 +202,26 @@ const totalsRow = {
 
 const totalsLabel = {
   fontSize: "13px",
-  color: "#8B8B8B",
+  color: "#7b7166",
   margin: "0",
 };
 
 const totalsValue = {
   fontSize: "13px",
-  color: "#FFFFFF",
+  color: "#2a2521",
   margin: "0",
 };
 
 const grandTotalLabel = {
   fontSize: "15px",
   fontWeight: "bold",
-  color: "#FFFFFF",
+  color: "#2a2521",
   margin: "0",
 };
 
 const grandTotalValue = {
   fontSize: "15px",
   fontWeight: "bold",
-  color: "#C8FF1F",
+  color: "#9c4a2f",
   margin: "0",
 };

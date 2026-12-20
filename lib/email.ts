@@ -1,4 +1,7 @@
 import nodemailer from "nodemailer";
+import path from "path";
+import fs from "fs";
+import { LOGO_CID } from "@/lib/emails/theme";
 import { prisma } from "@/lib/prisma";
 
 const transporter = nodemailer.createTransport({
@@ -8,6 +11,24 @@ const transporter = nodemailer.createTransport({
     pass: process.env.GMAIL_APP_PASSWORD,
   },
 });
+
+const LOGO_FILE = path.join(process.cwd(), "public", "images", "logo-email.png");
+function logoAttachments(html: string) {
+  if (!html.includes(`cid:${LOGO_CID}`)) return [];
+  try {
+    // read the bytes ourselves (no file path or URL for the mail server to resolve)
+    return [{
+      filename: "smartprep-station-logo.png",
+      content: fs.readFileSync(LOGO_FILE),
+      contentType: "image/png",
+      cid: LOGO_CID,
+      contentDisposition: "inline" as const,
+    }];
+  } catch (e) {
+    console.error("Email logo missing, the text fallback will show instead:", e);
+    return [];
+  }
+}
 
 interface SendEmailParams {
   to: string;
@@ -23,6 +44,8 @@ export async function sendEmail({ to, subject, html, template }: SendEmailParams
       to,
       subject,
       html,
+      // the brand logo travels inside the email (cid), so it shows in every mail app, even on localhost
+      attachments: logoAttachments(html),
     });
 
     await logEmail({ to, subject, template, status: "SENT" });

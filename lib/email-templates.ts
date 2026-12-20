@@ -9,7 +9,7 @@ import { sendEmail } from "@/lib/email";
 
 const SITE_NAME = "SmartPrep Station";
 const SITE_URL = process.env.NEXTAUTH_URL || "http://localhost:3000";
-const BRAND_COLOR = "#4ADE80";
+const BRAND_COLOR = "#3d6a43";
 
 export async function sendVerificationEmail({
   to,
@@ -120,13 +120,11 @@ export async function sendShippingNotificationEmail({
   to,
   customerName,
   orderNumber,
-  trackingNumber,
   estimatedDelivery,
 }: {
   to: string;
   customerName: string;
   orderNumber: string;
-  trackingNumber?: string;
   estimatedDelivery: string;
 }) {
   const trackUrl = `${process.env.NEXTAUTH_URL}/track-order`;
@@ -135,7 +133,6 @@ export async function sendShippingNotificationEmail({
     ShippingNotificationEmail({
       customerName,
       orderNumber,
-      trackingNumber,
       estimatedDelivery,
       trackUrl,
     })
@@ -153,7 +150,7 @@ export async function sendWelcomeEmail(to: string, name: string) {
 
   await sendEmail({
     to,
-    subject: "Welcome to SmartPrep Station! 🎉",
+    subject: "Welcome to SmartPrep Station!",
     html,
     template: "welcome",
   });
@@ -180,37 +177,39 @@ export async function sendAdminNewOrderNotification({
   const itemsHtml = items
     .map(
       (item) =>
-        `<tr><td style="padding:8px 0;color:#FFFFFF;">${item.productName} (x${item.quantity})</td><td style="padding:8px 0;text-align:right;color:#FFFFFF;">Rs. ${item.total.toLocaleString()}</td></tr>`
+        `<tr><td style="padding:8px 0;color:#2a2521;border-bottom:1px dashed #e4dccd;">${item.productName} (x${item.quantity})</td><td style="padding:8px 0;text-align:right;color:#2a2521;">Rs. ${item.total.toLocaleString()}</td></tr>`
     )
     .join("");
 
   const html = `
-    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-      <div style="background: #1A117A; border-bottom: 1px solid #3A2FA0; padding: 24px; text-align: center;">
-        <h1 style="color: #C8FF1F; margin: 0; font-size: 24px;">SmartPrep Station</h1>
-        <p style="color: #999; margin: 4px 0 0;">New Order Received!</p>
-      </div>
-      <div style="padding: 32px; background: #0C064D;">
-        <div style="background: #252B54; border-radius: 8px; padding: 16px; margin-bottom: 20px; text-align: center;">
-          <p style="margin: 0; color: #BFBFBF; font-size: 13px;">Order Number</p>
-          <p style="margin: 4px 0 0; color: #C8FF1F; font-weight: bold; font-size: 18px;">${orderNumber}</p>
+    <div style="background:#f3ede3;padding:32px 12px;font-family:Inter,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;">
+      <div style="max-width:600px;margin:0 auto;background:#fbf8f1;border:1px solid #e4dccd;border-radius:26px;overflow:hidden;">
+        <div style="padding:30px 24px 24px;text-align:center;border-bottom:1px solid #e4dccd;">
+          <img src="cid:sps-logo" alt="SmartPrep Station" width="190" style="display:block;margin:0 auto;width:190px;max-width:100%;height:auto;border:0;font-family:Newsreader,Georgia,serif;font-size:21px;line-height:55px;letter-spacing:-0.02em;color:#2a2521;text-align:center;">
+          <p style="margin:16px 0 0;color:#9c4a2f;font-size:11px;letter-spacing:0.2em;text-transform:uppercase;font-weight:500;">New order received</p>
         </div>
+        <div style="padding:32px 28px;">
+          <div style="background:#f3ede3;border-radius:18px;padding:16px;margin-bottom:22px;text-align:center;">
+            <p style="margin:0;color:#7b7166;font-size:12px;letter-spacing:0.12em;text-transform:uppercase;">Order number</p>
+            <p style="margin:6px 0 0;color:#9c4a2f;font-family:Newsreader,Georgia,serif;font-size:24px;">${orderNumber}</p>
+          </div>
 
-        <h3 style="color: #FFFFFF; font-size: 14px; margin-bottom: 8px;">Customer Details</h3>
-        <p style="color: #BFBFBF; margin: 4px 0; font-size: 14px;">${customerName}</p>
-        <p style="color: #BFBFBF; margin: 4px 0; font-size: 14px;">${customerEmail}</p>
-        <p style="color: #BFBFBF; margin: 4px 0; font-size: 14px;">${customerPhone}</p>
+          <h3 style="color:#2a2521;font-family:Newsreader,Georgia,serif;font-weight:400;font-size:18px;margin:0 0 8px;">Customer details</h3>
+          <p style="color:#5a5148;margin:4px 0;font-size:14px;">${customerName}</p>
+          <p style="color:#5a5148;margin:4px 0;font-size:14px;">${customerEmail}</p>
+          <p style="color:#5a5148;margin:4px 0;font-size:14px;">${customerPhone}</p>
 
-        <h3 style="color: #FFFFFF; font-size: 14px; margin: 20px 0 8px;">Shipping Address</h3>
-        <p style="color: #BFBFBF; margin: 4px 0; font-size: 14px;">${shippingAddress}</p>
+          <h3 style="color:#2a2521;font-family:Newsreader,Georgia,serif;font-weight:400;font-size:18px;margin:22px 0 8px;">Shipping address</h3>
+          <p style="color:#5a5148;margin:4px 0;font-size:14px;">${shippingAddress}</p>
 
-        <h3 style="color: #FFFFFF; font-size: 14px; margin: 20px 0 8px;">Items</h3>
-        <table style="width: 100%; border-collapse: collapse;">
-          ${itemsHtml}
-        </table>
+          <h3 style="color:#2a2521;font-family:Newsreader,Georgia,serif;font-weight:400;font-size:18px;margin:22px 0 8px;">Items</h3>
+          <table style="width:100%;border-collapse:collapse;">
+            ${itemsHtml}
+          </table>
 
-        <div style="margin-top: 16px; padding-top: 16px; border-top: 1px solid #3A2FA0; text-align: right;">
-          <p style="color: #C8FF1F; font-weight: bold; font-size: 16px; margin: 0;">Total: Rs. ${total.toLocaleString()}</p>
+          <div style="margin-top:16px;padding-top:16px;border-top:1px solid #e4dccd;text-align:right;">
+            <p style="color:#2a2521;font-family:Newsreader,Georgia,serif;font-size:22px;margin:0;">Total: Rs. ${total.toLocaleString()}</p>
+          </div>
         </div>
       </div>
     </div>
@@ -246,7 +245,7 @@ export async function sendAbandonedCartEmail({
 
   await sendEmail({
     to,
-    subject: "You left something behind! Complete your order 🛒",
+    subject: "You left something behind! Complete your order",
     html,
     template: "abandoned-cart",
   });
@@ -274,7 +273,7 @@ export async function sendAffiliateCommissionEmail({
 
   await sendEmail({
     to,
-    subject: "You Earned a Commission! 🎉",
+    subject: "You Earned a Commission!",
     html,
     template: "affiliate-commission",
   });

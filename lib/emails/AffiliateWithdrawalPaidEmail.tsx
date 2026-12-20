@@ -1,4 +1,5 @@
 import { Text, Section } from "@react-email/components";
+import { SERIF } from "./theme";
 import EmailLayout from "./EmailLayout";
 import EmailButton from "./EmailButton";
 
@@ -17,7 +18,7 @@ export default function AffiliateWithdrawalPaidEmail({
 }: Props) {
   return (
     <EmailLayout preview={`Your withdrawal of Rs. ${amount.toFixed(2)} has been processed!`}>
-      <Text style={heading}>Your Withdrawal is Processed! ✅</Text>
+      <Text style={heading}>Your Withdrawal is Processed!</Text>
 
       <Text style={paragraph}>Hi {affiliateName},</Text>
 
@@ -27,14 +28,14 @@ export default function AffiliateWithdrawalPaidEmail({
 
       <Section style={paymentCard}>
         <Text style={paymentLabel}>Amount Transferred</Text>
-        <Text style={paymentAmount}>Rs. {amount.toFixed(2)}</Text>
+        <Text style={paymentAmount}>Rs. {amount.toLocaleString("en-US", { minimumFractionDigits: 2 })}</Text>
         <Text style={paymentSub}>
           {bankName} — ****{accountNumber?.slice(-4) || "XXXX"}
         </Text>
       </Section>
 
       <Text style={paragraph}>
-        Please allow <strong style={{ color: "#FFFFFF" }}>1–3 business days</strong> for the funds to appear in
+        Please allow <strong style={{ color: "#2a2521" }}>1–3 business days</strong> for the funds to appear in
         your account depending on your bank.
       </Text>
 
@@ -52,24 +53,26 @@ export default function AffiliateWithdrawalPaidEmail({
 }
 
 const heading = {
-  fontSize: "22px",
-  fontWeight: "bold",
-  color: "#FFFFFF",
+  fontFamily: SERIF,
+  letterSpacing: "-0.01em",
+  fontSize: "28px",
+  fontWeight: "400",
+  color: "#2a2521",
   margin: "0 0 16px",
 };
 
 const paragraph = {
   fontSize: "15px",
-  color: "#BFBFBF",
+  color: "#5a5148",
   lineHeight: "1.6",
   margin: "0 0 16px",
 };
 
 const paymentCard = {
-  backgroundColor: "#1A117A",
+  backgroundColor: "#f3ede3",
   borderRadius: "12px",
-  border: "1px solid rgba(247,255,0,0.3)",
-  padding: "24px",
+  border: "1px solid #e4dccd",
+  padding: "36px 24px",
   textAlign: "center" as const,
   margin: "24px 0",
 };
@@ -77,28 +80,31 @@ const paymentCard = {
 const paymentLabel = {
   fontSize: "12px",
   fontWeight: "600",
-  color: "#F7FF00",
-  margin: "0 0 4px",
+  color: "#9c4a2f",
+  margin: "0 0 18px",
   textTransform: "uppercase" as const,
-  letterSpacing: "0.05em",
+  letterSpacing: "0.16em",
 };
 
 const paymentAmount = {
-  fontSize: "36px",
-  fontWeight: "bold",
-  color: "#FFFFFF",
-  margin: "4px 0",
+  lineHeight: "1.15",
+  fontFamily: SERIF,
+  fontSize: "44px",
+  fontWeight: "400",
+  color: "#2a2521",
+  margin: "0 0 18px",
 };
 
 const paymentSub = {
-  fontSize: "13px",
-  color: "#BFBFBF",
-  margin: "4px 0 0",
+  fontSize: "14px",
+  lineHeight: "1.5",
+  color: "#5a5148",
+  margin: "0",
 };
 
 const footer = {
   fontSize: "13px",
-  color: "#8B8B8B",
+  color: "#7b7166",
   lineHeight: "1.5",
   margin: "16px 0 0",
 };

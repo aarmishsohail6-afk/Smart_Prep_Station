@@ -277,11 +277,8 @@ export async function POST(req: NextRequest) {
 
     // 6. Send confirmation email
     // Pull variantName from variantSnapshot where we stored it above.
-    const addressText =
-      formatShippingAddress({ address: shipping.address, areaName, city: shipping.city, country: shipping.country }) +
-      (mapLocation
-        ? ` (Map pin: https://www.google.com/maps/search/?api=1&query=${mapLocation.latitude},${mapLocation.longitude})`
-        : "");
+    // same line as the invoice: address, area, city, country (no postal code)
+    const addressText = formatShippingAddress({ address: shipping.address, areaName, city: shipping.city, country: shipping.country });
 
     const orderForClient = {
       ...order,

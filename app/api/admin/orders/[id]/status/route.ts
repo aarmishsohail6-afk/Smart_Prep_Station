@@ -140,7 +140,6 @@ export async function PUT(
           to: recipientEmail,
           customerName: recipientName,
           orderNumber: order.orderNumber,
-          trackingNumber: "Sent via separate email/SMS", // Placeholder since there is no DB field
           estimatedDelivery: DELIVERY_ETA_LABEL,
         }).catch((err) => console.error("Shipping email failed:", err));
       } else {

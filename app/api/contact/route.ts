@@ -28,18 +28,20 @@ export async function POST(req: NextRequest) {
       subject: `New Contact Form: ${subject}`,
       html: `<!DOCTYPE html>
 <html>
-<body style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-  <div style="background: #000; padding: 24px; text-align: center;">
-    <h1 style="color: #4ADE80; margin: 0; font-size: 24px;">SPS</h1>
-    <p style="color: #999; margin: 4px 0 0;">New Contact Form Submission</p>
-  </div>
-  <div style="padding: 32px; background: #fff;">
-    <p><strong>Name:</strong> ${name}</p>
-    <p><strong>Email:</strong> ${email}</p>
-    <p><strong>Subject:</strong> ${subject}</p>
-    <p><strong>Message:</strong></p>
-    <div style="padding: 16px; background: #f9f9f9; border-radius: 8px;">
-      <p style="margin: 0; white-space: pre-wrap;">${message}</p>
+<body style="margin:0;background:#f3ede3;padding:32px 12px;font-family:Inter,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;">
+  <div style="max-width:600px;margin:0 auto;background:#fbf8f1;border:1px solid #e4dccd;border-radius:26px;overflow:hidden;">
+    <div style="padding:30px 24px 24px;text-align:center;border-bottom:1px solid #e4dccd;">
+      <img src="cid:sps-logo" alt="SmartPrep Station" width="190" style="display:block;margin:0 auto;width:190px;max-width:100%;height:auto;border:0;font-family:Newsreader,Georgia,serif;font-size:21px;line-height:55px;letter-spacing:-0.02em;color:#2a2521;text-align:center;">
+      <p style="margin:16px 0 0;color:#9c4a2f;font-size:11px;letter-spacing:0.2em;text-transform:uppercase;font-weight:500;">New contact form submission</p>
+    </div>
+    <div style="padding:32px 28px;color:#2a2521;font-size:15px;line-height:1.6;">
+      <p style="margin:0 0 8px;"><strong style="color:#7b7166;font-weight:500;font-size:12px;letter-spacing:0.12em;text-transform:uppercase;">Name</strong><br>${name}</p>
+      <p style="margin:0 0 8px;"><strong style="color:#7b7166;font-weight:500;font-size:12px;letter-spacing:0.12em;text-transform:uppercase;">Email</strong><br>${email}</p>
+      <p style="margin:0 0 8px;"><strong style="color:#7b7166;font-weight:500;font-size:12px;letter-spacing:0.12em;text-transform:uppercase;">Subject</strong><br>${subject}</p>
+      <p style="margin:18px 0 8px;"><strong style="color:#7b7166;font-weight:500;font-size:12px;letter-spacing:0.12em;text-transform:uppercase;">Message</strong></p>
+      <div style="padding:16px 18px;background:#f3ede3;border-radius:18px;">
+        <p style="margin:0;white-space:pre-wrap;">${message}</p>
+      </div>
     </div>
   </div>
 </body>

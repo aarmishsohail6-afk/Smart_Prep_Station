@@ -1,4 +1,5 @@
 import { Text, Section } from "@react-email/components";
+import { SERIF } from "./theme";
 import EmailLayout from "./EmailLayout";
 import EmailButton from "./EmailButton";
 
@@ -17,7 +18,7 @@ export default function AffiliateCommissionEmail({
 }: Props) {
   return (
     <EmailLayout preview={`You earned Rs. ${Math.round(commissionAmount)} from referring ${productName}!`}>
-      <Text style={heading}>You Earned a Commission! 🎉</Text>
+      <Text style={heading}>You Earned a Commission!</Text>
 
       <Text style={paragraph}>Hi {affiliateName},</Text>
 
@@ -28,16 +29,16 @@ export default function AffiliateCommissionEmail({
       <Section style={commissionCard}>
         <Text style={commissionLabel}>Commission Earned</Text>
         <Text style={commissionAmount_}>Rs. {Math.round(commissionAmount)}</Text>
-        <Text style={commissionSub}>from an order of Rs. {Math.round(orderValue)} (2.5%)</Text>
+        <Text style={commissionSub}>from an order of Rs. {Math.round(orderValue).toLocaleString("en-US")} (2.5%)</Text>
       </Section>
 
       <Text style={paragraph}>
-        <strong style={{ color: "#FFFFFF" }}>Product:</strong>{" "}
-        <span style={{ color: "#F7FF00" }}>{productName}</span>
+        <strong style={{ color: "#2a2521" }}>Product:</strong>{" "}
+        <span style={{ color: "#9c4a2f" }}>{productName}</span>
       </Text>
 
       <Text style={paragraph}>
-        This commission is currently <strong style={{ color: "#F7FF00" }}>CONFIRMED</strong> and has been added
+        This commission is currently <strong style={{ color: "#9c4a2f" }}>CONFIRMED</strong> and has been added
         to your withdrawable balance. You can request a withdrawal once your balance reaches Rs. 1500.
       </Text>
 
@@ -55,23 +56,25 @@ export default function AffiliateCommissionEmail({
 }
 
 const heading = {
-  fontSize: "22px",
-  fontWeight: "bold",
-  color: "#FFFFFF",
+  fontFamily: SERIF,
+  letterSpacing: "-0.01em",
+  fontSize: "28px",
+  fontWeight: "400",
+  color: "#2a2521",
   margin: "0 0 16px",
 };
 
 const paragraph = {
   fontSize: "15px",
-  color: "#BFBFBF",
+  color: "#5a5148",
   lineHeight: "1.6",
   margin: "0 0 16px",
 };
 
 const commissionCard = {
-  backgroundColor: "#F7FF00",
-  borderRadius: "12px",
-  padding: "24px",
+  backgroundColor: "#2a2521",
+  borderRadius: "22px",
+  padding: "36px 24px",
   textAlign: "center" as const,
   margin: "24px 0",
 };
@@ -79,28 +82,31 @@ const commissionCard = {
 const commissionLabel = {
   fontSize: "12px",
   fontWeight: "600",
-  color: "#0C064D",
-  margin: "0 0 4px",
+  color: "#d8c3a3",
+  margin: "0 0 18px",
   textTransform: "uppercase" as const,
-  letterSpacing: "0.05em",
+  letterSpacing: "0.16em",
 };
 
 const commissionAmount_ = {
-  fontSize: "36px",
-  fontWeight: "bold",
-  color: "#0C064D",
-  margin: "4px 0",
+  lineHeight: "1.15",
+  fontFamily: SERIF,
+  fontSize: "44px",
+  fontWeight: "400",
+  color: "#fbf8f1",
+  margin: "0 0 18px",
 };
 
 const commissionSub = {
-  fontSize: "13px",
-  color: "#232161",
-  margin: "4px 0 0",
+  fontSize: "14px",
+  lineHeight: "1.5",
+  color: "#d8c3a3",
+  margin: "0",
 };
 
 const footer = {
   fontSize: "13px",
-  color: "#8B8B8B",
+  color: "#7b7166",
   lineHeight: "1.5",
   margin: "16px 0 0",
 };

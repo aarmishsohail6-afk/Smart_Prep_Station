@@ -1,23 +1,22 @@
 import { Text, Section } from "@react-email/components";
+import { SERIF } from "./theme";
 import EmailLayout from "./EmailLayout";
 import EmailButton from "./EmailButton";
 
 export default function ShippingNotificationEmail({
   customerName,
   orderNumber,
-  trackingNumber,
   estimatedDelivery,
   trackUrl,
 }: {
   customerName: string;
   orderNumber: string;
-  trackingNumber?: string;
   estimatedDelivery: string;
   trackUrl: string;
 }) {
   return (
     <EmailLayout preview={`Your order ${orderNumber} has shipped!`}>
-      <Text style={heading}>Your Order Has Shipped! 📦</Text>
+      <Text style={heading}>Your Order Has Shipped!</Text>
       <Text style={paragraph}>Hi {customerName},</Text>
       <Text style={paragraph}>
         Great news — your order is on its way to you!
@@ -26,15 +25,6 @@ export default function ShippingNotificationEmail({
       <Section style={infoBox}>
         <Text style={infoLabel}>Order Number</Text>
         <Text style={infoValue}>{orderNumber}</Text>
-
-        {trackingNumber && (
-          <>
-            <Text style={{ ...infoLabel, marginTop: "12px" }}>
-              Tracking Number
-            </Text>
-            <Text style={infoValue}>{trackingNumber}</Text>
-          </>
-        )}
 
         <Text style={{ ...infoLabel, marginTop: "12px" }}>
           Estimated Delivery
@@ -54,21 +44,23 @@ export default function ShippingNotificationEmail({
 }
 
 const heading = {
-  fontSize: "22px",
-  fontWeight: "bold",
-  color: "#FFFFFF",
+  fontFamily: SERIF,
+  letterSpacing: "-0.01em",
+  fontSize: "28px",
+  fontWeight: "400",
+  color: "#2a2521",
   margin: "0 0 16px",
 };
 
 const paragraph = {
   fontSize: "15px",
-  color: "#BFBFBF",
+  color: "#5a5148",
   lineHeight: "1.6",
   margin: "0 0 16px",
 };
 
 const infoBox = {
-  backgroundColor: "#232161",
+  backgroundColor: "#f3ede3",
   borderRadius: "10px",
   padding: "16px",
   margin: "20px 0",
@@ -76,19 +68,19 @@ const infoBox = {
 
 const infoLabel = {
   fontSize: "12px",
-  color: "#8B8B8B",
+  color: "#7b7166",
   margin: "0",
 };
 
 const infoValue = {
   fontSize: "15px",
   fontWeight: "bold",
-  color: "#FFFFFF",
+  color: "#2a2521",
   margin: "2px 0 0",
 };
 
 const smallText = {
   fontSize: "13px",
-  color: "#8B8B8B",
+  color: "#7b7166",
   margin: "16px 0 0",
 };

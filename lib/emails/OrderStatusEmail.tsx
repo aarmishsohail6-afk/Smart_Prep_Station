@@ -1,4 +1,5 @@
 import { Text, Section } from "@react-email/components";
+import { SERIF } from "./theme";
 import EmailLayout from "./EmailLayout";
 import EmailButton from "./EmailButton";
 
@@ -54,12 +55,12 @@ export default function OrderStatusEmail({
                         width: "28px",
                         height: "28px",
                         borderRadius: "50%",
-                        backgroundColor: isCompleted ? "#C8FF1F" : "#252B54",
+                        backgroundColor: isCompleted ? "#2a2521" : "#ebe3d6",
                         margin: "0 auto",
                         lineHeight: "28px",
                         fontSize: "12px",
                         fontWeight: "bold",
-                        color: isCompleted ? "#0C064D" : "#8B8B8B",
+                        color: isCompleted ? "#fbf8f1" : "#7b7166",
                       }}
                     >
                       {i + 1}
@@ -69,14 +70,14 @@ export default function OrderStatusEmail({
                         style={{
                           width: "2px",
                           height: "28px",
-                          backgroundColor: i < currentIndex ? "#C8FF1F" : "#252B54",
+                          backgroundColor: i < currentIndex ? "#2a2521" : "#e4dccd",
                           margin: "4px auto",
                         }}
                       />
                     )}
                   </td>
                   <td style={{ verticalAlign: "top", paddingLeft: "16px", paddingTop: "4px", paddingBottom: "16px" }}>
-                    <Text style={{ fontSize: "14px", fontWeight: "bold", color: isCompleted ? "#FFFFFF" : "#8B8B8B", margin: "0", letterSpacing: "1px" }}>
+                    <Text style={{ fontSize: "14px", fontWeight: "bold", color: isCompleted ? "#2a2521" : "#7b7166", margin: "0", letterSpacing: "1px" }}>
                       {s}
                     </Text>
                   </td>
@@ -95,21 +96,23 @@ export default function OrderStatusEmail({
 }
 
 const heading = {
-  fontSize: "22px",
-  fontWeight: "bold",
-  color: "#FFFFFF",
+  fontFamily: SERIF,
+  letterSpacing: "-0.01em",
+  fontSize: "28px",
+  fontWeight: "400",
+  color: "#2a2521",
   margin: "0 0 16px",
 };
 
 const paragraph = {
   fontSize: "15px",
-  color: "#BFBFBF",
+  color: "#5a5148",
   lineHeight: "1.6",
   margin: "0 0 16px",
 };
 
 const orderBox = {
-  backgroundColor: "#252B54",
+  backgroundColor: "#f3ede3",
   borderRadius: "10px",
   padding: "16px",
   textAlign: "center" as const,
@@ -118,13 +121,14 @@ const orderBox = {
 
 const orderNumberLabel = {
   fontSize: "12px",
-  color: "#8B8B8B",
+  color: "#7b7166",
   margin: "0",
 };
 
 const orderNumberValue = {
-  fontSize: "18px",
-  fontWeight: "bold",
-  color: "#C8FF1F",
+  fontFamily: SERIF,
+  fontSize: "24px",
+  fontWeight: "400",
+  color: "#9c4a2f",
   margin: "4px 0 0",
 };

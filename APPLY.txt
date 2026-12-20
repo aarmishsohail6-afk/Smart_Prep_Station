@@ -1,2 +1,2 @@
 Extract into the project root (folder with package.json), choose Replace, then RESTART npm run dev.
-No database migration needed. Emails use public/images/logo-email.png (a small 4 KB copy of the logo).
+No database migration needed.

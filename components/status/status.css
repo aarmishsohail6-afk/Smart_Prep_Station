@@ -26,15 +26,21 @@
 .st a:focus-visible, .st button:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
 .st-did { margin:0 0 18px; color:var(--dim); } .st-did a { color:var(--accent); }
 
-.st-like { margin-top:clamp(48px,7vw,84px); padding-top:36px; border-top:1px solid var(--line); text-align:left; }
-.st-like h2 { font:400 28px/1.2 var(--serif); margin:0 0 22px; }
-.st-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:28px 18px; }
-@media (min-width:800px){ .st-grid { grid-template-columns:repeat(4,minmax(0,1fr)); } }
-.st-card { color:var(--ink); text-decoration:none; }
-.st-art { aspect-ratio:1/1.06; border-radius:26px; overflow:hidden; display:grid; place-items:center; background:var(--page); box-shadow:inset 0 0 0 1px var(--line); transition:transform .5s cubic-bezier(.22,1,.36,1); }
-.st-art img { width:78%; height:78%; object-fit:contain; }
-.st-art span { font:italic 300 60px var(--serif); color:var(--accent); }
-.st-card:hover .st-art { transform:translateY(-4px); }
-.st-card h3 { font:400 19px/1.2 var(--serif); margin:14px 4px 4px; }
-.st-card p { font-size:13.5px; margin:0 4px; color:var(--dim); }
-@media (prefers-reduced-motion:reduce){ .st * { transition:none !important; } }
+/* big dashed arrow + "Scroll down!" pointing at "You may like" */
+.st-hint { display:flex; align-items:flex-start; justify-content:center; gap:clamp(2px,1vw,10px); width:fit-content; max-width:100%; margin:34px auto 0; color:var(--accent); text-decoration:none; transition:color .3s; }
+.st-hint:hover { color:var(--ink); }
+.st-hint-t { font:italic 400 clamp(22px,2.6vw,30px)/1 var(--serif); letter-spacing:-.01em; white-space:nowrap; margin-top:clamp(6px,1.4vw,16px); transform:rotate(-5deg); transform-origin:right center; }
+.st-arrow { display:block; width:clamp(240px,32vw,350px); height:auto; overflow:visible; animation:st-float 3.4s ease-in-out 3s infinite; }
+.st-draw { stroke-dasharray:1; stroke-dashoffset:1; animation:st-draw 2.2s cubic-bezier(.6,0,.2,1) .4s forwards; }
+.st-head { opacity:0; animation:st-pop .4s ease-out 2.45s forwards; }
+@keyframes st-draw { to { stroke-dashoffset:0; } }
+@keyframes st-pop { from { opacity:0; } to { opacity:1; } }
+@keyframes st-float { 50% { transform:translateY(8px); } }
+
+.st-like { margin-top:40px; padding-top:36px; border-top:1px solid var(--line); text-align:left; scroll-margin-top:90px; }
+.st-like h2 { font:400 28px/1.2 var(--serif); margin:0 0 4px; }
+/* the product grid is the Products page's own component; only its page-level spacing is removed here */
+.st-like .cg-root { min-height:0; background:none; }
+.st-like .cg-root .bk { padding:0; max-width:none; }
+.st-like .cg-root .cg-grid { margin-top:22px; }
+@media (prefers-reduced-motion:reduce){ .st * { transition:none !important; } .st-arrow { animation:none; } .st-draw { animation:none; stroke-dashoffset:0; } .st-head { animation:none; opacity:1; } }

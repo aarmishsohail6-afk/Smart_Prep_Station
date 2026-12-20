@@ -2,24 +2,69 @@ import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import Shelf from "./Shelf";
 import DidYouMean from "./DidYouMean";
+import YouMayLike from "./YouMayLike";
+import type { CardProduct } from "@/components/catalog/CatalogCard";
 import "./status.css";
 
-/** Up to four products to offer instead: featured first, then newest. */
-async function suggestions() {
+/** "You may like" always shows these four, in this order. */
+const SUGGESTED_SLUGS = ["model-papers-bundle", "slos-bundle", "expert-notes-bundle", "past-papers-bundle"];
+
+const select = {
+  id: true,
+  name: true,
+  slug: true,
+  shortDescription: true,
+  regularPrice: true,
+  salePrice: true,
+  isFeatured: true,
+  isBundleDeal: true,
+  media: {
+    where: { OR: [{ isMain: true }, { type: "MODEL_3D" as const }] },
+    orderBy: { sortOrder: "asc" as const },
+    take: 3,
+    select: { url: true, alt: true, type: true },
+  },
+  variants: { select: { stock: true, options: { select: { id: true } } } },
+  variantGroups: { select: { id: true } },
+};
+
+function toCard(p: any): CardProduct {
+  return {
+    id: p.id,
+    name: p.name,
+    slug: p.slug,
+    shortDescription: p.shortDescription,
+    regularPrice: Number(p.regularPrice),
+    salePrice: p.salePrice ? Number(p.salePrice) : null,
+    isBundleDeal: p.isBundleDeal,
+    isFeatured: p.isFeatured,
+    media: p.media,
+    variants: p.variants.map((v: any) => ({ stock: v.stock })),
+    // same rule the Products page uses to decide whether a book needs a choice before it can be added
+    hasVariants: Boolean(
+      p.variantGroups.length > 0 ||
+        p.variants.length > 1 ||
+        p.variants.some((v: any) => v.options && v.options.length > 0)
+    ),
+  };
+}
+
+async function suggestions(): Promise<CardProduct[]> {
   try {
-    return await prisma.product.findMany({
-      where: { isActive: true },
-      orderBy: [{ isFeatured: "desc" }, { createdAt: "desc" }],
-      take: 4,
-      select: {
-        id: true,
-        name: true,
-        slug: true,
-        regularPrice: true,
-        salePrice: true,
-        media: { where: { isMain: true, type: "IMAGE" }, take: 1, select: { url: true } },
-      },
-    });
+    const found = await prisma.product.findMany({ where: { isActive: true, slug: { in: SUGGESTED_SLUGS } }, select });
+    const picked = SUGGESTED_SLUGS.map((s) => found.find((p: any) => p.slug === s)).filter(Boolean) as any[];
+
+    // if one of the four is ever unavailable, fill the row so it is never short
+    if (picked.length < 4) {
+      const extra = await prisma.product.findMany({
+        where: { isActive: true, slug: { notIn: picked.map((p) => p.slug) } },
+        orderBy: [{ isFeatured: "desc" }, { createdAt: "desc" }],
+        take: 4 - picked.length,
+        select,
+      });
+      picked.push(...extra);
+    }
+    return picked.map(toCard);
   } catch {
     return []; // the page still works without suggestions
   }
@@ -44,22 +89,7 @@ export default async function ProductNotFound({ query = "" }: { query?: string }
         </form>
         <Link href="/products" className="st-btn ghost">Browse all products</Link>
 
-        {products.length > 0 && (
-          <section className="st-like">
-            <h2>You may like</h2>
-            <div className="st-grid">
-              {products.map((p: (typeof products)[number]) => (
-                <Link key={p.id} href={`/products?open=${encodeURIComponent(p.slug)}`} className="st-card">
-                  <div className="st-art">
-                    {p.media[0] ? <img src={p.media[0].url} alt="" /> : <span>{p.name.charAt(0)}</span>}
-                  </div>
-                  <h3>{p.name}</h3>
-                  <p>Rs {Number(p.salePrice || p.regularPrice).toLocaleString()}</p>
-                </Link>
-              ))}
-            </div>
-          </section>
-        )}
+        {products.length > 0 && <YouMayLike products={products} />}
       </div>
     </div>
   );

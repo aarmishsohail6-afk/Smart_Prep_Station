@@ -285,7 +285,7 @@
 .shop-bookshop .acct-pill[data-status="CANCELLED"] { background: color-mix(in srgb, var(--danger) 11%, transparent); color: var(--danger); }
 
 /* ---------- dashboard ---------- */
-.shop-bookshop .acct-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.shop-bookshop .acct-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 @media (max-width: 520px) {
   .shop-bookshop .acct-stats { gap: 10px; }
   .shop-bookshop .acct-stat { padding: 16px 14px 14px; border-radius: 16px; gap: 6px; }
@@ -485,25 +485,6 @@
 .shop-bookshop .acct-drop .menu button:hover { background: rgba(216, 195, 163, 0.35); color: var(--accent); }
 .shop-bookshop .acct-drop .none { padding: 12px; text-align: center; font-size: 13.5px; color: var(--dim); }
 .shop-bookshop .acct-drop-veil { position: fixed; inset: 0; z-index: 40; }
-
-/* ---------- wishlist ---------- */
-.shop-bookshop .acct-wish { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 20px; }
-.shop-bookshop .acct-prod { position: relative; display: flex; flex-direction: column; border-radius: 18px; overflow: hidden; background: var(--page); border: 1px solid var(--line); box-shadow: 0 22px 40px -32px rgba(var(--shadow-warm), 0.6); transition: transform 0.45s var(--ease); }
-@media (hover: hover) { .shop-bookshop .acct-prod:hover { transform: translateY(-5px); } .shop-bookshop .acct-prod:hover img { transform: scale(1.05); } }
-.shop-bookshop .acct-prod .pic { position: relative; display: block; aspect-ratio: 4 / 5; background: linear-gradient(160deg, var(--oak), var(--oak-2)); overflow: hidden; }
-.shop-bookshop .acct-prod .pic img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.7s var(--ease); }
-.shop-bookshop .acct-prod .pic .ph { position: absolute; inset: 0; display: grid; place-items: center; color: color-mix(in srgb, var(--ink) 40%, transparent); }
-.shop-bookshop .acct-prod .badge { position: absolute; top: 12px; left: 12px; padding: 4px 10px; border-radius: 999px; background: var(--accent); color: #fff; font-size: 10.5px; font-weight: 600; letter-spacing: 0.1em; }
-.shop-bookshop .acct-prod .sold { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(243, 237, 227, 0.72); font-family: var(--font-serif); font-style: italic; font-size: 22px; }
-.shop-bookshop .acct-prod .body { display: flex; flex-direction: column; gap: 6px; padding: 16px 16px 16px; flex: 1; }
-.shop-bookshop .acct-prod h3 { margin: 0; font-family: var(--font-serif); font-weight: 400; font-size: 19px; line-height: 1.2; letter-spacing: -0.01em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.shop-bookshop .acct-prod h3 a { color: inherit; text-decoration: none; }
-.shop-bookshop .acct-prod h3 a:hover { color: var(--accent); }
-.shop-bookshop .acct-prod .price { display: flex; align-items: baseline; gap: 8px; font-variant-numeric: tabular-nums; margin-bottom: 8px; }
-.shop-bookshop .acct-prod .price b { font-weight: 600; font-size: 15px; }
-.shop-bookshop .acct-prod .price s { color: var(--dim); font-size: 12.5px; }
-.shop-bookshop .acct-prod .row { display: flex; gap: 8px; margin-top: auto; }
-.shop-bookshop .acct-prod .row .btn-paper { flex: 1; padding: 0 12px; }
 
 /* ---------- empty / loading / modal ---------- */
 .shop-bookshop .acct-empty { text-align: center; padding: clamp(36px, 7vw, 72px) 16px; }

@@ -2,7 +2,6 @@
 
 import { useUIStore } from "@/store/ui";
 import { useCartStore } from "@/store/cart";
-import { useWishlistStore } from "@/store/wishlist";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -12,7 +11,6 @@ import {
   Minus,
   Trash2,
   ArrowRight,
-  Heart,
   Truck,
   ShoppingBag,
   Sparkles,
@@ -24,7 +22,6 @@ import { useCheckoutStore } from "@/store/checkout";
 export default function CartDrawer() {
   const { isCartOpen, closeCart } = useUIStore();
   const { items, removeItem, updateQuantity, total, totalPriceItems, setBuyNowItem } = useCartStore();
-  const { addItem: addToWishlist } = useWishlistStore();
   const { deliveryFee, areaName } = useCheckoutStore();
   const pathname = usePathname();
 
@@ -37,17 +34,6 @@ export default function CartDrawer() {
   
   const amountToFreeShipping = FREE_SHIPPING_THRESHOLD - subtotal;
   const shippingProgress = Math.min((subtotal / FREE_SHIPPING_THRESHOLD) * 100, 100);
-
-  function saveForLater(item: any) {
-    addToWishlist({
-      id: item.productId,
-      productId: item.productId,
-      name: item.name,
-      price: item.unitPrice,
-      image: item.image,
-    });
-    removeItem(item.id);
-  }
 
   return (
     <>

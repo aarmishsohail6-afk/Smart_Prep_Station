@@ -6,10 +6,8 @@ import { usePathname } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { useUIStore } from "@/store/ui";
 import { useCartStore } from "@/store/cart";
-import { useWishlistStore } from "@/store/wishlist";
 import {
   ShoppingCart,
-  Heart,
   Search,
   Menu,
   X,
@@ -35,7 +33,6 @@ export default function Header() {
   const totalItems = useCartStore((state) => state.items.reduce((acc, i) => acc + i.quantity, 0));
   const lastAddedId = useCartStore((state) => state.lastAddedId);
   const clearLastAdded = useCartStore((state) => state.clearLastAdded);
-  const wishlistCount = useWishlistStore((state) => state.items.length);
   const [cartBounce, setCartBounce] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -142,19 +139,6 @@ export default function Header() {
               className="w-10 h-10 md:w-9 md:h-9 flex items-center justify-center text-[#C9C6D6] hover:text-[#C9C6D6] transition-colors">
               <Search className="w-6 h-6 md:w-5 md:h-5" />
             </button>
-
-            {/* Wishlist */}
-            <Link
-              href="/account/wishlist"
-              className="hidden sm:flex relative w-8 h-8 sm:w-9 sm:h-9 items-center justify-center text-[#C9C6D6] hover:text-[#C9C6D6] transition-colors"
-            >
-              <Heart className="w-5 h-5" />
-              {mounted && wishlistCount > 0 && (
-                <span className="absolute -top-0.5 -right-0.5 w-4 h-4 bg-red-500 text-white text-xs rounded-full flex items-center justify-center font-bold">
-                  {wishlistCount > 9 ? "9+" : wishlistCount}
-                </span>
-              )}
-            </Link>
 
             {/* Cart */}
             <button

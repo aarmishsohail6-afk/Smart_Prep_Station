@@ -26,21 +26,18 @@ async function load<T>(url: string): Promise<T[] | null> {
 
 export default function AccountIndex() {
   const [orders, setOrders] = useState<OrderLite[] | null>(null);
-  const [wishlist, setWishlist] = useState<number | null>(null);
   const [addresses, setAddresses] = useState<number | null>(null);
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
     let alive = true;
     (async () => {
-      const [o, w, a] = await Promise.all([
+      const [o, a] = await Promise.all([
         load<OrderLite>("/api/account/orders"),
-        load<unknown>("/api/account/wishlist"),
         load<unknown>("/api/account/addresses"),
       ]);
       if (!alive) return;
       setOrders(o);
-      setWishlist(w ? w.length : null);
       setAddresses(a ? a.length : null);
       setReady(true);
     })();
@@ -59,11 +56,6 @@ export default function AccountIndex() {
           <ArrowUpRight className="go" size={20} />
           <span className="n">{num(orders ? orders.length : null)}</span>
           <span className="l">Orders placed</span>
-        </Link>
-        <Link href="/account/wishlist" className="acct-stat">
-          <ArrowUpRight className="go" size={20} />
-          <span className="n">{num(wishlist)}</span>
-          <span className="l">On your wishlist</span>
         </Link>
         <Link href="/account/addresses" className="acct-stat">
           <ArrowUpRight className="go" size={20} />

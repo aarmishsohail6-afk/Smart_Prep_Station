@@ -5,7 +5,7 @@ import { useSession } from "next-auth/react";
 import { signOut } from "next-auth/react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { X, User, ShoppingBag, Heart, Settings, LogOut, Home, Package, Tag, TrendingUp, Sparkles, Gift, Share2 } from "lucide-react";
+import { X, User, ShoppingBag, Settings, LogOut, Home, Package, Tag, TrendingUp, Sparkles, Gift, Share2 } from "lucide-react";
 import ShareModal from "@/components/shared/ShareModal";
 
 const CATEGORIES = [
@@ -139,14 +139,6 @@ export default function MobileNav() {
                   >
                     <ShoppingBag className="w-4 h-4 shrink-0 text-[#7b7166]" strokeWidth={1.5} />
                     My Orders
-                  </Link>
-                  <Link
-                    href="/account/wishlist"
-                    onClick={toggleMobileMenu}
-                    className="flex items-center gap-3 px-3 min-h-[44px] text-[#2a2521] hover:text-[#2a2521] hover:bg-[#f3ede3] rounded-lg transition-colors text-sm"
-                  >
-                    <Heart className="w-4 h-4 shrink-0 text-[#7b7166]" strokeWidth={1.5} />
-                    Wishlist
                   </Link>
                   {isAffiliate && (
                     <Link

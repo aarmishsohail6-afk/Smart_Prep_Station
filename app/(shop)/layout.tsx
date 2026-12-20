@@ -1,7 +1,6 @@
 import ShopShell from "@/components/shop/ShopShell";
 import MobileNav from "@/components/layout/MobileNav";
 import SearchModal from "@/components/layout/SearchModal";
-import WishlistSync from "@/components/shared/WishlistSync";
 import CartSync from "@/components/shared/CartSync";
 import ToastNotifications from "@/components/shared/ToastNotifications";
 import QuickViewModal from "@/components/shop/QuickViewModal";
@@ -19,7 +18,6 @@ export default function ShopLayout({
       portals={
         <>
           <AffiliateTracker />
-          <WishlistSync />
           <CartSync />
           <MobileNav />
           <SearchModal />

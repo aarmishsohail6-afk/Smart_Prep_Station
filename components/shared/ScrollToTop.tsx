@@ -27,7 +27,7 @@ export default function ScrollToTop() {
     <button
       onClick={scrollToTop}
       aria-label="Scroll to top"
-      className={`fab-top fixed bottom-[84px] right-4 md:bottom-24 md:right-5 z-30 w-10 h-10 md:w-11 md:h-11 rounded-full bg-[#1D2244] hover:bg-[#252B54] border border-[rgba(201,198,214,0.14)] hover:border-[#C8FF1F] text-[#C9C6D6] hover:text-[#C8FF1F] items-center justify-center transition-colors duration-150 active:scale-[0.97] ${
+      className={`fab-top fixed bottom-[84px] right-4 md:bottom-24 md:right-5 z-30 w-10 h-10 md:w-11 md:h-11 rounded-full bg-[#fbf8f1] hover:bg-[#ebe3d6] border border-[rgba(42,37,33,0.13)] hover:border-[#9c4a2f] text-[#2a2521] hover:text-[#9c4a2f] items-center justify-center transition-colors duration-150 active:scale-[0.97] ${
         isProductPage ? "hidden md:flex" : "flex"
       }`}
     >

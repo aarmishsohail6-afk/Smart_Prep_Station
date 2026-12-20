@@ -2,11 +2,9 @@
 
 import ProductStars from "@/components/shop/ProductStars";
 import { useState } from "react";
-import { useRouter } from "next/navigation";
-import { Eye, Heart, ShoppingCart, Star } from "lucide-react";
+import { Eye, ShoppingCart, Star } from "lucide-react";
 import { formatPrice, calculateDiscount } from "@/lib/utils";
 import { useCartStore } from "@/store/cart";
-import { useWishlistStore } from "@/store/wishlist";
 import { useUIStore } from "@/store/ui";
 import OptimizedImage from "@/components/shared/OptimizedImage";
 
@@ -65,15 +63,11 @@ function detectHasVariants(product: Product): boolean {
 }
 
 export default function ProductCard({ product }: { product: Product }) {
-  const router = useRouter();
   const [isHovered, setIsHovered] = useState(false);
   const [addedToCart, setAddedToCart] = useState(false);
 
   const { addItem } = useCartStore();
-  const { addItem: addToWishlist, removeItem, isInWishlist } = useWishlistStore();
   const { openQuickView } = useUIStore();
-
-  const inWishlist = isInWishlist(product.id);
 
   const productHasVariants = detectHasVariants(product);
   const totalStock = product.variants
@@ -105,36 +99,15 @@ export default function ProductCard({ product }: { product: Product }) {
     setTimeout(() => setAddedToCart(false), 2000);
   }
 
-  function handleWishlist(e: React.MouseEvent) {
-    e.preventDefault();
-    e.stopPropagation();
-    if (inWishlist) {
-      removeItem(product.id);
-    } else {
-      addToWishlist({
-        id: product.id,
-        productId: product.id,
-        name: product.name,
-        price: product.salePrice || product.regularPrice,
-        image: product.media[0]?.url || "",
-      });
-      fetch("/api/account/wishlist", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ productId: product.id }),
-      }).catch(() => {});
-    }
-  }
-
   return (
     <div
-      className="group relative h-full flex flex-col bg-[#1D2244] border border-[rgba(201,198,214,0.14)] hover:border-[rgba(201,198,214,0.14)] rounded-xl overflow-hidden cursor-pointer transition-colors duration-150"
+      className="group relative h-full flex flex-col bg-[#fbf8f1] border border-[rgba(42,37,33,0.13)] hover:border-[rgba(42,37,33,0.13)] rounded-xl overflow-hidden cursor-pointer transition-colors duration-150"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
-      onClick={() => router.push(`/products/${product.slug}`)}
+      onClick={() => openQuickView(product.slug)}
     >
       {/* Product Image */}
-      <div className="relative w-full aspect-square bg-[#101329] shrink-0 overflow-hidden">
+      <div className="relative w-full aspect-square bg-[#ebe3d6] shrink-0 overflow-hidden">
         {product.media[0] ? (
           <OptimizedImage
             src={product.media[0]?.url || ""}
@@ -145,7 +118,7 @@ export default function ProductCard({ product }: { product: Product }) {
           />
         ) : (
           <div className="w-full h-full flex items-center justify-center">
-            <ShoppingCart className="w-10 h-10 text-[#9995AD]" strokeWidth={1.5} />
+            <ShoppingCart className="w-10 h-10 text-[#7b7166]" strokeWidth={1.5} />
           </div>
         )}
 
@@ -157,7 +130,7 @@ export default function ProductCard({ product }: { product: Product }) {
             e.preventDefault();
             openQuickView(product.slug);
           }}
-          className="hidden md:inline-flex items-center justify-center absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-[#161A35]/95 hover:bg-[#C8FF1F] text-[#C9C6D6] hover:text-[#161A35] border border-[rgba(201,198,214,0.14)] text-xs font-semibold px-3.5 py-1.5 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-150 whitespace-nowrap z-20"
+          className="hidden md:inline-flex items-center justify-center absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-[#f3ede3]/95 hover:bg-[#2a2521] text-[#2a2521] hover:text-[#fbf8f1] border border-[rgba(42,37,33,0.13)] text-xs font-semibold px-3.5 py-1.5 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-150 whitespace-nowrap z-20"
         >
           Quick View
         </button>
@@ -165,35 +138,21 @@ export default function ProductCard({ product }: { product: Product }) {
         {/* Badges (left-aligned without stretching) */}
         <div className="absolute top-2.5 left-2.5 flex flex-col items-start gap-1 z-10">
           {discount > 0 && (
-            <span className="bg-[#C8FF1F] text-[#161A35] text-[11px] font-semibold px-2 py-0.5 rounded tabular-nums">
+            <span className="bg-[#2a2521] text-[#fbf8f1] text-[11px] font-semibold px-2 py-0.5 rounded tabular-nums">
               -{discount}%
             </span>
           )}
           {product.isBestseller && (
-            <span className="hidden md:inline-block bg-[#161A35]/90 text-[#C8FF1F] border border-[rgba(201,198,214,0.14)] text-[11px] font-medium px-2 py-0.5 rounded">
+            <span className="hidden md:inline-block bg-[#f3ede3]/90 text-[#9c4a2f] border border-[rgba(42,37,33,0.13)] text-[11px] font-medium px-2 py-0.5 rounded">
               Bestseller
             </span>
           )}
           {isOutOfStock && (
-            <span className="bg-[#101329]/90 text-[#C9C6D6] border border-[rgba(201,198,214,0.14)] text-[11px] font-medium px-2 py-0.5 rounded">
+            <span className="bg-[#ebe3d6]/90 text-[#2a2521] border border-[rgba(42,37,33,0.13)] text-[11px] font-medium px-2 py-0.5 rounded">
               Out of Stock
             </span>
           )}
         </div>
-
-        {/* Wishlist Button */}
-        <button
-          type="button"
-          onClick={handleWishlist}
-          aria-label={inWishlist ? "Remove from wishlist" : "Add to wishlist"}
-          className={`hidden md:flex absolute top-2.5 right-2.5 w-8 h-8 rounded-lg items-center justify-center transition-opacity duration-150 z-10 ${
-            inWishlist
-              ? "bg-red-500 text-white opacity-100"
-              : "bg-[#161A35]/75 text-[#C9C6D6] opacity-0 group-hover:opacity-100 border border-[rgba(201,198,214,0.14)]"
-          }`}
-        >
-          <Heart className={`w-4 h-4 ${inWishlist ? "fill-current" : ""}`} strokeWidth={1.75} />
-        </button>
 
         {/* Quick Add button — ONLY rendered for products WITHOUT variants */}
         {showQuickAdd && (
@@ -206,7 +165,7 @@ export default function ProductCard({ product }: { product: Product }) {
               type="button"
               onClick={handleAddToCart}
               disabled={isOutOfStock}
-              className="w-full bg-[#C8FF1F] hover:bg-[#B4EA10] disabled:bg-[#101329] disabled:text-[#9995AD] text-[#161A35] font-semibold py-2 rounded-lg text-xs transition-colors flex items-center justify-center gap-1.5 active:scale-[0.97]"
+              className="w-full bg-[#2a2521] hover:bg-[#9c4a2f] disabled:bg-[#ebe3d6] disabled:text-[#7b7166] text-[#fbf8f1] font-semibold py-2 rounded-lg text-xs transition-colors flex items-center justify-center gap-1.5 active:scale-[0.97]"
             >
               <ShoppingCart className="w-3.5 h-3.5" strokeWidth={2} />
               {addedToCart ? "Added" : isOutOfStock ? "Out of Stock" : "Quick Add"}
@@ -219,23 +178,23 @@ export default function ProductCard({ product }: { product: Product }) {
       <div className="p-3 md:p-4 flex-1 flex flex-col justify-between gap-2">
         <div>
           {product.shortDescription && (
-            <p className="hidden md:block text-[#9995AD] text-xs mb-1 truncate">
+            <p className="hidden md:block text-[#7b7166] text-xs mb-1 truncate">
               {product.shortDescription}
             </p>
           )}
-          <h3 className="text-[#C9C6D6] font-medium text-sm leading-snug line-clamp-2">
+          <h3 className="text-[#2a2521] font-medium text-sm leading-snug line-clamp-2">
             {product.name}
           </h3>
 
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1.5 min-h-[18px]">
             <ProductStars id={product.id} size={14} />
             {product.soldCount !== undefined && product.soldCount > 0 && (
-              <span className="hidden md:inline text-[#9995AD] text-xs tabular-nums">
+              <span className="hidden md:inline text-[#7b7166] text-xs tabular-nums">
                 {product.soldCount} sold
               </span>
             )}
             {product.isTrending && product.viewCount !== undefined && (
-              <span className="hidden md:inline-flex items-center gap-1 text-[#C9C6D6] text-xs tabular-nums">
+              <span className="hidden md:inline-flex items-center gap-1 text-[#2a2521] text-xs tabular-nums">
                 <Eye className="w-3 h-3" strokeWidth={1.5} />
                 {product.viewCount}
               </span>
@@ -244,11 +203,11 @@ export default function ProductCard({ product }: { product: Product }) {
         </div>
 
         <div className="flex items-baseline gap-2 pt-1 flex-wrap">
-          <span className="text-[#C9C6D6] font-semibold text-sm md:text-base tabular-nums">
+          <span className="text-[#2a2521] font-semibold text-sm md:text-base tabular-nums">
             {formatPrice(product.salePrice || product.regularPrice)}
           </span>
           {product.salePrice && (
-            <span className="text-[#9995AD] text-xs md:text-sm line-through tabular-nums">
+            <span className="text-[#7b7166] text-xs md:text-sm line-through tabular-nums">
               {formatPrice(product.regularPrice)}
             </span>
           )}

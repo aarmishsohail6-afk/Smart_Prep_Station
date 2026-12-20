@@ -2,7 +2,6 @@
 .st { --paper-bg:#f3ede3; --page:#fbf8f1; --ink:#2a2521; --dim:#7b7166; --accent:#9c4a2f; --line:rgba(42,37,33,.13);
   --serif:var(--font-newsreader),"Iowan Old Style",Georgia,serif; --sans:var(--font-inter),system-ui,sans-serif;
   background:var(--paper-bg); color:var(--ink); font-family:var(--sans); min-height:70vh; }
-.shop-dark-main:has(> .st) { background:#f3ede3; padding:0; }
 .st *, .st *::before, .st *::after { box-sizing:border-box; }
 .st-wrap { position:relative; max-width:1100px; margin:0 auto; padding:clamp(36px,6vw,80px) clamp(18px,4vw,56px) clamp(64px,9vw,120px); text-align:center; }
 

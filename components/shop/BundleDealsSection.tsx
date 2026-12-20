@@ -59,7 +59,7 @@ export default function BundleDealsSection() {
         ) : singleBundle ? (
           /* Single bundle spotlight layout to avoid 75% empty 4-column row */
           <Link
-            href={`/products/${singleBundle.slug}`}
+            href={`/products?open=${singleBundle.slug}`}
             className="group grid grid-cols-1 md:grid-cols-12 bg-[#1D2244] border border-[rgba(201,198,214,0.14)] hover:border-[rgba(201,198,214,0.14)] rounded-xl overflow-hidden transition-colors"
           >
             <div className="md:col-span-4 aspect-[16/10] md:aspect-auto md:min-h-[220px] bg-[#1D1673] relative flex items-center justify-center">

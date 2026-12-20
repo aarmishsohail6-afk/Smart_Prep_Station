@@ -24,8 +24,6 @@ function heroFor(pathname: string, firstName: string): HeroCopy {
     return { eyebrow: "Receipt", lead: "Order", accent: " details.", sub: "Everything about this order, from payment to delivery." };
   if (pathname === "/account/orders")
     return { eyebrow: "Purchases", lead: "Your", accent: " orders.", sub: "Track what’s on its way and revisit past purchases." };
-  if (pathname === "/account/wishlist")
-    return { eyebrow: "Saved for later", lead: "Your", accent: " wishlist.", sub: "Papers, notes and booklets you’ve set aside." };
   return {
     eyebrow: "Your account",
     lead: firstName ? `Welcome back, ` : "Welcome",

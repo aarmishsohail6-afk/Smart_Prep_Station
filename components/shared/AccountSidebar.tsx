@@ -11,7 +11,6 @@ const baseLinks = [
   { href: "/account/password", label: "Change Password", num: "II" },
   { href: "/account/addresses", label: "Addresses", num: "III" },
   { href: "/account/orders", label: "My Orders", num: "IV" },
-  { href: "/account/wishlist", label: "Wishlist", num: "V" },
 ];
 
 export default function AccountSidebar({

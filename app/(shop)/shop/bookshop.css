@@ -996,7 +996,6 @@ body:has(.shop-bookshop) { overflow-x: clip; max-width: 100%; }
 }
 
 /* Non-landing pages keep their own dark body between the shared header and footer */
-.shop-bookshop .shop-dark-main { background: #161A35; color: #C9C6D6; font-size: 16px; line-height: 1.5; }
 
 /* ---- Bag drawer: empty state + spine title truncation ---- */
 .shop-bookshop .bd-empty { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 12px; padding: 24px 32px 90px; }

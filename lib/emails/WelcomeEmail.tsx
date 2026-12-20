@@ -18,7 +18,7 @@ export default function WelcomeEmail({
       </Text>
       <Text style={paragraph}>
         Your email is verified. You now have full access to your account, order
-        tracking, wishlist, and exclusive member offers.
+        tracking and exclusive member offers.
       </Text>
       <Section style={{ textAlign: "center", margin: "24px 0" }}>
         <EmailButton href={`${process.env.NEXT_PUBLIC_APP_URL || "https://smartprepstation.com"}/products`}>Browse study materials</EmailButton>

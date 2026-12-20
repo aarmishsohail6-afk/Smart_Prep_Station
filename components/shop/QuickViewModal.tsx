@@ -5,21 +5,17 @@ import { useState, useEffect, useCallback } from "react";
 import { useUIStore } from "@/store/ui";
 import { useCartStore } from "@/store/cart";
 import { motion, AnimatePresence } from "framer-motion";
-import Link from "next/link";
 import {
   X,
   ShoppingCart,
-  Heart,
   Star,
   ChevronLeft,
   ChevronRight,
   Loader2,
   Plus,
   Minus,
-  ArrowRight,
 } from "lucide-react";
 import { formatPrice, calculateDiscount } from "@/lib/utils";
-import { useWishlistStore } from "@/store/wishlist";
 
 interface VariantOption {
   id: string;
@@ -66,7 +62,6 @@ interface Product {
 export default function QuickViewModal() {
   const { quickViewSlug, closeQuickView } = useUIStore();
   const { addItem } = useCartStore();
-  const { addItem: addToWishlist, isInWishlist, removeItem: removeFromWishlist } = useWishlistStore();
 
   const [product, setProduct] = useState<Product | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -74,8 +69,6 @@ export default function QuickViewModal() {
   const [selectedOptions, setSelectedOptions] = useState<Record<string, string>>({});
   const [quantity, setQuantity] = useState(1);
   const [addedToCart, setAddedToCart] = useState(false);
-
-  const inWishlist = product ? isInWishlist(product.id) : false;
 
   const handleKeyDown = useCallback(
     (e: KeyboardEvent) => {
@@ -183,21 +176,6 @@ export default function QuickViewModal() {
     setTimeout(() => setAddedToCart(false), 2000);
   }
 
-  function handleWishlist() {
-    if (!product) return;
-    if (inWishlist) {
-      removeFromWishlist(product.id);
-    } else {
-      addToWishlist({
-        id: product.id,
-        productId: product.id,
-        name: product.name,
-        price: getPrice(),
-        image: product.media[0]?.url ?? "",
-      });
-    }
-  }
-
   const discount = product?.salePrice
     ? calculateDiscount(product.regularPrice, product.salePrice)
     : 0;
@@ -215,7 +193,7 @@ export default function QuickViewModal() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-[#161A35]/80 backdrop-blur-sm z-50"
+            className="fixed inset-0 bg-[#f3ede3]/80 backdrop-blur-sm z-50"
             onClick={closeQuickView}
           />
 
@@ -226,24 +204,24 @@ export default function QuickViewModal() {
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.92, y: 20 }}
               transition={{ type: "spring", stiffness: 320, damping: 28 }}
-              className="bg-[#1D2244] border border-[rgba(201,198,214,0.14)] rounded-2xl shadow-2xl w-full max-w-3xl max-h-[90vh] overflow-hidden pointer-events-auto"
+              className="bg-[#fbf8f1] border border-[rgba(42,37,33,0.13)] rounded-2xl shadow-2xl w-full max-w-3xl max-h-[90vh] overflow-hidden pointer-events-auto"
             >
               {/* Close button */}
               <button
                 onClick={closeQuickView}
-                className="absolute top-4 right-4 z-10 w-9 h-9 bg-[#101329] hover:bg-[#252B54] rounded-full flex items-center justify-center text-[#C9C6D6] hover:text-[#C9C6D6] transition-colors"
+                className="absolute top-4 right-4 z-10 w-9 h-9 bg-[#ebe3d6] hover:bg-[#ebe3d6] rounded-full flex items-center justify-center text-[#2a2521] hover:text-[#2a2521] transition-colors"
               >
                 <X className="w-4 h-4" />
               </button>
 
               {isLoading ? (
                 <div className="flex items-center justify-center h-96">
-                  <Loader2 className="w-8 h-8 text-[#C8FF1F] animate-spin" />
+                  <Loader2 className="w-8 h-8 text-[#9c4a2f] animate-spin" />
                 </div>
               ) : product ? (
                 <div className="grid grid-cols-1 md:grid-cols-2 h-full max-h-[90vh] overflow-y-auto">
                   {/* Image section */}
-                  <div className="relative bg-[#101329] aspect-square md:aspect-auto">
+                  <div className="relative bg-[#ebe3d6] aspect-square md:aspect-auto">
                     {images.length > 0 ? (
                       <>
                         <img
@@ -252,7 +230,7 @@ export default function QuickViewModal() {
                           className="w-full h-full object-cover"
                         />
                         {discount > 0 && (
-                          <div className="absolute top-4 left-4 bg-[#C8FF1F] text-[#161A35] text-xs font-bold px-2.5 py-1 rounded-full">
+                          <div className="absolute top-4 left-4 bg-[#2a2521] text-[#fbf8f1] text-xs font-bold px-2.5 py-1 rounded-full">
                             -{discount}%
                           </div>
                         )}
@@ -264,7 +242,7 @@ export default function QuickViewModal() {
                                   i === 0 ? images.length - 1 : i - 1
                                 )
                               }
-                              className="absolute left-3 top-1/2 -translate-y-1/2 w-8 h-8 bg-[#161A35]/60 rounded-full flex items-center justify-center text-[#C9C6D6] hover:bg-[#161A35]/80 transition-colors"
+                              className="absolute left-3 top-1/2 -translate-y-1/2 w-8 h-8 bg-[#f3ede3]/60 rounded-full flex items-center justify-center text-[#2a2521] hover:bg-[#f3ede3]/80 transition-colors"
                             >
                               <ChevronLeft className="w-4 h-4" />
                             </button>
@@ -274,7 +252,7 @@ export default function QuickViewModal() {
                                   i === images.length - 1 ? 0 : i + 1
                                 )
                               }
-                              className="absolute right-3 top-1/2 -translate-y-1/2 w-8 h-8 bg-[#161A35]/60 rounded-full flex items-center justify-center text-[#C9C6D6] hover:bg-[#161A35]/80 transition-colors"
+                              className="absolute right-3 top-1/2 -translate-y-1/2 w-8 h-8 bg-[#f3ede3]/60 rounded-full flex items-center justify-center text-[#2a2521] hover:bg-[#f3ede3]/80 transition-colors"
                             >
                               <ChevronRight className="w-4 h-4" />
                             </button>
@@ -287,8 +265,8 @@ export default function QuickViewModal() {
                                   onClick={() => setCurrentImageIndex(i)}
                                   className={`transition-all duration-200 rounded-full ${
                                     i === currentImageIndex
-                                      ? "w-5 h-2 bg-[#C8FF1F]"
-                                      : "w-2 h-2 bg-[#1D2244]/50"
+                                      ? "w-5 h-2 bg-[#2a2521]"
+                                      : "w-2 h-2 bg-[#fbf8f1]/50"
                                   }`}
                                 />
                               ))}
@@ -298,7 +276,7 @@ export default function QuickViewModal() {
                       </>
                     ) : (
                       <div className="w-full h-full flex items-center justify-center min-h-64">
-                        <ShoppingCart className="w-16 h-16 text-[#9995AD]" />
+                        <ShoppingCart className="w-16 h-16 text-[#7b7166]" />
                       </div>
                     )}
                   </div>
@@ -307,7 +285,7 @@ export default function QuickViewModal() {
                   <div className="p-6 flex flex-col gap-4 overflow-y-auto">
                     {/* Name & rating */}
                     <div>
-                      <h2 className="text-xl font-bold text-[#C9C6D6] leading-tight mb-2">
+                      <h2 className="text-xl font-bold text-[#2a2521] leading-tight mb-2">
                         {product.name}
                       </h2>
                       <ProductStars id={product.id} size={14} />
@@ -315,16 +293,16 @@ export default function QuickViewModal() {
 
                     {/* Price */}
                     <div className="flex items-center gap-3">
-                      <span className="text-2xl font-bold text-[#C9C6D6]">
+                      <span className="text-2xl font-bold text-[#2a2521]">
                         {formatPrice(getPrice())}
                       </span>
                       {product.salePrice && (
-                        <span className="text-[#9995AD] text-base line-through">
+                        <span className="text-[#7b7166] text-base line-through">
                           {formatPrice(product.regularPrice)}
                         </span>
                       )}
                       {discount > 0 && (
-                        <span className="bg-[#C8FF1F]/10 text-[#C8FF1F] text-xs font-bold px-2 py-0.5 rounded-full">
+                        <span className="bg-[#2a2521]/10 text-[#9c4a2f] text-xs font-bold px-2 py-0.5 rounded-full">
                           {discount}% OFF
                         </span>
                       )}
@@ -332,7 +310,7 @@ export default function QuickViewModal() {
 
                     {/* Short description */}
                     {product.shortDescription && (
-                      <p className="text-[#C9C6D6] text-sm leading-relaxed">
+                      <p className="text-[#2a2521] text-sm leading-relaxed">
                         {product.shortDescription}
                       </p>
                     )}
@@ -340,7 +318,7 @@ export default function QuickViewModal() {
                     {/* Variant selectors */}
                     {product.variantGroups.map((group) => (
                       <div key={group.id}>
-                        <p className="text-sm font-medium text-[#C9C6D6] mb-2">
+                        <p className="text-sm font-medium text-[#2a2521] mb-2">
                           {group.name}
                         </p>
                         <div className="flex flex-wrap gap-2">
@@ -355,8 +333,8 @@ export default function QuickViewModal() {
                               }
                               className={`px-3 py-1.5 rounded-lg border text-sm font-medium transition-colors ${
                                 selectedOptions[group.id] === opt.id
-                                  ? "border-[#C8FF1F] bg-[#C8FF1F]/10 text-[#C8FF1F]"
-                                  : "border-[rgba(201,198,214,0.14)] text-[#C9C6D6] hover:border-[#C8FF1F]/50 hover:text-[#C9C6D6]"
+                                  ? "border-[#9c4a2f] bg-[#2a2521]/10 text-[#9c4a2f]"
+                                  : "border-[rgba(42,37,33,0.13)] text-[#2a2521] hover:border-[#9c4a2f]/50 hover:text-[#2a2521]"
                               }`}
                             >
                               {opt.value}
@@ -368,23 +346,23 @@ export default function QuickViewModal() {
 
                     {/* Quantity selector */}
                     <div>
-                      <p className="text-sm font-medium text-[#C9C6D6] mb-2">
+                      <p className="text-sm font-medium text-[#2a2521] mb-2">
                         Quantity
                       </p>
-                      <div className="flex items-center gap-0 bg-[#101329] rounded-xl overflow-hidden w-fit border border-[rgba(201,198,214,0.14)]">
+                      <div className="flex items-center gap-0 bg-[#ebe3d6] rounded-xl overflow-hidden w-fit border border-[rgba(42,37,33,0.13)]">
                         <button
                           onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                          className="w-10 h-10 flex items-center justify-center text-[#C9C6D6] hover:text-[#C9C6D6] transition-colors"
+                          className="w-10 h-10 flex items-center justify-center text-[#2a2521] hover:text-[#2a2521] transition-colors"
                         >
                           <Minus className="w-4 h-4" />
                         </button>
-                        <span className="w-10 text-center text-[#C9C6D6] font-medium text-sm">
+                        <span className="w-10 text-center text-[#2a2521] font-medium text-sm">
                           {quantity}
                         </span>
                         <button
                           onClick={() => setQuantity((q) => Math.min(q + 1, stock || 99))}
                           disabled={isOutOfStock}
-                          className="w-10 h-10 flex items-center justify-center text-[#C9C6D6] hover:text-[#C9C6D6] transition-colors disabled:opacity-40"
+                          className="w-10 h-10 flex items-center justify-center text-[#2a2521] hover:text-[#2a2521] transition-colors disabled:opacity-40"
                         >
                           <Plus className="w-4 h-4" />
                         </button>
@@ -393,7 +371,7 @@ export default function QuickViewModal() {
 
                     {/* Stock badge */}
                     {stock > 0 && stock <= 10 && (
-                      <p className="text-[#C9C6D6] text-xs font-medium">
+                      <p className="text-[#2a2521] text-xs font-medium">
                         Only {stock} left in stock!
                       </p>
                     )}
@@ -405,10 +383,10 @@ export default function QuickViewModal() {
                         disabled={isOutOfStock}
                         className={`flex-1 flex items-center justify-center gap-2 font-bold py-3 rounded-full text-sm transition-all duration-200 ${
                           addedToCart
-                            ? "bg-[#C8FF1F] text-[#161A35] scale-95"
+                            ? "bg-[#2a2521] text-[#fbf8f1] scale-95"
                             : isOutOfStock
-                            ? "bg-[#252B54] text-[#9995AD] cursor-not-allowed"
-                            : "bg-[#C8FF1F] hover:bg-[#B4EA10] text-[#161A35] hover:shadow-sps-glow"
+                            ? "bg-[#ebe3d6] text-[#7b7166] cursor-not-allowed"
+                            : "bg-[#2a2521] hover:bg-[#9c4a2f] text-[#fbf8f1] hover:shadow-none"
                         }`}
                       >
                         <ShoppingCart className="w-4 h-4" />
@@ -419,35 +397,17 @@ export default function QuickViewModal() {
                           : "Add to Cart"}
                       </button>
 
-                      <button
-                        onClick={handleWishlist}
-                        className={`w-11 h-11 flex items-center justify-center rounded-full border transition-colors ${
-                          inWishlist
-                            ? "border-red-400/50 bg-red-400/10 text-red-400"
-                            : "border-[rgba(201,198,214,0.14)] text-[#C9C6D6] hover:text-red-400 hover:border-red-400/50"
-                        }`}
-                      >
-                        <Heart className={`w-5 h-5 ${inWishlist ? "fill-current" : ""}`} />
-                      </button>
                     </div>
 
-                    {/* View full page link */}
-                    <Link
-                      href={`/products/${product.slug}`}
-                      onClick={closeQuickView}
-                      className="flex items-center justify-center gap-1.5 text-[#C8FF1F] hover:text-[#B4EA10] text-sm font-medium transition-colors"
-                    >
-                      View Full Details <ArrowRight className="w-3.5 h-3.5" />
-                    </Link>
                   </div>
                 </div>
               ) : (
                 <div className="flex flex-col items-center justify-center h-64 gap-3">
-                  <ShoppingCart className="w-12 h-12 text-[#9995AD]" />
-                  <p className="text-[#C9C6D6] font-medium">Product not found.</p>
+                  <ShoppingCart className="w-12 h-12 text-[#7b7166]" />
+                  <p className="text-[#2a2521] font-medium">Product not found.</p>
                   <button
                     onClick={closeQuickView}
-                    className="text-[#C8FF1F] hover:text-[#B4EA10] text-sm font-medium transition-colors"
+                    className="text-[#9c4a2f] hover:text-[#7d3a24] text-sm font-medium transition-colors"
                   >
                     Close
                   </button>

@@ -116,7 +116,7 @@ export default function AdminReviewsPage() {
                 )}
                 <div className="flex-1 min-w-0">
                   <Link
-                    href={`/products/${review.product.slug}`}
+                    href={`/products?open=${review.product.slug}`}
                     target="_blank"
                     className="text-[#9c4a2f] text-sm font-medium hover:underline truncate block"
                   >

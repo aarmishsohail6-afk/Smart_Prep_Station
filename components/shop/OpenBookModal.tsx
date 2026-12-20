@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import Link from "next/link";
 import { X, ShoppingBag, Check } from "lucide-react";
 import { useCartStore } from "@/store/cart";
 import { flyToBag } from "@/lib/flyToBag";
@@ -279,11 +278,6 @@ export default function OpenBookModal({ book, origin, onClose }: OpenBookModalPr
                 <span className="ob-price mono">Rs {computedPrice.toLocaleString()}</span>
               </div>
               <div className="ob-buy-r">
-                {book.slug && (
-                  <Link href={`/products/${book.slug}`} className="uline" onClick={() => requestClose()}>
-                    Full details
-                  </Link>
-                )}
                 <button type="button" onClick={handleAdd} className="btn-paper">
                   {added ? (
                     <>

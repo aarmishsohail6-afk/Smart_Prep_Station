@@ -1,0 +1,4 @@
+1) Unzip into the ROOT of Smart_Prep_Station (next to package.json), overwrite all files.
+2) Delete the old pages/files (a zip cannot delete). In PowerShell, from the project root run:  .\delete-removed-files.ps1
+   (or delete the paths listed in that file by hand)
+3) Delete the .next folder, then run npm run dev.

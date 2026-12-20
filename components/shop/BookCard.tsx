@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState, type Ref } from "react";
-import Link from "next/link";
 import type { BookshopItem } from "@/components/shop/OpenBookModal";
 
 interface Props {
@@ -75,7 +74,7 @@ export default function BookCard({ book, index, picRef, fallback, pbRef, frontRe
 
       <div className="pc-meta">
         <h3 className="serif pc-title">
-          {book.slug ? <Link href={`/products/${book.slug}`}>{book.title}</Link> : book.title}
+          {book.title}
         </h3>
         <p className="pc-sub">{book.subtitle}</p>
         <p className="pc-price">Rs {book.price.toLocaleString()}</p>

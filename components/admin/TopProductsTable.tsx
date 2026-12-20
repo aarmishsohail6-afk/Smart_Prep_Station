@@ -45,7 +45,7 @@ export default function TopProductsTable() {
           {products.map((p, i) => (
             <Link
               key={p.productId}
-              href={p.slug ? `/products/${p.slug}` : "#"}
+              href={p.slug ? `/products?open=${p.slug}` : "#"}
               target="_blank"
               className="flex items-center gap-3 hover:bg-[#fbf8f1]/50 p-2 rounded-lg transition-colors"
             >

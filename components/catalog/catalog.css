@@ -106,6 +106,21 @@
 .cg-root .cb-pill:hover{border-color:var(--i70)}
 .cg-root .cb-pill.is-active{background:var(--ink);color:var(--page);border-color:var(--ink)}
 .cg-root .cb-pill:disabled{opacity:.35;text-decoration:line-through;pointer-events:none}
+/* variant dropdown (subject books): same look as the sort menu; the chevron turns upward while open */
+.cg-root .cb-dd-btn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:clamp(9px,1.9cqh,13px) clamp(14px,3.2cqw,20px);border:0;border-radius:999px;cursor:pointer;font:400 clamp(13px,2.2cqh,14.5px) var(--font-sans);color:var(--dim);text-align:left;background:color-mix(in srgb,var(--page) 70%,transparent);box-shadow:inset 0 0 0 1px var(--line);transition:box-shadow .35s,color .3s}
+.cg-root .cb-dd-btn.has{color:var(--ink);font-weight:500}
+.cg-root .cb-dd-btn:hover,.cg-root .cb-dd-btn[aria-expanded="true"]{box-shadow:inset 0 0 0 1.5px var(--accent)}
+.cg-root .cb-dd-btn svg{width:18px;height:18px;flex:none;transition:transform .4s var(--ease)}
+.cg-root .cb-dd-btn[aria-expanded="true"] svg{transform:rotate(180deg)}
+.cg-root .cb-dd-menu{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s var(--ease),margin-top .35s var(--ease);margin-top:0}
+.cg-root .cb-dd-menu.open{grid-template-rows:1fr;margin-top:8px}
+.cg-root .cb-dd-list{min-height:0;overflow:hidden;border-radius:20px;background:var(--page);box-shadow:inset 0 0 0 1px var(--line);visibility:hidden;transition:visibility 0s .35s}
+.cg-root .cb-dd-menu.open .cb-dd-list{visibility:visible;overflow-y:auto;max-height:min(232px,34cqh);padding:6px;scrollbar-width:thin;transition:visibility 0s}
+.cg-root .cb-dd-opt{width:100%;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 16px;border:0;border-radius:14px;background:none;cursor:pointer;color:var(--ink);font:400 14px var(--font-sans);text-align:left;transition:background-color .25s}
+.cg-root .cb-dd-opt:hover{background:var(--paper-2)}
+.cg-root .cb-dd-opt.on{color:var(--accent);font-weight:500}
+.cg-root .cb-dd-opt:disabled{opacity:.35;text-decoration:line-through;pointer-events:none}
+.cg-root .cb-dd-opt svg{width:16px;height:16px;flex:none}
 .cg-root .cb-dot{width:12px;height:12px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.2)}
 .cg-root .cb-buy{margin-top:auto;padding-top:clamp(10px,2.4cqh,18px);border-top:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:center;gap:12px}
 .cg-root .cb-note{flex:0 0 100%;font-size:12.5px;color:var(--dim);margin:-4px 0 0}

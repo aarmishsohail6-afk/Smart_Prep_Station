@@ -22,7 +22,7 @@ export default function AbandonedCartEmail({
   checkoutUrl: string;
 }) {
   return (
-    <EmailLayout preview="You left something behind! Complete your order at SmartPrep Station.">
+    <EmailLayout preview="You left something behind! Complete your order at Smart Prep Station.">
       <Text style={heading}>You left something behind!</Text>
       <Text style={paragraph}>Hi {customerName},</Text>
       <Text style={paragraph}>

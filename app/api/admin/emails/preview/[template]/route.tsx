@@ -20,7 +20,7 @@ const SAMPLE_DATA = {
   "verify-email": () =>
     VerifyEmailEmail({ name: "Sarah Ahmed", otp: "482913" }),
   "password-reset": () =>
-    PasswordResetEmail({ name: "Sarah Ahmed", resetUrl: "https://SmartPrep Station.com/reset-password?token=sample" }),
+    PasswordResetEmail({ name: "Sarah Ahmed", resetUrl: "https://smartprepstation.com/reset-password?token=sample" }),
   "order-confirmation": () =>
     OrderConfirmationEmail({
       customerName: "Sarah Ahmed",
@@ -34,26 +34,26 @@ const SAMPLE_DATA = {
       discount: 200,
       total: 2697,
       address: "House 12, Street 5, DHA Phase 6, Karachi, Pakistan",
-      trackUrl: "https://SmartPrep Station.com/track-order",
+      trackUrl: "https://smartprepstation.com/track-order",
     }),
   "order-status": () =>
     OrderStatusEmail({
       customerName: "Sarah Ahmed",
       orderNumber: "SPS-482913",
       status: "SHIPPED",
-      trackUrl: "https://SmartPrep Station.com/track-order",
+      trackUrl: "https://smartprepstation.com/track-order",
     }),
   "shipping-notification": () =>
     ShippingNotificationEmail({
       customerName: "Sarah Ahmed",
       orderNumber: "SPS-482913",
       estimatedDelivery: "June 23, 2026",
-      trackUrl: "https://SmartPrep Station.com/track-order",
+      trackUrl: "https://smartprepstation.com/track-order",
     }),
 "newsletter-welcome": () =>
     NewsletterWelcomeEmail({
       name: "Sarah Ahmed",
-      unsubscribeUrl: "https://SmartPrep Station.com/newsletter/unsubscribe?token=sample",
+      unsubscribeUrl: "https://smartprepstation.com/newsletter/unsubscribe?token=sample",
     }),
   "abandoned-cart": () =>
     AbandonedCartEmail({
@@ -63,7 +63,7 @@ const SAMPLE_DATA = {
         { name: "Smart Desk Organizer", quantity: 1, price: 1499 },
       ],
       cartTotal: 2897,
-      checkoutUrl: "https://SmartPrep Station.com/cart",
+      checkoutUrl: "https://smartprepstation.com/cart",
     }),
   "affiliate-commission": () =>
     AffiliateCommissionEmail({

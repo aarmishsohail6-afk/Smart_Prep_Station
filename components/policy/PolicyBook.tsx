@@ -98,7 +98,7 @@ function Flow({ p, updated }: { p: Policy; updated: string }) {
   return (
     <>
       <header className="pb-title">
-        <p className="pb-eyebrow">SmartPrep Station · Legal</p>
+        <p className="pb-eyebrow">Smart Prep Station · Legal</p>
         <div className="pb-h1">
           {before}
           {after && <em>{after}</em>}

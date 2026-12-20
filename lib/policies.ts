@@ -40,7 +40,7 @@ export const POLICIES: Policy[] = [
     blurb: "Cancellations, final sales and how to reach us.",
     title: "Return and Refund Policy",
     titleAccent: "Refund Policy",
-    documentTitle: "Return & Refund Policy | SmartPrep Station",
+    documentTitle: "Return & Refund Policy | Smart Prep Station",
     lead: {
       title: "No Returns and No Refunds Policy",
       body: [
@@ -88,7 +88,7 @@ export const POLICIES: Policy[] = [
     blurb: "Processing, delivery times and tracking.",
     title: "Shipping and Service Policy",
     titleAccent: "Service Policy",
-    documentTitle: "Shipping & Service Policy | SmartPrep Station",
+    documentTitle: "Shipping & Service Policy | Smart Prep Station",
     sections: [
       {
         title: "Order Processing",
@@ -137,12 +137,12 @@ export const POLICIES: Policy[] = [
     blurb: "What we collect, why, and how it is protected.",
     title: "Privacy Policy",
     titleAccent: "Policy",
-    documentTitle: "Privacy Policy | SmartPrep Station",
+    documentTitle: "Privacy Policy | Smart Prep Station",
     sections: [
       {
         title: "Information We Collect",
         body: [
-          "When you use SmartPrep Station, we collect information you provide directly, such as your name, email address, phone number, shipping address, and payment details necessary to process your orders. We also automatically collect certain data like your IP address, browser type, and browsing behavior on our site.",
+          "When you use Smart Prep Station, we collect information you provide directly, such as your name, email address, phone number, shipping address, and payment details necessary to process your orders. We also automatically collect certain data like your IP address, browser type, and browsing behavior on our site.",
         ],
       },
       {
@@ -197,18 +197,18 @@ export const POLICIES: Policy[] = [
     blurb: "The rules for using our website and services.",
     title: "Terms & Conditions",
     titleAccent: "Conditions",
-    documentTitle: "Terms & Conditions | SmartPrep Station",
+    documentTitle: "Terms & Conditions | Smart Prep Station",
     sections: [
       {
         title: "Acceptance of Terms",
         body: [
-          "By accessing and using SmartPrep Station, you accept and agree to be bound by these Terms and Conditions. If you do not agree, please do not use our website or services.",
+          "By accessing and using Smart Prep Station, you accept and agree to be bound by these Terms and Conditions. If you do not agree, please do not use our website or services.",
         ],
       },
       {
         title: "Use of Website",
         body: [
-          "You agree to use SmartPrep Station only for lawful purposes and in a way that does not infringe the rights of others or restrict their use and enjoyment of the site.",
+          "You agree to use Smart Prep Station only for lawful purposes and in a way that does not infringe the rights of others or restrict their use and enjoyment of the site.",
         ],
       },
       {
@@ -232,13 +232,13 @@ export const POLICIES: Policy[] = [
       {
         title: "Intellectual Property",
         body: [
-          "All content on SmartPrep Station, including logos, text, graphics, and images, is the property of SmartPrep Station and protected by applicable copyright and trademark laws.",
+          "All content on Smart Prep Station, including logos, text, graphics, and images, is the property of Smart Prep Station and protected by applicable copyright and trademark laws.",
         ],
       },
       {
         title: "Limitation of Liability",
         body: [
-          "SmartPrep Station shall not be liable for any indirect, incidental, or consequential damages arising from the use of our website or products.",
+          "Smart Prep Station shall not be liable for any indirect, incidental, or consequential damages arising from the use of our website or products.",
         ],
       },
       {

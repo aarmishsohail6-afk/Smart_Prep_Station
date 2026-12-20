@@ -98,7 +98,7 @@ export default function Header() {
 
           {/* Logo */}
           <Link href="/" className="text-[1.2rem] sm:text-xl md:text-2xl font-bold whitespace-nowrap shrink-0 mx-auto md:mx-0 absolute left-[45%] sm:left-1/2 -translate-x-1/2 md:static md:translate-x-0">
-            <span className="text-[#C9C6D6]">SmartPrep</span>{" "}
+            <span className="text-[#C9C6D6]">Smart Prep</span>{" "}
             <span className="text-[#C8FF1F]">Station</span>
           </Link>
 

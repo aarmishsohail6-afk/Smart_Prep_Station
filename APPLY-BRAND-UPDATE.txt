@@ -1,0 +1,3 @@
+Brand + tagline + navy-removal update
+
+Unzip into the ROOT of Smart_Prep_Station (same folder as package.json), overwrite files, restart `npm run dev`.

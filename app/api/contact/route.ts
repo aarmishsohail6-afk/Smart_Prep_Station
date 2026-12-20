@@ -31,7 +31,7 @@ export async function POST(req: NextRequest) {
 <body style="margin:0;background:#f3ede3;padding:32px 12px;font-family:Inter,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;">
   <div style="max-width:600px;margin:0 auto;background:#fbf8f1;border:1px solid #e4dccd;border-radius:26px;overflow:hidden;">
     <div style="padding:30px 24px 24px;text-align:center;border-bottom:1px solid #e4dccd;">
-      <img src="cid:sps-logo" alt="SmartPrep Station" width="190" style="display:block;margin:0 auto;width:190px;max-width:100%;height:auto;border:0;font-family:Newsreader,Georgia,serif;font-size:21px;line-height:55px;letter-spacing:-0.02em;color:#2a2521;text-align:center;">
+      <img src="cid:sps-logo" alt="Smart Prep Station" width="190" style="display:block;margin:0 auto;width:190px;max-width:100%;height:auto;border:0;font-family:Newsreader,Georgia,serif;font-size:21px;line-height:55px;letter-spacing:-0.02em;color:#2a2521;text-align:center;">
       <p style="margin:16px 0 0;color:#9c4a2f;font-size:11px;letter-spacing:0.2em;text-transform:uppercase;font-weight:500;">New contact form submission</p>
     </div>
     <div style="padding:32px 28px;color:#2a2521;font-size:15px;line-height:1.6;">

@@ -4,7 +4,7 @@ import { buildTitle, buildDescription, buildCanonical, SITE_NAME, DEFAULT_OG_IMA
 export const metadata: Metadata = {
   title: buildTitle("All Products"),
   description: buildDescription(
-    "Browse all premium study materials, notes, past papers, and resources at SmartPrep Station."
+    "Browse all premium study materials, notes, past papers, and resources at Smart Prep Station."
   ),
   alternates: { canonical: buildCanonical("/products") },
   openGraph: {
@@ -13,7 +13,7 @@ export const metadata: Metadata = {
     siteName: SITE_NAME,
     title: buildTitle("All Products"),
     description: buildDescription(
-      "Browse all premium study materials, notes, past papers, and resources at SmartPrep Station."
+      "Browse all premium study materials, notes, past papers, and resources at Smart Prep Station."
     ),
     url: buildCanonical("/products"),
     images: [
@@ -31,7 +31,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: buildTitle("All Products"),
     description: buildDescription(
-      "Browse all premium study materials, notes, past papers, and resources at SmartPrep Station."
+      "Browse all premium study materials, notes, past papers, and resources at Smart Prep Station."
     ),
     images: [DEFAULT_OG_IMAGE],
   },

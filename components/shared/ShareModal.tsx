@@ -45,8 +45,8 @@ function resolveShareableUrl(rawUrl?: string): string {
 export default function ShareModal({
   isOpen,
   onClose,
-  title = "SmartPrep Station — Premium Study Materials & Resources",
-  text = "Check out SmartPrep Station for premium study materials, competitive exams preparation, and more!",
+  title = "Smart Prep Station — Ace your exams",
+  text = "Check out Smart Prep Station for premium study materials, competitive exams preparation, and more!",
   url,
 }: ShareModalProps) {
   const [copied, setCopied] = useState(false);

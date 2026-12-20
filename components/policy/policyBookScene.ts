@@ -215,7 +215,7 @@ async function drawCover(spec: CoverSpec): Promise<HTMLCanvasElement> {
   // kicker
   ctx.fillStyle = PALETTE.lilac;
   ctx.font = `600 25px ${sans}`;
-  spaced("SMARTPREP STATION", 132, 176, 8, "left");
+  spaced("SMART PREP STATION", 132, 176, 8, "left");
   ctx.fillStyle = PALETTE.lime;
   ctx.font = `400 26px ${mono}`;
   const idx = `${String(spec.index + 1).padStart(2, "0")} / ${String(spec.total).padStart(2, "0")}`;

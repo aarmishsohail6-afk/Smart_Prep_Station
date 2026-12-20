@@ -40,7 +40,7 @@ const newsreader = Newsreader({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: `${SITE_NAME} — Ace Your Exams`,
+    default: `${SITE_NAME} — Ace your exams`,
     template: `%s | ${SITE_NAME}`,
   },
   description: SITE_DESCRIPTION,
@@ -50,16 +50,16 @@ export const metadata: Metadata = {
     "grade 9-12",
     "competitive exams",
     "Pakistan online store",
-    "SmartPrep Station",
+    "Smart Prep Station",
   ],
-  authors: [{ name: "SmartPrep Station" }],
-  creator: "SmartPrep Station",
+  authors: [{ name: "Smart Prep Station" }],
+  creator: "Smart Prep Station",
   openGraph: {
     type: "website",
     locale: "en_PK",
     url: SITE_URL,
     siteName: SITE_NAME,
-    title: `${SITE_NAME} — Ace Your Exams`,
+    title: `${SITE_NAME} — Ace your exams`,
     description: SITE_DESCRIPTION,
     images: [
       {
@@ -67,14 +67,14 @@ export const metadata: Metadata = {
         secureUrl: DEFAULT_OG_IMAGE,
         width: 1200,
         height: 630,
-        alt: `${SITE_NAME} — Ace Your Exams`,
+        alt: `${SITE_NAME} — Ace your exams`,
         type: "image/png",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: `${SITE_NAME} — Ace Your Exams`,
+    title: `${SITE_NAME} — Ace your exams`,
     description: SITE_DESCRIPTION,
     images: [DEFAULT_OG_IMAGE],
   },

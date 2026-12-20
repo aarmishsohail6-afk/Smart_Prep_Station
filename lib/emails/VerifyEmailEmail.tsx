@@ -10,11 +10,11 @@ export default function VerifyEmailEmail({
   otp: string;
 }) {
   return (
-    <EmailLayout preview={`Your SmartPrep Station verification code is ${otp}`}>
+    <EmailLayout preview={`Your Smart Prep Station verification code is ${otp}`}>
       <Text style={heading}>Verify your email</Text>
       <Text style={paragraph}>Hi {name},</Text>
       <Text style={paragraph}>
-        Enter this 6-digit verification code to activate your SmartPrep Station account:
+        Enter this 6-digit verification code to activate your Smart Prep Station account:
       </Text>
       <Section style={otpContainer}>
         <Text style={otpCode}>{otp}</Text>
@@ -23,7 +23,7 @@ export default function VerifyEmailEmail({
         This code expires in 15 minutes.
       </Text>
       <Text style={smallText}>
-        If you did not create an account with SmartPrep Station, you can safely ignore this email.
+        If you did not create an account with Smart Prep Station, you can safely ignore this email.
       </Text>
     </EmailLayout>
   );

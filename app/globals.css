@@ -6,7 +6,7 @@
 
 @layer base {
   :root {
-    /* SmartPrep Station — 60-30-10 Brand Palette */
+    /* Smart Prep Station — 60-30-10 Brand Palette */
     /* 60% Main: Abyss Indigo (#161A35) | 30% Second: Silver Lilac (#C9C6D6) | 10% Accent: Lime Laser (#C8FF1F) */
     --sps-bg-primary: #161A35;
     --sps-bg-secondary: #1D2244;
@@ -50,7 +50,7 @@
     @apply border-border;
   }
   body {
-    @apply bg-[#161A35] text-[#C9C6D6] antialiased;
+    @apply bg-[#f3ede3] text-[#2a2521] antialiased;
   }
 }
 

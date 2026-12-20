@@ -177,7 +177,7 @@ export function BookshopFooter() {
       >
         <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-12 border-b border-[var(--line)]">
           <div className="md:col-span-4 space-y-4">
-            <p className="eyebrow">Quality study resources for every student</p>
+            <p className="eyebrow">Ace your exams</p>
             <h2
               className="serif"
               style={{ fontSize: "clamp(28px, 3.2vw, 40px)", lineHeight: 1.08, letterSpacing: "-0.02em" }}

@@ -29,7 +29,7 @@ export default function BrandStory() {
               Built for Focused Exam Preparation
             </h2>
             <p className="text-[#C9C6D6] leading-relaxed mb-4" style={{ textWrap: "pretty" }}>
-              SmartPrep Station was created so Grade 9-12 students have direct access to targeted AKU-EB study resources — past papers, comprehensive notes, and complete SLO guides without guesswork.
+              Smart Prep Station was created so Grade 9-12 students have direct access to targeted AKU-EB study resources — past papers, comprehensive notes, and complete SLO guides without guesswork.
             </p>
             <p className="text-[#C9C6D6] leading-relaxed mb-6" style={{ textWrap: "pretty" }}>
               Every pack is reviewed by educators and formatted for clarity, helping students revise faster and focus on what is actually tested.
@@ -38,7 +38,7 @@ export default function BrandStory() {
               href="/about"
               className="inline-flex items-center gap-2 border border-[#C9C6D6]/30 hover:border-[#C8FF1F] text-[#C9C6D6] hover:text-[#C8FF1F] font-medium py-2.5 px-5 rounded-lg transition-colors text-sm"
             >
-              About SmartPrep Station <ArrowRight className="w-4 h-4" strokeWidth={1.75} />
+              About Smart Prep Station <ArrowRight className="w-4 h-4" strokeWidth={1.75} />
             </Link>
           </div>
 

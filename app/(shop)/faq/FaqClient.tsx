@@ -105,7 +105,7 @@ export default function FAQPage() {
         Frequently asked <em>questions</em>.
       </h1>
       <p className="sp-lead">
-        Find answers to common questions about shopping with SmartPrep Station.
+        Find answers to common questions about shopping with Smart Prep Station.
       </p>
 
       {FAQ_SECTIONS.map(({ category, icon: Icon, items }) => (

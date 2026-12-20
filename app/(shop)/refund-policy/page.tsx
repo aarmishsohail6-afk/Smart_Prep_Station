@@ -4,7 +4,7 @@ import { formatUpdated } from "@/lib/policies";
 
 export const metadata: Metadata = {
   title: "Return & Refund Policy",
-  description: "Read the Return and Refund Policy for SmartPrep Station.",
+  description: "Read the Return and Refund Policy for Smart Prep Station.",
 };
 
 export default function RefundPolicyPage() {

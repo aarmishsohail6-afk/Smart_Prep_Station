@@ -40,7 +40,7 @@ interface SendEmailParams {
 export async function sendEmail({ to, subject, html, template }: SendEmailParams) {
   try {
     await transporter.sendMail({
-      from: `"SmartPrep Station" <${process.env.GMAIL_USER}>`,
+      from: `"Smart Prep Station" <${process.env.GMAIL_USER}>`,
       to,
       subject,
       html,

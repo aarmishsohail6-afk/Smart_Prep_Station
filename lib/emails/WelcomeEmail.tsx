@@ -9,10 +9,10 @@ export default function WelcomeEmail({
   name: string;
 }) {
   return (
-    <EmailLayout preview={`Welcome to SmartPrep Station, ${name}!`}>
-      <Text style={heading}>Welcome to SmartPrep Station, {name}!</Text>
+    <EmailLayout preview={`Welcome to Smart Prep Station, ${name}!`}>
+      <Text style={heading}>Welcome to Smart Prep Station, {name}!</Text>
       <Text style={paragraph}>
-        We're glad to have you with us. SmartPrep Station brings together
+        We're glad to have you with us. Smart Prep Station brings together
         AKU-EB past papers, notes and study materials for Grades IX to XII, to
         help you prepare for your exams with confidence.
       </Text>

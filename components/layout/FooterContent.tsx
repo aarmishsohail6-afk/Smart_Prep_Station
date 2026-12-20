@@ -55,11 +55,11 @@ export default function FooterContent() {
         <div className="flex flex-col md:grid md:grid-cols-4 lg:grid-cols-6 gap-2 md:gap-8 lg:gap-12">
           <div className="lg:col-span-2 mb-8 md:mb-0">
             <Link href="/" className="text-2xl font-bold">
-              <span className="text-[#C9C6D6]">SmartPrep</span>{" "}
+              <span className="text-[#C9C6D6]">Smart Prep</span>{" "}
               <span className="text-[#C8FF1F]">Station</span>
             </Link>
             <p className="text-[#C9C6D6] mt-3 text-sm max-w-xs leading-relaxed">
-              Ace Your Exams with premium study materials.
+              Ace your exams
             </p>
             <div className="flex gap-3 mt-6">
               <a
@@ -129,7 +129,7 @@ export default function FooterContent() {
         </div>
         <div className="mt-8 pt-6 border-t border-[rgba(201,198,214,0.14)] flex flex-col md:flex-row items-center justify-between gap-4">
           <p className="text-[#9995AD] text-sm text-center md:text-left">
-            &copy; {new Date().getFullYear()} SmartPrep Station. All rights reserved.
+            &copy; {new Date().getFullYear()} Smart Prep Station. All rights reserved.
           </p>
           <p className="text-[#9995AD] text-xs text-center md:text-right">Made in Pakistan</p>
         </div>

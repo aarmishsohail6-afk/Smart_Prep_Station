@@ -49,7 +49,7 @@ export default function AffiliateCommissionEmail({
       </Section>
 
       <Text style={footer}>
-        Keep sharing your links to earn more commissions. Thank you for being a SmartPrep Station affiliate!
+        Keep sharing your links to earn more commissions. Thank you for being a Smart Prep Station affiliate!
       </Text>
     </EmailLayout>
   );

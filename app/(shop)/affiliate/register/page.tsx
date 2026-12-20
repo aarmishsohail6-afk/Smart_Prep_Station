@@ -141,7 +141,7 @@ export default function AffiliateRegisterPage() {
           <h1 className="sp-h1">
             Join &amp; start <em>earning</em>.
           </h1>
-          <p className="sp-lead">Complete the form below to apply as a SmartPrep Station affiliate.</p>
+          <p className="sp-lead">Complete the form below to apply as a Smart Prep Station affiliate.</p>
         </div>
 
         {/* Steps */}
@@ -192,7 +192,7 @@ export default function AffiliateRegisterPage() {
             {currentStep === 2 && (
               <div>
                 <h2 className="af-step-title">Promotion channels</h2>
-                <p className="af-step-sub">Where do you plan to promote SmartPrep Station products?</p>
+                <p className="af-step-sub">Where do you plan to promote Smart Prep Station products?</p>
                 <div className="af-chips">
                   {PROMOTION_CHANNELS.map((channel) => {
                     const checked = formData.promotionChannels.includes(channel);

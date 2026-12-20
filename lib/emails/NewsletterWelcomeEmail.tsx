@@ -11,11 +11,11 @@ export default function NewsletterWelcomeEmail({
   unsubscribeUrl: string;
 }) {
   return (
-    <EmailLayout preview="You're subscribed to the SmartPrep Station newsletter">
+    <EmailLayout preview="You're subscribed to the Smart Prep Station newsletter">
       <Text style={heading}>You're in!</Text>
       <Text style={paragraph}>Hi {name || "there"},</Text>
       <Text style={paragraph}>
-        Thanks for subscribing to the SmartPrep Station newsletter. You'll be the
+        Thanks for subscribing to the Smart Prep Station newsletter. You'll be the
         first to hear about new AKU-EB past papers, notes and study materials
         to aid your preparation, along with exclusive offers.
       </Text>

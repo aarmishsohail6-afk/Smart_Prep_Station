@@ -4,7 +4,7 @@ import { auth } from "@/lib/auth";
 import { SITE_NAME, SITE_DESCRIPTION, SITE_URL, DEFAULT_OG_IMAGE } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: `${SITE_NAME} — Ace Your Exams`,
+  title: `${SITE_NAME} — Ace your exams`,
   description: SITE_DESCRIPTION,
   alternates: { canonical: SITE_URL },
   openGraph: {
@@ -12,7 +12,7 @@ export const metadata: Metadata = {
     locale: "en_PK",
     url: SITE_URL,
     siteName: SITE_NAME,
-    title: `${SITE_NAME} — Ace Your Exams`,
+    title: `${SITE_NAME} — Ace your exams`,
     description: SITE_DESCRIPTION,
     images: [
       {
@@ -20,14 +20,14 @@ export const metadata: Metadata = {
         secureUrl: DEFAULT_OG_IMAGE,
         width: 1200,
         height: 630,
-        alt: `${SITE_NAME} — Ace Your Exams`,
+        alt: `${SITE_NAME} — Ace your exams`,
         type: "image/png",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: `${SITE_NAME} — Ace Your Exams`,
+    title: `${SITE_NAME} — Ace your exams`,
     description: SITE_DESCRIPTION,
     images: [DEFAULT_OG_IMAGE],
   },

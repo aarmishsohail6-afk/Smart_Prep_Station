@@ -73,7 +73,7 @@ async function main() {
         regularPrice: b.price + 300, salePrice: b.price,
         categoryId: category.id, isActive: true, isFeatured: true, isBundleDeal: true,
         tags: ["study materials", "aku-eb", "bundle"],
-        metaTitle: `${b.name} | SmartPrep Station`, metaDescription: b.short,
+        metaTitle: `${b.name} | Smart Prep Station`, metaDescription: b.short,
       },
     });
 

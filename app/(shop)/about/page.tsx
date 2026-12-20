@@ -3,9 +3,9 @@ import Link from "next/link";
 import { ArrowRight, Heart, Target, Users, BookOpen } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "About Us | SmartPrep Station",
+  title: "About Us | Smart Prep Station",
   description:
-    "Learn about SmartPrep Station — our mission to empower students with AKU-EB study materials, past papers, and SLO notes.",
+    "Learn about Smart Prep Station — our mission to empower students with AKU-EB study materials, past papers, and SLO notes.",
 };
 
 const VALUES = [
@@ -41,10 +41,10 @@ export default function AboutPage() {
             className="text-3xl md:text-5xl font-bold text-[#C9C6D6] mb-5 tracking-[-0.02em]"
             style={{ textWrap: "balance" }}
           >
-            Empowering Students to Ace Their Exams
+            Ace your exams
           </h1>
           <p className="text-[#C9C6D6] text-base md:text-lg leading-relaxed" style={{ textWrap: "pretty" }}>
-            SmartPrep Station was built around a straightforward goal: giving Grade 9-12 students direct access to structured AKU-EB (Aga Khan University Examination Board) study materials — including past papers, comprehensive notes, and detailed SLO guides.
+            Smart Prep Station was built around a straightforward goal: giving Grade 9-12 students direct access to structured AKU-EB (Aga Khan University Examination Board) study materials — including past papers, comprehensive notes, and detailed SLO guides.
           </p>
         </div>
       </section>

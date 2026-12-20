@@ -11,11 +11,11 @@ export default function PasswordResetEmail({
   resetUrl: string;
 }) {
   return (
-    <EmailLayout preview="Reset your SmartPrep Station password">
+    <EmailLayout preview="Reset your Smart Prep Station password">
       <Text style={heading}>Reset Your Password</Text>
       <Text style={paragraph}>Hi {name},</Text>
       <Text style={paragraph}>
-        We received a request to reset your SmartPrep Station account password.
+        We received a request to reset your Smart Prep Station account password.
         Click the button below to set a new password.
       </Text>
       <Section style={{ textAlign: "center", margin: "24px 0" }}>

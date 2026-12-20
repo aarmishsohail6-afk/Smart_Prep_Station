@@ -30,7 +30,7 @@ export default function SettingsPage() {
   const [savedMessage, setSavedMessage] = useState("");
 
   const [general, setGeneral] = useState({
-    siteName: "SmartPrep Station",
+    siteName: "Smart Prep Station",
     logoUrl: "",
     faviconUrl: "",
     contactEmail: "smartprepstation@gmail.com",
@@ -52,14 +52,14 @@ export default function SettingsPage() {
   });
 
   const [email, setEmail] = useState({
-    emailFromName: "SmartPrep Station",
+    emailFromName: "Smart Prep Station",
     emailFromAddress: "",
     gmailUser: "",
   });
 
   const [seo, setSeo] = useState({
-    metaTitle: "SmartPrep Station - Premium Study Material",
-    metaDescription: "Discover practical, premium study material at SmartPrep Station.",
+    metaTitle: "Smart Prep Station - Ace your exams",
+    metaDescription: "Discover practical, premium study material at Smart Prep Station.",
     googleAnalyticsId: "",
   });
 

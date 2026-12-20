@@ -314,7 +314,7 @@ export default function ProductDetailPage() {
             name: product.name,
             description: product.shortDescription || product.description,
             image: product.media[0]?.url,
-            brand: { "@type": "Brand", name: product.brandName || "SmartPrep Station" },
+            brand: { "@type": "Brand", name: product.brandName || "Smart Prep Station" },
             offers: {
               "@type": "Offer",
               price: product.salePrice || product.regularPrice,
@@ -323,7 +323,7 @@ export default function ProductDetailPage() {
                 product.variants.some((v) => v.stock > 0)
                   ? "https://schema.org/InStock"
                   : "https://schema.org/OutOfStock",
-              seller: { "@type": "Organization", name: "SmartPrep Station" },
+              seller: { "@type": "Organization", name: "Smart Prep Station" },
             },
           }),
         }}
@@ -814,8 +814,8 @@ export default function ProductDetailPage() {
       <ShareModal
         isOpen={isShareModalOpen}
         onClose={() => setIsShareModalOpen(false)}
-        title={product?.name || "SmartPrep Station"}
-        text={`Check out ${product?.name} at SmartPrep Station!`}
+        title={product?.name || "Smart Prep Station"}
+        text={`Check out ${product?.name} at Smart Prep Station!`}
         url={
           typeof window !== "undefined"
             ? affiliateCode

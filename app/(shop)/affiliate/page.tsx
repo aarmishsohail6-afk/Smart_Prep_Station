@@ -16,7 +16,7 @@ const FAQ_ITEMS = [
   {
     question: "Who is eligible to join the affiliate program?",
     answer:
-      "Anyone with a SmartPrep Station account can apply. There are no minimum follower or sales requirements — students, educators, content creators, and resellers are all welcome.",
+      "Anyone with a Smart Prep Station account can apply. There are no minimum follower or sales requirements — students, educators, content creators, and resellers are all welcome.",
   },
   {
     question: "What is the 14-day cookie window?",
@@ -32,7 +32,7 @@ const BENEFITS = [
 ];
 
 const STEPS = [
-  { icon: Share2, title: "Share a product", desc: "Get your unique affiliate link for any product on SmartPrep Station and share it on social media, WhatsApp, or your blog." },
+  { icon: Share2, title: "Share a product", desc: "Get your unique affiliate link for any product on Smart Prep Station and share it on social media, WhatsApp, or your blog." },
   { icon: ShoppingBag, title: "Someone buys", desc: "When someone clicks your link and places an order within 14 days, the sale is attributed to you automatically." },
   { icon: Coins, title: "You earn 2.5%", desc: "Once the order is delivered, your commission is confirmed and added to your withdrawable balance." },
 ];
@@ -94,7 +94,7 @@ export default function AffiliateLandingPage() {
           Earn with every <em>referral</em>.
         </h1>
         <p className="sp-lead">
-          Share SmartPrep Station with your audience and earn a <strong>2.5% commission</strong> on every successful order placed through your unique link — automatically, every month.
+          Share Smart Prep Station with your audience and earn a <strong>2.5% commission</strong> on every successful order placed through your unique link — automatically, every month.
         </p>
         <div className="af-cta">
           {checking ? (
@@ -154,7 +154,7 @@ export default function AffiliateLandingPage() {
         <div className="sp-card af-cta-card">
           <p className="sp-eyebrow">Ready when you are</p>
           <h2>Ready to start <em>earning</em>?</h2>
-          <p>Join the affiliates already earning with SmartPrep Station. It takes less than two minutes to sign up.</p>
+          <p>Join the affiliates already earning with Smart Prep Station. It takes less than two minutes to sign up.</p>
           {checking ? <div className="af-skel" /> : <Link href={ctaHref} className="af-btn">{ctaLabel}</Link>}
         </div>
       </section>

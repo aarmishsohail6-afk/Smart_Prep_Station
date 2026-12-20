@@ -12,14 +12,14 @@ function getSiteUrl(): string {
   return "https://smartprepstation.com";
 }
 
-export const SITE_NAME = "SmartPrep Station";
+export const SITE_NAME = "Smart Prep Station";
 export const SITE_URL = getSiteUrl();
 export const SITE_DESCRIPTION =
-  "Premium study materials and exam preparation resources for grade 9-12 students. Ace your competitive exams with SmartPrep Station.";
+  "Premium study materials and exam preparation resources for grade 9-12 students. Ace your exams with Smart Prep Station.";
 export const DEFAULT_OG_IMAGE = `${SITE_URL}/og-image.png`;
 
 export function buildTitle(title?: string): string {
-  if (!title) return `${SITE_NAME} — Ace Your Exams`;
+  if (!title) return `${SITE_NAME} — Ace your exams`;
   return `${title} | ${SITE_NAME}`;
 }
 
@@ -50,7 +50,7 @@ export function buildProductMetadata({
   const title = buildTitle(name);
   const description = buildDescription(
     shortDescription ||
-      `Buy ${name} at SmartPrep Station. Premium quality study materials and resources.`
+      `Buy ${name} at Smart Prep Station. Premium quality study materials and resources.`
   );
   const canonical = buildCanonical(`/products/${slug}`);
 
@@ -113,7 +113,7 @@ export function buildCategoryMetadata({
   const title = buildTitle(`${name} Products`);
   const desc = buildDescription(
     description ||
-      `Shop ${name} products at SmartPrep Station. Browse our curated collection of premium study materials.`
+      `Shop ${name} products at Smart Prep Station. Browse our curated collection of premium study materials.`
   );
   const canonical = buildCanonical(`/${slug}`);
 

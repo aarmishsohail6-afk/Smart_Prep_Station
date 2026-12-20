@@ -17,8 +17,8 @@ const ITEM_BUDGET = 128; // pt available for table rows on a quarter page (befor
 const MAX_ITEMS_FULL = 20; // full-page invoices shrink slightly to fit more rows
 
 export const BRAND = {
-  name: "SmartPrep Station",
-  tagline: "Smart prep, Better results",
+  name: "Smart Prep Station",
+  tagline: "Ace your exams",
   address: "I.I Chundrigar Road, Karachi, Pakistan",
   phone: "+92 334 3520477",
   email: "smartprepstation@gmail.com",

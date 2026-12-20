@@ -19,7 +19,7 @@ export default function SeoTab() {
           {data.metaTitle || data.name || "Product Title"}
         </p>
         <p className="text-[#9c4a2f] text-sm">
-          {`${process.env.NEXT_PUBLIC_SITE_URL || "https://SmartPrep Station.com"}/products/${data.seoSlug || "product-slug"}`}
+          {`${process.env.NEXT_PUBLIC_SITE_URL || "https://smartprepstation.com"}/products/${data.seoSlug || "product-slug"}`}
         </p>
         <p className="text-[#2a2521] text-sm mt-1 line-clamp-2">
           {data.metaDescription ||

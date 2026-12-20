@@ -33,7 +33,7 @@ export default function EmailLayout({ preview, children }: EmailLayoutProps) {
         <Container style={container}>
           {/* Header */}
           <Section style={header}>
-            <Img src={`cid:${LOGO_CID}`} alt="SmartPrep Station" width="190" height="55" style={logo} />
+            <Img src={`cid:${LOGO_CID}`} alt="Smart Prep Station" width="190" height="55" style={logo} />
           </Section>
 
           {/* Content */}
@@ -49,11 +49,11 @@ export default function EmailLayout({ preview, children }: EmailLayoutProps) {
             </Text>
             <Text style={footerText}>
               <Link href="https://smartprepstation.com" style={footerLink}>
-                Visit SmartPrep Station
+                Visit Smart Prep Station
               </Link>
             </Text>
             <Text style={copyright}>
-              © {new Date().getFullYear()} SmartPrep Station. All rights reserved.
+              © {new Date().getFullYear()} Smart Prep Station. All rights reserved.
             </Text>
           </Section>
         </Container>

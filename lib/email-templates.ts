@@ -7,7 +7,7 @@ import ShippingNotificationEmail from "@/lib/emails/ShippingNotificationEmail";
 import PasswordResetEmail from "@/lib/emails/PasswordResetEmail";
 import { sendEmail } from "@/lib/email";
 
-const SITE_NAME = "SmartPrep Station";
+const SITE_NAME = "Smart Prep Station";
 const SITE_URL = process.env.NEXTAUTH_URL || "http://localhost:3000";
 const BRAND_COLOR = "#3d6a43";
 
@@ -24,7 +24,7 @@ export async function sendVerificationEmail({
 
   await sendEmail({
     to,
-    subject: `${otp} is your SmartPrep Station verification code`,
+    subject: `${otp} is your Smart Prep Station verification code`,
     html,
     template: "verify-email",
   });
@@ -42,7 +42,7 @@ export async function sendPasswordResetEmail({
 
   await sendEmail({
     to,
-    subject: "Reset your SmartPrep Station password",
+    subject: "Reset your Smart Prep Station password",
     html,
     template: "password-reset",
   });
@@ -150,7 +150,7 @@ export async function sendWelcomeEmail(to: string, name: string) {
 
   await sendEmail({
     to,
-    subject: "Welcome to SmartPrep Station!",
+    subject: "Welcome to Smart Prep Station!",
     html,
     template: "welcome",
   });
@@ -185,7 +185,7 @@ export async function sendAdminNewOrderNotification({
     <div style="background:#f3ede3;padding:32px 12px;font-family:Inter,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;">
       <div style="max-width:600px;margin:0 auto;background:#fbf8f1;border:1px solid #e4dccd;border-radius:26px;overflow:hidden;">
         <div style="padding:30px 24px 24px;text-align:center;border-bottom:1px solid #e4dccd;">
-          <img src="cid:sps-logo" alt="SmartPrep Station" width="190" style="display:block;margin:0 auto;width:190px;max-width:100%;height:auto;border:0;font-family:Newsreader,Georgia,serif;font-size:21px;line-height:55px;letter-spacing:-0.02em;color:#2a2521;text-align:center;">
+          <img src="cid:sps-logo" alt="Smart Prep Station" width="190" style="display:block;margin:0 auto;width:190px;max-width:100%;height:auto;border:0;font-family:Newsreader,Georgia,serif;font-size:21px;line-height:55px;letter-spacing:-0.02em;color:#2a2521;text-align:center;">
           <p style="margin:16px 0 0;color:#9c4a2f;font-size:11px;letter-spacing:0.2em;text-transform:uppercase;font-weight:500;">New order received</p>
         </div>
         <div style="padding:32px 28px;">
@@ -301,7 +301,7 @@ export async function sendAffiliateWithdrawalPaidEmail({
 
   await sendEmail({
     to,
-    subject: "Your withdrawal has been processed - SmartPrep Station",
+    subject: "Your withdrawal has been processed - Smart Prep Station",
     html,
     template: "affiliate-withdrawal-paid",
   });
@@ -322,7 +322,7 @@ export async function sendNewsletterWelcomeEmail({
 
   await sendEmail({
     to,
-    subject: "Welcome to the SmartPrep Station Newsletter!",
+    subject: "Welcome to the Smart Prep Station Newsletter!",
     html,
     template: "newsletter-welcome",
   });

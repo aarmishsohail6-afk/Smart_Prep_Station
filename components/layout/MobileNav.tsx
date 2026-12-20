@@ -56,8 +56,8 @@ export default function MobileNav() {
     <>
       {/* Backdrop */}
       <div
-        className={`fixed inset-x-0 bottom-0 bg-[#101329]/60 z-40 backdrop-blur-sm transition-opacity duration-300 ${
-          isMobileMenuOpen ? "opacity-100" : "opacity-0 pointer-events-none"
+        className={`fixed inset-x-0 bottom-0 bg-[#2a2521]/60 z-40 backdrop-blur-sm transition-opacity duration-300 ${
+          isMobileMenuOpen ? "opacity-100" : "opacity-0 pointer-events-none invisible"
         }`}
         onClick={toggleMobileMenu}
         style={{ top: navTop }}
@@ -65,8 +65,8 @@ export default function MobileNav() {
 
       {/* Drawer */}
       <div
-        className={`fixed left-0 bottom-0 w-80 bg-[#161A35] border-r border-[rgba(201,198,214,0.14)] z-50 flex flex-col transition-transform duration-300 ${
-          isMobileMenuOpen ? "translate-x-0" : "-translate-x-full"
+        className={`fixed left-0 bottom-0 w-80 bg-[#fbf8f1] border-r border-[rgba(42,37,33,0.13)] z-50 flex flex-col transition-transform duration-300 ${
+          isMobileMenuOpen ? "translate-x-0" : "-translate-x-full invisible"
         }`}
         style={{ top: navTop }}
       >
@@ -74,7 +74,7 @@ export default function MobileNav() {
         <div className="flex-1 overflow-y-auto p-4 space-y-6 pb-8">
           {/* Main Links */}
           <div>
-            <p className="text-[#9995AD] text-xs font-medium mb-2 px-3">
+            <p className="text-[#7b7166] text-xs font-medium mb-2 px-3">
               Shop
             </p>
             <nav className="space-y-1">
@@ -88,9 +88,9 @@ export default function MobileNav() {
                   key={href}
                   href={href}
                   onClick={toggleMobileMenu}
-                  className="flex items-center gap-3 px-3 min-h-[44px] text-[#C9C6D6] hover:text-[#C9C6D6] hover:bg-[#1D2244] rounded-lg transition-colors text-sm"
+                  className="flex items-center gap-3 px-3 min-h-[44px] text-[#2a2521] hover:text-[#2a2521] hover:bg-[#f3ede3] rounded-lg transition-colors text-sm"
                 >
-                  <Icon className="w-4 h-4 shrink-0 text-[#9995AD]" strokeWidth={1.5} />
+                  <Icon className="w-4 h-4 shrink-0 text-[#7b7166]" strokeWidth={1.5} />
                   {label}
                 </Link>
               ))}
@@ -99,7 +99,7 @@ export default function MobileNav() {
 
           {/* Categories */}
           <div>
-            <p className="text-[#9995AD] text-xs font-medium mb-2 px-3">
+            <p className="text-[#7b7166] text-xs font-medium mb-2 px-3">
               Categories
             </p>
             <nav className="space-y-1">
@@ -108,7 +108,7 @@ export default function MobileNav() {
                   key={href}
                   href={href}
                   onClick={toggleMobileMenu}
-                  className="flex items-center px-3 min-h-[44px] text-[#C9C6D6] hover:text-[#C9C6D6] hover:bg-[#1D2244] rounded-lg transition-colors text-sm"
+                  className="flex items-center px-3 min-h-[44px] text-[#2a2521] hover:text-[#2a2521] hover:bg-[#f3ede3] rounded-lg transition-colors text-sm"
                 >
                   {label}
                 </Link>
@@ -118,7 +118,7 @@ export default function MobileNav() {
 
           {/* Account */}
           <div>
-            <p className="text-[#9995AD] text-xs font-medium mb-2 px-3">
+            <p className="text-[#7b7166] text-xs font-medium mb-2 px-3">
               Account
             </p>
             <nav className="space-y-1">
@@ -127,32 +127,32 @@ export default function MobileNav() {
                   <Link
                     href="/account/profile"
                     onClick={toggleMobileMenu}
-                    className="flex items-center gap-3 px-3 min-h-[44px] text-[#C9C6D6] hover:text-[#C9C6D6] hover:bg-[#1D2244] rounded-lg transition-colors text-sm"
+                    className="flex items-center gap-3 px-3 min-h-[44px] text-[#2a2521] hover:text-[#2a2521] hover:bg-[#f3ede3] rounded-lg transition-colors text-sm"
                   >
-                    <User className="w-4 h-4 shrink-0 text-[#9995AD]" strokeWidth={1.5} />
+                    <User className="w-4 h-4 shrink-0 text-[#7b7166]" strokeWidth={1.5} />
                     Profile
                   </Link>
                   <Link
                     href="/account/orders"
                     onClick={toggleMobileMenu}
-                    className="flex items-center gap-3 px-3 min-h-[44px] text-[#C9C6D6] hover:text-[#C9C6D6] hover:bg-[#1D2244] rounded-lg transition-colors text-sm"
+                    className="flex items-center gap-3 px-3 min-h-[44px] text-[#2a2521] hover:text-[#2a2521] hover:bg-[#f3ede3] rounded-lg transition-colors text-sm"
                   >
-                    <ShoppingBag className="w-4 h-4 shrink-0 text-[#9995AD]" strokeWidth={1.5} />
+                    <ShoppingBag className="w-4 h-4 shrink-0 text-[#7b7166]" strokeWidth={1.5} />
                     My Orders
                   </Link>
                   <Link
                     href="/account/wishlist"
                     onClick={toggleMobileMenu}
-                    className="flex items-center gap-3 px-3 min-h-[44px] text-[#C9C6D6] hover:text-[#C9C6D6] hover:bg-[#1D2244] rounded-lg transition-colors text-sm"
+                    className="flex items-center gap-3 px-3 min-h-[44px] text-[#2a2521] hover:text-[#2a2521] hover:bg-[#f3ede3] rounded-lg transition-colors text-sm"
                   >
-                    <Heart className="w-4 h-4 shrink-0 text-[#9995AD]" strokeWidth={1.5} />
+                    <Heart className="w-4 h-4 shrink-0 text-[#7b7166]" strokeWidth={1.5} />
                     Wishlist
                   </Link>
                   {isAffiliate && (
                     <Link
                       href="/affiliate/dashboard"
                       onClick={toggleMobileMenu}
-                      className="flex items-center gap-3 px-3 min-h-[44px] text-[#C8FF1F] hover:bg-[#1D2244] rounded-lg transition-colors text-sm"
+                      className="flex items-center gap-3 px-3 min-h-[44px] text-[#9c4a2f] hover:bg-[#f3ede3] rounded-lg transition-colors text-sm"
                     >
                       <TrendingUp className="w-4 h-4 shrink-0" strokeWidth={1.5} />
                       Affiliate Dashboard
@@ -162,9 +162,9 @@ export default function MobileNav() {
                     <Link
                       href="/admin"
                       onClick={toggleMobileMenu}
-                      className="flex items-center gap-3 px-3 min-h-[44px] text-[#C9C6D6] hover:text-[#C9C6D6] hover:bg-[#1D2244] rounded-lg transition-colors text-sm"
+                      className="flex items-center gap-3 px-3 min-h-[44px] text-[#2a2521] hover:text-[#2a2521] hover:bg-[#f3ede3] rounded-lg transition-colors text-sm"
                     >
-                      <Settings className="w-4 h-4 shrink-0 text-[#9995AD]" strokeWidth={1.5} />
+                      <Settings className="w-4 h-4 shrink-0 text-[#7b7166]" strokeWidth={1.5} />
                       Admin Panel
                     </Link>
                   )}
@@ -173,7 +173,7 @@ export default function MobileNav() {
                       toggleMobileMenu();
                       signOut({ callbackUrl: "/" });
                     }}
-                    className="w-full flex items-center gap-3 px-3 min-h-[44px] text-red-400 hover:bg-[#1D2244] rounded-lg transition-colors text-sm"
+                    className="w-full flex items-center gap-3 px-3 min-h-[44px] text-red-400 hover:bg-[#f3ede3] rounded-lg transition-colors text-sm"
                   >
                     <LogOut className="w-4 h-4 shrink-0" strokeWidth={1.5} />
                     Sign Out
@@ -184,15 +184,15 @@ export default function MobileNav() {
                   <Link
                     href="/login"
                     onClick={toggleMobileMenu}
-                    className="flex items-center gap-3 px-3 min-h-[44px] text-[#C9C6D6] hover:text-[#C9C6D6] hover:bg-[#1D2244] rounded-lg transition-colors text-sm"
+                    className="flex items-center gap-3 px-3 min-h-[44px] text-[#2a2521] hover:text-[#2a2521] hover:bg-[#f3ede3] rounded-lg transition-colors text-sm"
                   >
-                    <User className="w-4 h-4 shrink-0 text-[#9995AD]" strokeWidth={1.5} />
+                    <User className="w-4 h-4 shrink-0 text-[#7b7166]" strokeWidth={1.5} />
                     Login
                   </Link>
                   <Link
                     href="/register"
                     onClick={toggleMobileMenu}
-                    className="flex items-center gap-3 px-3 min-h-[44px] text-[#C8FF1F] hover:bg-[#1D2244] rounded-lg transition-colors text-sm font-medium"
+                    className="flex items-center gap-3 px-3 min-h-[44px] text-[#9c4a2f] hover:bg-[#f3ede3] rounded-lg transition-colors text-sm font-medium"
                   >
                     Create Account
                   </Link>
@@ -202,16 +202,16 @@ export default function MobileNav() {
           </div>
 
           {/* Share Action */}
-          <div className="pt-2 border-t border-[rgba(201,198,214,0.14)]">
+          <div className="pt-2 border-t border-[rgba(42,37,33,0.13)]">
             <button
               type="button"
               onClick={() => {
                 toggleMobileMenu();
                 setIsShareModalOpen(true);
               }}
-              className="w-full flex items-center gap-3 px-3 min-h-[44px] text-[#C9C6D6] hover:text-[#C9C6D6] hover:bg-[#1D2244] rounded-lg transition-colors text-sm active:scale-[0.97]"
+              className="w-full flex items-center gap-3 px-3 min-h-[44px] text-[#2a2521] hover:text-[#2a2521] hover:bg-[#f3ede3] rounded-lg transition-colors text-sm active:scale-[0.97]"
             >
-              <Share2 className="w-4 h-4 shrink-0 text-[#C8FF1F]" strokeWidth={1.5} />
+              <Share2 className="w-4 h-4 shrink-0 text-[#9c4a2f]" strokeWidth={1.5} />
               <span>Share Store Link</span>
             </button>
           </div>
@@ -222,8 +222,8 @@ export default function MobileNav() {
       <ShareModal
         isOpen={isShareModalOpen}
         onClose={() => setIsShareModalOpen(false)}
-        title="SmartPrep Station — Premium Study Materials & Exam Preparation"
-        text="Check out SmartPrep Station for premium study materials, competitive exams preparation, and more!"
+        title="Smart Prep Station — Ace your exams"
+        text="Check out Smart Prep Station for premium study materials, competitive exams preparation, and more!"
         url={
           typeof window !== "undefined"
             ? affiliateCode

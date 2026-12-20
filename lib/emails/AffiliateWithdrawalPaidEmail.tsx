@@ -46,7 +46,7 @@ export default function AffiliateWithdrawalPaidEmail({
       </Section>
 
       <Text style={footer}>
-        Continue sharing your affiliate links to earn more commissions. Thank you for partnering with SmartPrep Station!
+        Continue sharing your affiliate links to earn more commissions. Thank you for partnering with Smart Prep Station!
       </Text>
     </EmailLayout>
   );

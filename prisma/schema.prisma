@@ -219,7 +219,6 @@ model ProductVariant {
   productId  String
   sku        String?         @unique
   price      Float?
-  stock      Int             @default(0)
   image      String?
   isActive   Boolean         @default(true)
   cartItems  CartItem[]
@@ -229,7 +228,6 @@ model ProductVariant {
 
   @@index([productId], type: BTree)
   @@index([productId, isActive], type: BTree)
-  @@index([stock], type: BTree)
   @@map("product_variants")
 }
 

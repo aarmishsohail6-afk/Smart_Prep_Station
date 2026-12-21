@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { paginatedResponse, errorResponse } from "@/lib/api-response";
 import { serverCache } from "@/lib/cache";
 import { CACHE_TAGS } from "@/lib/db-cache";
+import { sortProducts, type OrderableProduct } from "@/lib/productOrder";
 
 export const dynamic = "force-dynamic";
 
@@ -14,7 +15,6 @@ export async function GET(req: NextRequest) {
     const category = searchParams.get("category");
     const minprice = searchParams.get("minprice");
     const maxprice = searchParams.get("maxprice");
-    const inStock = searchParams.get("inStock");
     const sort = searchParams.get("sort") || "newest";
     const search = searchParams.get("search");
     const color = searchParams.get("color");
@@ -73,10 +73,6 @@ export async function GET(req: NextRequest) {
           ];
         }
 
-        if (inStock === "true") {
-          where.variants = { some: { stock: { gt: 0 } } };
-        }
-
         if (color) {
           where.variants = {
             some: {
@@ -97,53 +93,65 @@ export async function GET(req: NextRequest) {
           };
         }
 
-        const orderBy: any =
-          sort === "newest"
-            ? { createdAt: "desc" }
-            : sort === "price-asc"
-            ? { regularPrice: "asc" }
-            : sort === "price-desc"
-            ? { regularPrice: "desc" }
-            : sort === "name-asc"
-            ? { name: "asc" }
-            : { createdAt: "desc" };
+        const select = {
+          id: true,
+          name: true,
+          slug: true,
+          shortDescription: true,
+          regularPrice: true,
+          salePrice: true,
+          isFeatured: true,
+          isBundleDeal: true,
+          createdAt: true,
+          category: { select: { name: true, slug: true } },
+          media: {
+            where: { OR: [{ isMain: true }, { type: "MODEL_3D" as const }] },
+            orderBy: { sortOrder: "asc" as const },
+            take: 3,
+            select: { url: true, alt: true, type: true },
+          },
+          variants: {
+            select: { price: true, options: { select: { id: true } } },
+          },
+          variantGroups: { select: { id: true } },
+          _count: { select: { reviews: true, variantGroups: true, variants: true } },
+        };
 
-        const [dbProducts, dbTotal] = await Promise.all([
-          prisma.product.findMany({
+        let dbProducts: any[];
+        let dbTotal: number;
+
+        if (sort === "newest") {
+          // Default shelf order: bundles first, then Past Papers, Notes, Model Papers, SLOs,
+          // then newer products in order of creation (see lib/productOrder.ts).
+          const all = await prisma.product.findMany({
             where,
-            skip: (page - 1) * limit,
-            take: limit,
-            orderBy,
-            select: {
-              id: true,
-              name: true,
-              slug: true,
-              shortDescription: true,
-              regularPrice: true,
-              salePrice: true,
-              isFeatured: true,
-isBundleDeal: true,
-category: { select: { name: true, slug: true } },
-media: {
-  where: { OR: [{ isMain: true }, { type: "MODEL_3D" }] },
-  orderBy: { sortOrder: "asc" },
-  take: 3,
-  select: { url: true, alt: true, type: true },
-},
-              variants: {
-                select: { stock: true, price: true, options: { select: { id: true } } },
-              },
-              variantGroups: { select: { id: true } },
-              _count: { select: { reviews: true, variantGroups: true, variants: true } },
-            },
-          }),
-          prisma.product.count({ where }),
-        ]);
+            select: { id: true, name: true, slug: true, isBundleDeal: true, createdAt: true },
+          });
+          const ordered = sortProducts(all as Array<OrderableProduct & { id: string }>);
+          dbTotal = ordered.length;
+          const pageIds = ordered.slice((page - 1) * limit, page * limit).map((x) => x.id);
+          const rows = await prisma.product.findMany({ where: { id: { in: pageIds } }, select });
+          const byId = new Map(rows.map((r) => [r.id, r]));
+          dbProducts = pageIds.map((id) => byId.get(id)).filter(Boolean);
+        } else {
+          const orderBy: any =
+            sort === "price-asc"
+              ? { regularPrice: "asc" }
+              : sort === "price-desc"
+              ? { regularPrice: "desc" }
+              : sort === "name-asc"
+              ? { name: "asc" }
+              : { createdAt: "desc" };
+          [dbProducts, dbTotal] = await Promise.all([
+            prisma.product.findMany({ where, skip: (page - 1) * limit, take: limit, orderBy, select }),
+            prisma.product.count({ where }),
+          ]);
+        }
 
-        const productsWithMeta = dbProducts.map((p) => ({
+        const productsWithMeta = dbProducts.map((p: any) => ({
           ...p,
-          modelUrl: p.media.find((m) => m.type === "MODEL_3D")?.url ?? null,
-          media: p.media.filter((m) => m.isMain && m.type !== "MODEL_3D").slice(0, 1),
+          modelUrl: p.media.find((m: any) => m.type === "MODEL_3D")?.url ?? null,
+          media: p.media.filter((m: any) => m.isMain && m.type !== "MODEL_3D").slice(0, 1),
           hasVariants: Boolean(
             (p.variantGroups && p.variantGroups.length > 0) ||
             (p._count?.variantGroups && p._count.variantGroups > 0) ||

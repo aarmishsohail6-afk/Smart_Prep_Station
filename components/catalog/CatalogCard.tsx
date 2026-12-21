@@ -13,7 +13,6 @@ export interface CardProduct {
   regularPrice: number;
   salePrice?: number | null;
   media: { url: string; alt?: string | null; type?: string }[];
-  variants?: { stock: number }[];
   hasVariants?: boolean;
   isBundleDeal?: boolean;
   isFeatured?: boolean;
@@ -36,8 +35,6 @@ interface Props {
 /** Same card structure as the landing page's "Our Products": a tile (the 3D book is drawn over it) + text + buttons. */
 export default function CatalogCard({ product, index, picRef, fallback, away, onHover, onOpen, onAdd, onShare }: Props) {
   const price = product.salePrice || product.regularPrice;
-  const stock = product.variants?.reduce((n, v) => n + v.stock, 0) ?? 0;
-  const soldOut = Boolean(product.variants && product.variants.length > 0 && stock === 0);
   const img = coverOf(product);
 
   return (
@@ -61,8 +58,8 @@ export default function CatalogCard({ product, index, picRef, fallback, away, on
       </p>
       <div className="cg-act">
         <button type="button" className="cg-pill ghost" onClick={onOpen}>View Details</button>
-        <button type="button" className="cg-pill solid" onClick={onAdd} disabled={soldOut || away}>
-          {soldOut ? "Sold out" : away ? <><Check className="w-4 h-4" /> Added</> : "Add"}
+        <button type="button" className="cg-pill solid" onClick={onAdd} disabled={away}>
+          {away ? <><Check className="w-4 h-4" /> Added</> : "Add"}
         </button>
         <button type="button" className="cg-share-ic" onClick={onShare} aria-label={`Share ${product.name}`} title="Share">
           <Share2 className="w-[18px] h-[18px]" strokeWidth={1.6} />

@@ -38,14 +38,8 @@ export async function POST(
   }
 
   const updated = await prisma.$transaction(async (tx) => {
-    // Restore stock
+    // Reverse units sold
     for (const item of order.items) {
-      if (item.variantId) {
-        await tx.productVariant.update({
-          where: { id: item.variantId },
-          data: { stock: { increment: item.quantity } },
-        });
-      }
       await tx.product.update({
         where: { id: item.productId },
         data: { soldCount: { decrement: item.quantity } },

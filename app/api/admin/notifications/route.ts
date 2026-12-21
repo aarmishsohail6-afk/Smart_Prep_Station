@@ -15,10 +15,9 @@ export async function GET() {
     });
 
     // Also get live counts for real-time alerts
-    const [pendingOrders, pendingReviews, lowStockCount] = await Promise.all([
+    const [pendingOrders, pendingReviews] = await Promise.all([
       prisma.order.count({ where: { status: "PENDING" } }),
       prisma.review.count({ where: { isApproved: false, isRejected: false } }),
-      prisma.productVariant.count({ where: { stock: { lte: 5, gt: 0 } } }),
     ]);
 
     return successResponse({
@@ -27,7 +26,6 @@ export async function GET() {
       summary: {
         pendingOrders,
         pendingReviews,
-        lowStock: lowStockCount,
       },
     });
   } catch (error: any) {

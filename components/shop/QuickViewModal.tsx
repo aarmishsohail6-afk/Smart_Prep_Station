@@ -41,7 +41,6 @@ interface ProductVariant {
   id: string;
   sku: string;
   price?: number;
-  stock: number;
   image?: string;
   options: { id: string; value: string }[];
 }
@@ -140,12 +139,6 @@ export default function QuickViewModal() {
     return product?.salePrice ?? product?.regularPrice ?? 0;
   }
 
-  function getStock(): number {
-    const variant = getMatchingVariant();
-    if (variant) return variant.stock;
-    return product?.variants.reduce((sum, v) => sum + v.stock, 0) ?? 0;
-  }
-
   /**
    * Resolve the human-readable variant label from the current selectedOptions map.
    */
@@ -180,8 +173,6 @@ export default function QuickViewModal() {
     ? calculateDiscount(product.regularPrice, product.salePrice)
     : 0;
 
-  const stock = getStock();
-  const isOutOfStock = stock === 0;
   const images = product?.media.filter((m) => m.type === "IMAGE") ?? [];
 
   return (
@@ -360,8 +351,7 @@ export default function QuickViewModal() {
                           {quantity}
                         </span>
                         <button
-                          onClick={() => setQuantity((q) => Math.min(q + 1, stock || 99))}
-                          disabled={isOutOfStock}
+                          onClick={() => setQuantity((q) => q + 1)}
                           className="w-10 h-10 flex items-center justify-center text-[#2a2521] hover:text-[#2a2521] transition-colors disabled:opacity-40"
                         >
                           <Plus className="w-4 h-4" />
@@ -369,32 +359,18 @@ export default function QuickViewModal() {
                       </div>
                     </div>
 
-                    {/* Stock badge */}
-                    {stock > 0 && stock <= 10 && (
-                      <p className="text-[#2a2521] text-xs font-medium">
-                        Only {stock} left in stock!
-                      </p>
-                    )}
-
                     {/* Action buttons */}
                     <div className="flex gap-3 mt-auto pt-2">
                       <button
                         onClick={handleAddToCart}
-                        disabled={isOutOfStock}
                         className={`flex-1 flex items-center justify-center gap-2 font-bold py-3 rounded-full text-sm transition-all duration-200 ${
                           addedToCart
                             ? "bg-[#2a2521] text-[#fbf8f1] scale-95"
-                            : isOutOfStock
-                            ? "bg-[#ebe3d6] text-[#7b7166] cursor-not-allowed"
                             : "bg-[#2a2521] hover:bg-[#9c4a2f] text-[#fbf8f1] hover:shadow-none"
                         }`}
                       >
                         <ShoppingCart className="w-4 h-4" />
-                        {addedToCart
-                          ? "Added!"
-                          : isOutOfStock
-                          ? "Out of Stock"
-                          : "Add to Cart"}
+                        {addedToCart ? "Added!" : "Add to Cart"}
                       </button>
 
                     </div>

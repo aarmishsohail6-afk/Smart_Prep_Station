@@ -42,7 +42,7 @@ export async function GET(req: NextRequest) {
               take: 1,
               select: { url: true, alt: true },
             },
-            variants: { select: { stock: true } },
+            variants: { select: { id: true } },
             variantGroups: { select: { id: true } },
             _count: { select: { variantGroups: true } },
           },

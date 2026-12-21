@@ -16,7 +16,7 @@ import "./catalog.css";
 
 type Opt = { id: string; value: string; colorHex?: string | null };
 type Group = { id: string; name: string; options: Opt[] };
-type Variant = { id: string; price?: number | null; stock: number; image?: string | null; options: { id: string }[] };
+type Variant = { id: string; price?: number | null; image?: string | null; options: { id: string }[] };
 type Media = { id: string; url: string; type: "IMAGE" | "VIDEO" | "MODEL_3D"; alt?: string | null };
 interface Full {
   id: string;
@@ -271,14 +271,12 @@ export default function ProductBook({ slug, title, cover, model, origin, onClose
   };
   const optionOk = (g: Group, o: Opt) => {
     const k = keptBefore(g);
-    return variants.some((v) => v.stock > 0 && fits(v, k) && v.options.some((x) => x.id === o.id));
+    return variants.some((v) => fits(v, k) && v.options.some((x) => x.id === o.id));
   };
 
   const base = p ? p.salePrice || p.regularPrice : 0;
   const unit = variant?.price ?? base;
-  const stock = variant ? variant.stock : variants.length ? variants.reduce((n, v) => n + v.stock, 0) : undefined;
-  const soldOut = stock !== undefined && stock <= 0 && (groups.length === 0 || Boolean(variant));
-  const canAdd = Boolean(p) && !state.pending && !soldOut && (groups.length === 0 || Boolean(variant));
+  const canAdd = Boolean(p) && !state.pending && (groups.length === 0 || Boolean(variant));
 
   function add() {
     if (!p || !canAdd || added || closing.current) return;
@@ -295,7 +293,6 @@ export default function ProductBook({ slug, title, cover, model, origin, onClose
         quantity: qty,
         image: variant?.image || poster,
         variant: label || undefined,
-        stock,
       })
     );
   }
@@ -400,14 +397,13 @@ export default function ProductBook({ slug, title, cover, model, origin, onClose
                 </div>
 
                 <div className="cb-buy cb-up" style={up(0.95)}>
-                  {stock !== undefined && stock > 0 && stock <= 5 && <p className="cb-note">Only {stock} left.</p>}
                   <div className="cb-qty">
                     <button type="button" aria-label="Decrease" onClick={() => setQty((q) => Math.max(1, q - 1))}><Minus className="w-4 h-4" /></button>
                     <b>{qty}</b>
-                    <button type="button" aria-label="Increase" onClick={() => setQty((q) => Math.min(stock ?? 99, q + 1))}><Plus className="w-4 h-4" /></button>
+                    <button type="button" aria-label="Increase" onClick={() => setQty((q) => q + 1)}><Plus className="w-4 h-4" /></button>
                   </div>
                   <button type="button" className="cg-pill solid cb-add" onClick={add} disabled={!canAdd && !added}>
-                    {added ? <><Check className="w-4 h-4" /> Added to bag</> : soldOut ? "Sold out" : <><ShoppingBag className="w-4 h-4" /> Add to bag</>}
+                    {added ? <><Check className="w-4 h-4" /> Added to bag</> : <><ShoppingBag className="w-4 h-4" /> Add to bag</>}
                   </button>
                 </div>
               </>

@@ -1,0 +1,35 @@
+SmartPrep Station: remove stock + new product order
+====================================================
+
+1) Stop the dev server. Extract this zip over the project root (overwrite when asked).
+
+2) Delete the three files that no longer exist (PowerShell, project root):
+     .\delete-stock-files.ps1
+
+3) Database (drops product_variants.stock):
+     npx prisma migrate deploy
+   (or on a dev DB:  npx prisma migrate dev)
+     npx prisma generate
+
+4) Restart:  npm run dev
+
+WHAT CHANGED
+------------
+Stock removed everywhere
+- DB: ProductVariant.stock column + index removed (new migration 20261220000000_remove_variant_stock)
+- Orders: no stock check, no decrement; cancelling an order no longer restores stock
+- Admin: Inventory page + sidebar link, Low Stock dashboard widget, low-stock notification
+  (bell + variant update), stock field in product form, stock column in variants matrix,
+  stock column/filter in the products table: all removed
+- Storefront: no Out of Stock / Sold out / "Only N left" anywhere, no quantity cap
+- ?inStock= filter removed from the product APIs
+- Seeds no longer set stock; announcement bar now says "available now"
+
+Product order (all product lists: /products, category pages, home, bundle deals)
+  1. All bundle products first, then all other products
+  2. Inside each: Past Papers, then Notes, then Model Papers, then SLOs
+  3. Any other / newly added product comes after, oldest first (order of creation)
+  Product name is never used. Logic lives in lib/productOrder.ts.
+  The "newest" sort (the default) uses this order; Price and Name A-Z sorts
+  that a customer picks explicitly still behave as before.
+  "You may like" on the not-found page follows the same order.

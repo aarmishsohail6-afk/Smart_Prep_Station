@@ -36,7 +36,6 @@ export interface ProductFormData {
   brandName: string;
   categoryId: string;
   tags: string[];
-  stock: number;
   // Pricing
   regularPrice: number;
   salePrice?: number;
@@ -80,7 +79,6 @@ const defaultData: Partial<ProductFormData> = {
   mediaPreviewUrls: [],
   existingMedia: [],
   removedMediaIds: [],
-  stock: 0,
 };
 
 export const useProductFormStore = create<ProductFormStore>((set) => ({

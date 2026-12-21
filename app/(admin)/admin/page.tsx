@@ -6,7 +6,6 @@ import RevenueChart from "@/components/admin/RevenueChart";
 import OrdersByStatusChart from "@/components/admin/OrdersByStatusChart";
 import TopProductsTable from "@/components/admin/TopProductsTable";
 import RecentOrders from "@/components/admin/RecentOrders";
-import LowStockAlert from "@/components/admin/LowStockAlert";
 import { DollarSign, ShoppingCart, Users, Clock } from "lucide-react";
 import { formatPrice } from "@/lib/utils";
 
@@ -80,9 +79,6 @@ export default function AdminDashboardPage() {
         <TopProductsTable />
         <RecentOrders />
       </div>
-
-      {/* Low Stock */}
-      <LowStockAlert />
     </div>
   );
 }

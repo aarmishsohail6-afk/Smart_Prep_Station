@@ -147,7 +147,6 @@ export default function BookshopCartDrawer() {
                         <button
                           type="button"
                           aria-label="Increase quantity"
-                          disabled={it.stock != null && it.quantity >= it.stock}
                           onClick={() => updateQuantity(it.id, it.quantity + 1)}
                         >
                           +

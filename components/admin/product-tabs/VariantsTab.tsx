@@ -11,7 +11,6 @@ interface VariantRow {
   label: string;        // e.g. "Grade 9 / English / Urdu Medium"
   optionIds: string[];  // selected option IDs
   price?: number;
-  stock: number;
   sku?: string;
   isActive: boolean;
   isNew: boolean;       // true = not yet saved to DB
@@ -56,7 +55,6 @@ export default function VariantsTab() {
             label: v.options.map((o: any) => o.value).join(" / "),
             optionIds: v.options.map((o: any) => o.id),
             price: v.price,
-            stock: v.stock,
             sku: v.sku || "",
             isActive: v.isActive,
             isNew: false,
@@ -173,7 +171,6 @@ export default function VariantsTab() {
         label,
         optionIds,
         price: existing?.price ?? undefined,
-        stock: existing?.stock ?? 0,
         sku: existing?.sku ?? "",
         isActive: existing?.isActive ?? true,
         isNew: !existing,
@@ -198,7 +195,6 @@ export default function VariantsTab() {
             id: row.id,
             optionIds: row.optionIds,
             price: row.price || null,
-            stock: row.stock,
             sku: row.sku || null,
             isActive: row.isActive,
             image: row.image || null,
@@ -219,7 +215,6 @@ export default function VariantsTab() {
           label: v.options.map((o: any) => o.value).join(" / "),
           optionIds: v.options.map((o: any) => o.id),
           price: v.price,
-          stock: v.stock,
           sku: v.sku || "",
           isActive: v.isActive,
           isNew: false,
@@ -350,7 +345,7 @@ export default function VariantsTab() {
 
         {matrix.length === 0 ? (
           <div className="text-center py-8 border border-dashed border-[rgba(42,37,33,0.14)] rounded-xl">
-            <p className="text-[#2a2521] text-sm">Save your groups, then click &quot;Generate Combinations&quot; to create the price/stock matrix.</p>
+            <p className="text-[#2a2521] text-sm">Save your groups, then click &quot;Generate Combinations&quot; to create the price matrix.</p>
           </div>
         ) : (
           <div className="overflow-x-auto">
@@ -359,7 +354,6 @@ export default function VariantsTab() {
                 <tr className="border-b border-[rgba(42,37,33,0.14)]">
                   <th className="text-left py-2 px-3 text-[#2a2521] font-medium">Variant</th>
                   <th className="text-left py-2 px-3 text-[#2a2521] font-medium">Price (Rs.)</th>
-                  <th className="text-left py-2 px-3 text-[#2a2521] font-medium">Stock</th>
                   <th className="text-left py-2 px-3 text-[#2a2521] font-medium">SKU</th>
                   <th className="text-left py-2 px-3 text-[#2a2521] font-medium">Image</th>
                   <th className="text-left py-2 px-3 text-[#2a2521] font-medium">Active</th>
@@ -380,14 +374,6 @@ export default function VariantsTab() {
                         onChange={(e) => updateMatrixRow(i, { price: e.target.value ? parseFloat(e.target.value) : undefined })}
                         placeholder="Base"
                         className="w-28 bg-[#f3ede3] border border-[rgba(42,37,33,0.14)] rounded-lg px-3 py-1.5 text-[#2a2521] text-sm focus:outline-none focus:border-[#9c4a2f]"
-                      />
-                    </td>
-                    <td className="py-2 px-3">
-                      <input
-                        type="number"
-                        value={row.stock}
-                        onChange={(e) => updateMatrixRow(i, { stock: parseInt(e.target.value) || 0 })}
-                        className="w-24 bg-[#f3ede3] border border-[rgba(42,37,33,0.14)] rounded-lg px-3 py-1.5 text-[#2a2521] text-sm focus:outline-none focus:border-[#9c4a2f]"
                       />
                     </td>
                     <td className="py-2 px-3">

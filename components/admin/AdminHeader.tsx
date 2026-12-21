@@ -20,7 +20,6 @@ const LABEL_MAP: Record<string, string> = {
   admin: "Dashboard",
   products: "Products",
   categories: "Categories",
-  inventory: "Inventory",
   orders: "Orders",
   customers: "Customers",
   coupons: "Coupons",
@@ -49,7 +48,7 @@ export default function AdminHeader() {
   const [notifOpen, setNotifOpen] = useState(false);
   const [notifications, setNotifications] = useState<any[]>([]);
   const [notifCount, setNotifCount] = useState(0);
-  const [summary, setSummary] = useState({ pendingOrders: 0, pendingReviews: 0, lowStock: 0 });
+  const [summary, setSummary] = useState({ pendingOrders: 0, pendingReviews: 0 });
 
   useEffect(() => {
     setMounted(true);
@@ -162,18 +161,12 @@ export default function AdminHeader() {
                     <p className="text-[#2a2521] text-sm font-medium">Notifications</p>
                   </div>
                   {/* Summary strip */}
-                  {(summary.pendingOrders > 0 || summary.lowStock > 0) && (
+                  {summary.pendingOrders > 0 && (
                     <div className="px-4 py-2 border-b border-[rgba(42,37,33,0.14)] space-y-1">
                       {summary.pendingOrders > 0 && (
                         <Link href="/admin/orders?status=PENDING" onClick={() => setNotifOpen(false)} className="flex items-center justify-between text-xs text-[#2a2521] hover:text-[#2a2521]">
                           <span>Pending orders</span>
                           <span className="bg-[#9c4a2f]/20 text-[#9c4a2f] px-1.5 py-0.5 rounded-full font-bold">{summary.pendingOrders}</span>
-                        </Link>
-                      )}
-                      {summary.lowStock > 0 && (
-                        <Link href="/admin/inventory" onClick={() => setNotifOpen(false)} className="flex items-center justify-between text-xs text-[#2a2521] hover:text-[#2a2521]">
-                          <span>Low stock variants</span>
-                          <span className="bg-[#2a2521]/20 text-[#2a2521] px-1.5 py-0.5 rounded-full font-bold">{summary.lowStock}</span>
                         </Link>
                       )}
                     </div>

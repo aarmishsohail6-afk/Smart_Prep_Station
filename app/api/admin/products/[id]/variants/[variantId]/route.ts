@@ -9,7 +9,7 @@ import { requireAdmin } from "@/lib/auth-helpers";
  * Two modes — determined by the `type` field in the request body:
  *
  * type: "group"  → updates a VariantGroup and syncs its VariantOptions
- * type: "variant" (default) → updates a ProductVariant (price/stock/sku)
+ * type: "variant" (default) → updates a ProductVariant (price/sku)
  */
 export async function PUT(
   req: NextRequest,
@@ -78,7 +78,7 @@ export async function PUT(
   }
 
   // ── ProductVariant update (default) ────────────────────────────────────
-  const { price, stock, sku, image, isActive } = body;
+  const { price, sku, image, isActive } = body;
 
   const variant = await prisma.productVariant.findFirst({
     where: { id: params.variantId, productId: params.id },
@@ -89,23 +89,11 @@ export async function PUT(
     where: { id: params.variantId },
     data: {
       ...(price !== undefined && { price }),
-      ...(stock !== undefined && { stock }),
       ...(sku !== undefined && { sku }),
       ...(image !== undefined && { image }),
       ...(isActive !== undefined && { isActive }),
     },
   });
-
-  // Low stock notification
-  if (updated.stock <= 5 && updated.stock > 0) {
-    const { createAdminNotification } = await import("@/lib/notifications");
-    createAdminNotification({
-      type: "low_stock",
-      title: "Low Stock Alert",
-      message: `A product variant has only ${updated.stock} units remaining.`,
-      link: "/admin/inventory",
-    }).catch(() => {});
-  }
 
   return successResponse(updated);
 }

@@ -47,7 +47,6 @@ export default function Catalog({ category: pinnedCategory, basePath = "/product
   const sort = sp.get("sort") || "newest";
   const page = sp.get("page") || "1";
   const search = sp.get("search") || "";
-  const inStock = sp.get("inStock") || "";
 
   const head = pinnedCategory && title
     ? { eyebrow: "Category", lead: "The", it: title, tail: "shelf", lede: "Everything filed under this category. Open a book to see what’s inside." }
@@ -69,7 +68,6 @@ export default function Catalog({ category: pinnedCategory, basePath = "/product
     const n = new URLSearchParams({ page, limit: "12", sort });
     if (category) n.set("category", category);
     if (search) n.set("search", search);
-    if (inStock) n.set("inStock", inStock);
     if (featured) n.set("isFeatured", "true");
     if (bundle) n.set("isBundleDeal", "true");
     let live = true;
@@ -78,7 +76,7 @@ export default function Catalog({ category: pinnedCategory, basePath = "/product
       .then((d) => { if (live && d.success) { setProducts(d.data); setPg(d.pagination); } })
       .finally(() => live && setLoading(false));
     return () => { live = false; };
-  }, [page, sort, category, search, inStock, featured, bundle]);
+  }, [page, sort, category, search, featured, bundle]);
 
   useEffect(() => {
     if (!sortOpen) return;

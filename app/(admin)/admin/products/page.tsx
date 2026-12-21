@@ -12,7 +12,6 @@ import {
   Loader2,
   ChevronUp,
   ChevronDown,
-  AlertTriangle,
 } from "lucide-react";
 import { formatPrice } from "@/lib/utils";
 import { useDebounce } from "@/hooks/useDebounce";
@@ -28,7 +27,7 @@ interface Product {
   createdAt: string;
   category: { id: string; name: string } | null;
   media: { url: string }[];
-  variants: { stock: number; price: number | null }[];
+  variants: { price: number | null }[];
   _count: { reviews: number };
 }
 
@@ -49,15 +48,12 @@ export default function ProductsPage() {
   const [search, setSearch] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
-  const [stockFilter, setStockFilter] = useState("");
   const [sortField, setSortField] = useState<SortField>("createdAt");
   const [sortOrder, setSortOrder] = useState<SortOrder>("desc");
   const [page, setPage] = useState(1);
   const [selected, setSelected] = useState<string[]>([]);
   const [categories, setCategories] = useState<{ id: string; name: string }[]>([]);
   const [showFilters, setShowFilters] = useState(false);
-  const [editingStock, setEditingStock] = useState<string | null>(null);
-  const [stockValue, setStockValue] = useState("");
 
   const debouncedSearch = useDebounce(search, 400);
 
@@ -77,7 +73,6 @@ export default function ProductsPage() {
       ...(debouncedSearch && { search: debouncedSearch }),
       ...(categoryFilter && { category: categoryFilter }),
       ...(statusFilter && { status: statusFilter }),
-      ...(stockFilter && { stock: stockFilter }),
     });
 
     const res = await fetch(`/api/admin/products?${params}`);
@@ -88,25 +83,11 @@ export default function ProductsPage() {
       setPagination(data.pagination);
     }
     setIsLoading(false);
-  }, [page, debouncedSearch, categoryFilter, statusFilter, stockFilter]);
+  }, [page, debouncedSearch, categoryFilter, statusFilter]);
 
   useEffect(() => {
     fetchProducts();
   }, [fetchProducts]);
-
-  function getTotalStock(variants: { stock: number }[]) {
-    if (variants.length === 0) return 0;
-    return variants.reduce((sum, v) => sum + v.stock, 0);
-  }
-
-  function isLowStock(variants: { stock: number }[]) {
-    return variants.some((v) => v.stock > 0 && v.stock <= 5);
-  }
-
-  function isOutOfStock(variants: { stock: number }[]) {
-    if (variants.length === 0) return false;
-    return variants.every((v) => v.stock === 0);
-  }
 
   function handleSort(field: SortField) {
     if (sortField === field) {
@@ -167,16 +148,6 @@ export default function ProductsPage() {
   async function deleteProduct(id: string) {
     if (!confirm("Deactivate this product?")) return;
     await fetch(`/api/admin/products/${id}`, { method: "DELETE" });
-    fetchProducts();
-  }
-
-  async function saveStock(productId: string, variantId: string) {
-    await fetch(`/api/admin/products/${productId}/variants/${variantId}`, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ stock: parseInt(stockValue) }),
-    });
-    setEditingStock(null);
     fetchProducts();
   }
 
@@ -256,18 +227,6 @@ export default function ProductsPage() {
               <option value="">All Status</option>
               <option value="active">Active</option>
               <option value="inactive">Inactive</option>
-            </select>
-          </div>
-          <div>
-            <label className="block text-xs text-[#2a2521] mb-1">Stock</label>
-            <select
-              value={stockFilter}
-              onChange={(e) => setStockFilter(e.target.value)}
-              className="w-full bg-[#fbf8f1] border border-[rgba(42,37,33,0.14)] rounded-lg px-3 py-2 text-[#2a2521] text-sm focus:outline-none focus:border-[#9c4a2f]"
-            >
-              <option value="">All Stock</option>
-              <option value="low">Low Stock (≤5)</option>
-              <option value="out">Out of Stock</option>
             </select>
           </div>
         </div>
@@ -364,9 +323,6 @@ export default function ProductsPage() {
                     </div>
                   </th>
                   <th className="text-left px-4 py-4 text-[#2a2521] text-sm font-medium">
-                    Stock
-                  </th>
-                  <th className="text-left px-4 py-4 text-[#2a2521] text-sm font-medium">
                     Status
                   </th>
                   <th className="text-right px-4 py-4 text-[#2a2521] text-sm font-medium">
@@ -376,10 +332,6 @@ export default function ProductsPage() {
               </thead>
               <tbody className="divide-y divide-[rgba(42,37,33,0.12)]">
                 {sortedProducts.map((product) => {
-                  const totalStock = getTotalStock(product.variants);
-                  const lowStock = isLowStock(product.variants);
-                  const outOfStock = isOutOfStock(product.variants);
-
                   return (
                     <tr
                       key={product.id}
@@ -444,26 +396,6 @@ export default function ProductsPage() {
                             {formatPrice(product.regularPrice)}
                           </p>
                         )}
-                      </td>
-
-                      {/* Stock */}
-                      <td className="px-4 py-4">
-                        <div className="flex items-center gap-1.5">
-                          {outOfStock ? (
-                            <span className="text-xs bg-red-500/10 text-red-700 px-2 py-0.5 rounded-full">
-                              Out of Stock
-                            </span>
-                          ) : lowStock ? (
-                            <span className="flex items-center gap-1 text-xs bg-[#9c4a2f]/10 text-[#9c4a2f] px-2 py-0.5 rounded-full">
-                              <AlertTriangle className="w-3 h-3" />
-                              Low ({totalStock})
-                            </span>
-                          ) : (
-                            <span className="text-sm text-[#2a2521]">
-                              {totalStock}
-                            </span>
-                          )}
-                        </div>
                       </td>
 
                       {/* Status */}

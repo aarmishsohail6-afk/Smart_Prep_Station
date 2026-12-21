@@ -16,7 +16,6 @@ export async function GET(req: NextRequest) {
   const limit = parseInt(searchParams.get("limit") || "20");
   const category = searchParams.get("category");
   const status = searchParams.get("status");
-  const stock = searchParams.get("stock");
   const search = searchParams.get("search");
 
   const where: any = {};
@@ -30,11 +29,6 @@ export async function GET(req: NextRequest) {
       { sku: { contains: search, mode: "insensitive" } },
     ];
   }
-  if (stock === "out") {
-    where.variants = { every: { stock: 0 } };
-  } else if (stock === "low") {
-    where.variants = { some: { stock: { gt: 0, lte: 5 } } };
-  }
 
   const [products, total] = await Promise.all([
     prisma.product.findMany({
@@ -44,7 +38,7 @@ export async function GET(req: NextRequest) {
       include: {
         category: { select: { id: true, name: true } },
         media: { where: { isMain: true }, take: 1 },
-        variants: { select: { stock: true, price: true } },
+        variants: { select: { price: true } },
         _count: { select: { reviews: true } },
       },
       orderBy: { createdAt: "desc" },
@@ -78,7 +72,7 @@ export async function POST(req: NextRequest) {
     return errorResponse("A product with this slug already exists.", 409);
   }
 
-  const { stock, categoryId, ...productData } = result.data;
+  const { categoryId, ...productData } = result.data;
 
   const product = await prisma.product.create({
     data: {
@@ -88,17 +82,6 @@ export async function POST(req: NextRequest) {
         : undefined,
     },
   });
-
-  // Stock ke liye default variant create karo
-  if (stock !== undefined && stock >= 0) {
-    await prisma.productVariant.create({
-      data: {
-        productId: product.id,
-        stock: stock,
-        isActive: true,
-      },
-    });
-  }
 
   // Invalidate products cache
   invalidateCache([CACHE_TAGS.PRODUCTS]);

@@ -19,7 +19,6 @@ export async function GET() {
           take: 1,
           select: { url: true, alt: true },
         },
-        variants: { select: { stock: true } },
         _count: { select: { reviews: true } },
       },
     });

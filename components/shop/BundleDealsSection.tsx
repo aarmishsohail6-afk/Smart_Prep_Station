@@ -25,12 +25,6 @@ export default function BundleDealsSection() {
   if (!isLoading && products.length === 0) return null;
 
   const singleBundle = !isLoading && products.length === 1 ? products[0] : null;
-  const singleStock = singleBundle?.variants
-    ? singleBundle.variants.reduce((sum: number, v: any) => sum + v.stock, 0)
-    : 0;
-  const singleOutOfStock = Boolean(
-    singleBundle?.variants && singleBundle.variants.length > 0 && singleStock === 0
-  );
   const singleDiscount = singleBundle?.salePrice
     ? calculateDiscount(singleBundle.regularPrice, singleBundle.salePrice)
     : 0;
@@ -81,11 +75,6 @@ export default function BundleDealsSection() {
                   {singleDiscount > 0 && (
                     <span className="bg-[#9c4a2f] text-[#fbf8f1] text-xs font-semibold px-2.5 py-0.5 rounded-md tabular-nums">
                       Save {singleDiscount}%
-                    </span>
-                  )}
-                  {singleOutOfStock && (
-                    <span className="bg-[#ebe3d6] text-[#2a2521] text-xs font-medium px-2.5 py-0.5 rounded-md">
-                      Out of Stock
                     </span>
                   )}
                 </div>

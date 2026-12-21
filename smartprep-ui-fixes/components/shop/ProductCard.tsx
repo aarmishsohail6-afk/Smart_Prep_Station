@@ -9,7 +9,6 @@ import { useRouter } from "next/navigation";
 import OptimizedImage from "@/components/shared/OptimizedImage";
 
 interface ProductVariant {
-  stock: number;
   options?: { id: string }[];
 }
 
@@ -70,12 +69,6 @@ export default function ProductCard({ product }: { product: Product }) {
   const router = useRouter();
 
   const productHasVariants = detectHasVariants(product);
-  const totalStock = product.variants
-    ? product.variants.reduce((sum, v) => sum + v.stock, 0)
-    : 0;
-  const isOutOfStock = Boolean(
-    product.variants && product.variants.length > 0 && totalStock === 0
-  );
   const discount = product.salePrice
     ? calculateDiscount(product.regularPrice, product.salePrice)
     : 0;
@@ -86,7 +79,7 @@ export default function ProductCard({ product }: { product: Product }) {
   function handleAddToCart(e: React.MouseEvent) {
     e.preventDefault();
     e.stopPropagation();
-    if (isOutOfStock || productHasVariants) return;
+    if (productHasVariants) return;
     addItem({
       id: product.id,
       productId: product.id,
@@ -135,11 +128,6 @@ export default function ProductCard({ product }: { product: Product }) {
               Bestseller
             </span>
           )}
-          {isOutOfStock && (
-            <span className="bg-[#ebe3d6]/90 text-[#2a2521] border border-[rgba(42,37,33,0.13)] text-[11px] font-medium px-2 py-0.5 rounded">
-              Out of Stock
-            </span>
-          )}
         </div>
 
         {/* Quick Add button — ONLY rendered for products WITHOUT variants */}
@@ -152,11 +140,10 @@ export default function ProductCard({ product }: { product: Product }) {
             <button
               type="button"
               onClick={handleAddToCart}
-              disabled={isOutOfStock}
               className="w-full bg-[#2a2521] hover:bg-[#9c4a2f] disabled:bg-[#ebe3d6] disabled:text-[#7b7166] text-[#fbf8f1] font-semibold py-2 rounded-lg text-xs transition-colors flex items-center justify-center gap-1.5 active:scale-[0.97]"
             >
               <ShoppingCart className="w-3.5 h-3.5" strokeWidth={2} />
-              {addedToCart ? "Added" : isOutOfStock ? "Out of Stock" : "Quick Add"}
+              {addedToCart ? "Added" : "Quick Add"}
             </button>
           </div>
         )}

@@ -45,8 +45,6 @@ export const ADMIN_EMAIL = "admin@SmartPrep Station.com";
 
 export const MAX_IMAGES_PER_PRODUCT = 8;
 
-export const LOW_STOCK_THRESHOLD = 5;
-
 export const COUPON_CODE_LENGTH = 10;
 
 export const ORDER_NUMBER_PREFIX = "TRD";

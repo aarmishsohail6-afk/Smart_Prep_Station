@@ -64,8 +64,6 @@ export default function NewProductPage() {
           isActive: publish ? data.isActive : false,
           isFeatured: data.isFeatured ?? false,
           isBundleDeal: data.isBundleDeal ?? false,
-          stock: data.stock || 0, // ✅
-
         }),
       });
 

@@ -106,7 +106,7 @@ async function main() {
         const ids = [grade[g], group[gr], ...(m ? [medium[m]] : [])];
         await prisma.productVariant.create({
           data: {
-            productId: product.id, stock: 500, isActive: true,
+            productId: product.id, isActive: true,
             sku: [b.code, g, GROUP_CODE[gr], m ? MEDIUM_CODE[m] : null].filter(Boolean).join("-"),
             options: { connect: ids.map((id) => ({ id })) },
           },

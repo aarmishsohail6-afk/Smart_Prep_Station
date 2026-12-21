@@ -101,7 +101,6 @@ export default function BookCardGrid({
         quantity: 1,
         image: b.image || "/images/placeholder.png",
         variant: "Paperback (90 gsm)",
-        stock: b.stock ?? 25,
       });
       timers.current.push(
         window.setTimeout(() => {

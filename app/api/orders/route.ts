@@ -31,7 +31,7 @@ export async function POST(req: NextRequest) {
 
     const { items, contact, shipping, areaName, deliveryFee, mapLocation, paymentMethod, couponCode, notes } = result.data;
 
-    // 1. Validate stock for each item
+    // 1. Validate each item (products are unlimited, so there is no availability limit)
     const productIds = items.map((i) => i.productId);
     const products = await prisma.product.findMany({
       where: { id: { in: productIds } },
@@ -63,7 +63,6 @@ export async function POST(req: NextRequest) {
       }
 
       let price = product.salePrice ?? product.regularPrice;
-      let availableStock = Infinity;
       let variant = null;
 
       if (item.variantId) {
@@ -77,18 +76,6 @@ export async function POST(req: NextRequest) {
           continue;
         }
         price = variant.price ?? price;
-        availableStock = variant.stock;
-      } else if (product.variants.length > 0) {
-        availableStock = product.variants.reduce((sum, v) => sum + v.stock, 0);
-      }
-
-      if (availableStock < item.quantity) {
-        unavailableItems.push({
-          productId: item.productId,
-          name: product.name,
-          reason: `Only ${availableStock} left in stock`,
-        });
-        continue;
       }
 
       subtotal += price * item.quantity;
@@ -212,14 +199,8 @@ export async function POST(req: NextRequest) {
         },
       });
 
-      // Decrement stock
+      // Track units sold
       for (const item of items) {
-        if (item.variantId) {
-          await tx.productVariant.update({
-            where: { id: item.variantId },
-            data: { stock: { decrement: item.quantity } },
-          });
-        }
         await tx.product.update({
           where: { id: item.productId },
           data: { soldCount: { increment: item.quantity } },

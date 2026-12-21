@@ -15,7 +15,6 @@ export default function BasicInfoTab() {
   const { data, setData } = useProductFormStore();
   const [categories, setCategories] = useState<Category[]>([]);
   const [tagInput, setTagInput] = useState("");
-  const hasVariants = (data.variantGroups?.length || 0) > 0;
 
   useEffect(() => {
     fetch("/api/admin/categories")
@@ -132,27 +131,6 @@ export default function BasicInfoTab() {
           ))}
         </select>
       </div>
-
-        {/* Stock */}
-        <div>
-          <label className="block text-sm font-medium text-[#2a2521] mb-1">
-            Stock Quantity <span className="text-red-700">*</span>
-          </label>
-          <input
-            type="number"
-            value={data.stock ?? 0}
-            onChange={(e) => setData({ stock: parseInt(e.target.value) || 0 })}
-            placeholder="e.g. 100"
-            min={0}
-            disabled={hasVariants}
-            className={`w-full bg-[#fbf8f1] border border-[rgba(42,37,33,0.14)] rounded-lg px-4 py-3 text-[#2a2521] placeholder-[#7b7166]/50 focus:outline-none focus:border-[#9c4a2f] transition-colors ${hasVariants ? 'opacity-50 cursor-not-allowed' : ''}`}
-          />
-          {hasVariants ? (
-            <p className="text-[#9c4a2f] text-xs mt-1">Manage stock in the Variants tab</p>
-          ) : (
-            <p className="text-[#2a2521] text-xs mt-1">Set to 0 if out of stock</p>
-          )}
-        </div>
 
       {/* Tags */}
       <div>

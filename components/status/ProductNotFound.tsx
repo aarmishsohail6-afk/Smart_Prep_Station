@@ -7,7 +7,7 @@ import type { CardProduct } from "@/components/catalog/CatalogCard";
 import "./status.css";
 
 /** "You may like" always shows these four, in this order. */
-const SUGGESTED_SLUGS = ["model-papers-bundle", "slos-bundle", "expert-notes-bundle", "past-papers-bundle"];
+const SUGGESTED_SLUGS = ["past-papers-bundle", "expert-notes-bundle", "model-papers-bundle", "slos-bundle"];
 
 const select = {
   id: true,
@@ -24,7 +24,7 @@ const select = {
     take: 3,
     select: { url: true, alt: true, type: true },
   },
-  variants: { select: { stock: true, options: { select: { id: true } } } },
+  variants: { select: { options: { select: { id: true } } } },
   variantGroups: { select: { id: true } },
 };
 
@@ -39,7 +39,6 @@ function toCard(p: any): CardProduct {
     isBundleDeal: p.isBundleDeal,
     isFeatured: p.isFeatured,
     media: p.media,
-    variants: p.variants.map((v: any) => ({ stock: v.stock })),
     // same rule the Products page uses to decide whether a book needs a choice before it can be added
     hasVariants: Boolean(
       p.variantGroups.length > 0 ||

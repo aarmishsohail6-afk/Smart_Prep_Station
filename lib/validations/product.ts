@@ -18,7 +18,6 @@ export const productSchema = z.object({
   metaTitle: z.string().optional(),
   metaDescription: z.string().optional(),
   seoSlug: z.string().optional(),
-  stock: z.number().int().min(0).default(0),
 });
 
 export const categorySchema = z.object({

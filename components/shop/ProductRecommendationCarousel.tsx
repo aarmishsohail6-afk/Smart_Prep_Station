@@ -12,7 +12,6 @@ interface Product {
   salePrice?: number | null;
   soldCount?: number;
   media: { url: string; alt?: string }[];
-  variants: { stock: number }[];
   _count?: { reviews: number };
 }
 

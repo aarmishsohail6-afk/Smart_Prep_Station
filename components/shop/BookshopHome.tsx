@@ -18,7 +18,6 @@ interface ApiProduct {
   price: number;
   compareAtPrice?: number | null;
   images: string[];
-  stock: number;
   description?: string | null;
   isFeatured?: boolean;
   isBestSeller?: boolean;
@@ -232,7 +231,6 @@ function mapProductToBook(product: ApiProduct, idx: number): BookshopItem {
     spineColor: SPINE_PALETTE[idx % SPINE_PALETTE.length],
     image: product.images?.[0],
     pages: 240 + (idx % 5) * 24,
-    stock: product.stock,
     excerpt:
       product.description?.slice(0, 175) ||
       "Carefully typeset study guide with examiner-checked answers, clear margins, and durable thread-sewn binding.",

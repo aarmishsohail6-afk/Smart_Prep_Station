@@ -45,7 +45,7 @@ export async function PUT(
 
   const before = await prisma.product.findUnique({ where: { id: params.id } });
 
-  const { stock, categoryId, ...productData } = result.data;
+  const { categoryId, ...productData } = result.data;
   const updateData: any = { ...productData };
   if (categoryId !== undefined) {
     if (categoryId) {
@@ -59,24 +59,6 @@ export async function PUT(
     where: { id: params.id },
     data: updateData,
   });
-
-  if (stock !== undefined) {
-    const hasGroups = await prisma.variantGroup.count({ where: { productId: params.id } });
-    if (hasGroups === 0) {
-      // ONLY update main stock if this is a simple product with no variant groups
-      const variantCount = await prisma.productVariant.count({ where: { productId: params.id } });
-      if (variantCount > 0) {
-        await prisma.productVariant.updateMany({
-          where: { productId: params.id },
-          data: { stock },
-        });
-      } else {
-        await prisma.productVariant.create({
-          data: { productId: params.id, stock, isActive: true },
-        });
-      }
-    }
-  }
 
     await logAdminAction({
       adminId: session!.user.id,

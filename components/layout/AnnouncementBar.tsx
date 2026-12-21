@@ -5,7 +5,7 @@ import { Truck, Tag, BookOpen } from "lucide-react";
 const ANNOUNCEMENTS = [
   { icon: Truck, text: "Free delivery on orders above PKR 5,000" },
   { icon: Tag, text: "New customers get 10% off — use code SMART10" },
-  { icon: BookOpen, text: "Latest AKU-EB past papers in stock now" },
+  { icon: BookOpen, text: "Latest AKU-EB past papers available now" },
 ];
 
 export default function AnnouncementBar() {

@@ -20,7 +20,6 @@ export interface BookshopItem {
   pages?: number;
   excerpt: string;
   toc: string[];
-  stock?: number;
 }
 
 interface OpenBookModalProps {
@@ -207,7 +206,6 @@ export default function OpenBookModal({ book, origin, onClose }: OpenBookModalPr
         quantity: 1,
         image: book.image || "/images/placeholder.png",
         variant: activeFormat.label,
-        stock: book.stock ?? 25,
       })
     );
   };

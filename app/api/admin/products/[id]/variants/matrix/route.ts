@@ -12,7 +12,7 @@ export async function PUT(
   if (error) return error;
 
   const { variants } = await req.json();
-  // variants: Array<{ id?: string, optionIds: string[], price?: number, stock: number, sku?: string, isActive?: boolean }>
+  // variants: Array<{ id?: string, optionIds: string[], price?: number, sku?: string, isActive?: boolean }>
 
   if (!Array.isArray(variants)) {
     return errorResponse("variants must be an array", 400);
@@ -29,7 +29,6 @@ export async function PUT(
           where: { id: v.id },
           data: {
             price: v.price ?? null,
-            stock: v.stock ?? 0,
             sku: v.sku || null,
             image: v.image || null,
             isActive: v.isActive ?? true,
@@ -46,7 +45,6 @@ export async function PUT(
           data: {
             productId,
             price: v.price ?? null,
-            stock: v.stock ?? 0,
             sku: v.sku || null,
             image: v.image || null,
             isActive: v.isActive ?? true,

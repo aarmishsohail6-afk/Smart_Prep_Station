@@ -16,7 +16,6 @@ export interface CartItem {
    * from the server on syncToDb.
    */
   variant?: string;
-  stock?: number;
 }
 
 interface CartStore {

@@ -80,7 +80,6 @@ export default function EditProductClient({ productId }: { productId: string }) 
         brandName: p.brandName || "",
         categoryId: p.categoryId || "",
         tags,
-        stock: p.variants?.[0]?.stock ?? 0,
         regularPrice: p.regularPrice,
         salePrice: p.salePrice ?? undefined,
         costPrice: p.costPrice ?? undefined,
@@ -149,7 +148,6 @@ export default function EditProductClient({ productId }: { productId: string }) 
           isActive: data.isActive ?? true,
           isFeatured: data.isFeatured ?? false,
           isBundleDeal: data.isBundleDeal ?? false,
-          stock: data.stock ?? 0,
         }),
       });
 

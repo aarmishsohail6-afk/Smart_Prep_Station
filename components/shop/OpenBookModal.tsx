@@ -17,6 +17,8 @@ export interface BookshopItem {
   price: number;
   spineColor: string;
   image?: string;
+  /** the book's own 3D model (cover art baked in); drawn instead of the standard book */
+  model?: string;
   pages?: number;
   excerpt: string;
   toc: string[];

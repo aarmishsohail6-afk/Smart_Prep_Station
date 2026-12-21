@@ -44,6 +44,8 @@ interface Props {
   model?: string;
   /** the on-screen 3D book this one flew out of (it stays hidden while the reader is up) */
   origin?: BookOrigin | null;
+  /** variant choices made before the book opens, e.g. { Subject: "Physics" } (group name -> option value) */
+  preselect?: Record<string, string>;
   onClose: () => void;
 }
 
@@ -59,7 +61,7 @@ function useDesktop() {
   return d;
 }
 
-export default function ProductBook({ slug, title, cover, model, origin, onClose }: Props) {
+export default function ProductBook({ slug, title, cover, model, origin, preselect, onClose }: Props) {
   const [p, setP] = useState<Full | null>(null);
   const [failed, setFailed] = useState(false);
   const [on, setOn] = useState(false); // backdrop + book mounted in view
@@ -121,6 +123,20 @@ export default function ProductBook({ slug, title, cover, model, origin, onClose
       .catch(() => live && setFailed(true));
     return () => { live = false; };
   }, [slug]);
+
+  // Opened from a subject shelf: that subject is already chosen, every other variant is left to the customer.
+  const preselectKey = preselect ? JSON.stringify(preselect) : "";
+  useEffect(() => {
+    if (!p || !preselect) return;
+    const next: Record<string, string> = {};
+    for (const g of p.variantGroups) {
+      const want = preselect[g.name];
+      const opt = want ? g.options.find((o) => o.value.toLowerCase() === want.toLowerCase()) : undefined;
+      if (opt) next[g.id] = opt.id;
+    }
+    if (Object.keys(next).length) setSel((s) => ({ ...s, ...next }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [p, preselectKey]);
 
   // transform that puts the (closed, centred) book exactly over the tile's 3D book
   const flipTo = useCallback((): string | null => {

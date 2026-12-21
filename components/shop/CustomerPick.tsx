@@ -3,23 +3,15 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import BookStage from "@/components/shop/BookStage";
-import type { BookOrigin, BookshopItem } from "@/components/shop/OpenBookModal";
 import type { SceneController } from "@/components/shop/bookScene";
+import { shelfCover, shelfModel, type ProductOpenSpec } from "@/components/shop/shelfBooks";
 
-// Placeholder testimonial — replace with a real customer review.
-const PICK: BookshopItem = {
-  id: "pick-physics-notes",
-  title: "Physics Notes",
-  subtitle: "Grade IX–X · AKU-EB",
-  board: "AKU-EB · Grade IX–X",
-  price: 650,
-  spineColor: "#4A3D33",
-  image: "/images/covers/physics.jpg",
-  pages: 190,
-  excerpt: "The best revision starts with knowing exactly what the paper will ask.",
-  toc: ["Mechanics and forces", "Electricity and magnetism", "Waves, light and atomic physics", "Quick revision pages"],
-};
-const ITEMS = [{ cover: PICK.image }];
+// The student's pick is the Physics notes book: the real per-subject Notes product, with Physics already chosen.
+// (The quote itself is still a placeholder: replace it with a real customer review.)
+const PICK_SLUG = "expert-notes-subject";
+const PICK_MODEL = shelfModel("expert-notes", "physics");
+const PICK_COVER = shelfCover("expert-notes", "physics");
+const ITEMS = [{ cover: PICK_COVER, model: PICK_MODEL }];
 
 const QUOTE =
   "I stopped panicking before Physics papers. The notes explained each topic exactly the way the paper asked, and the past papers showed me my mistakes. I went from a B to an A in one term.";
@@ -36,7 +28,7 @@ const smooth = (a: number, b: number, v: number) => {
  * turns to show its front cover while the text fades up. When the turn is complete the
  * stage releases and the page carries on scrolling.
  */
-export default function CustomerPick({ onOpenBook }: { onOpenBook: (b: BookshopItem, origin?: BookOrigin) => void }) {
+export default function CustomerPick({ onOpenProduct }: { onOpenProduct: (spec: ProductOpenSpec) => void }) {
   const wrapRef = useRef<HTMLElement>(null);
   const wordRefs = useRef<(HTMLSpanElement | null)[]>([]);
   const ctrl = useRef<SceneController | null>(null);
@@ -104,7 +96,16 @@ export default function CustomerPick({ onOpenBook }: { onOpenBook: (b: BookshopI
             <button
               type="button"
               className={`btn-paper bs-cta${cta ? " on" : ""}`}
-              onClick={() => onOpenBook(PICK, ctrl.current?.originFor(0))}
+              onClick={() =>
+                onOpenProduct({
+                  slug: PICK_SLUG,
+                  title: "Physics Notes",
+                  cover: PICK_COVER,
+                  model: PICK_MODEL,
+                  origin: ctrl.current?.originFor(0),
+                  preselect: { Subject: "Physics" },
+                })
+              }
             >
               View Details
             </button>

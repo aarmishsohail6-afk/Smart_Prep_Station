@@ -1,42 +1,49 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import FadeIn from "@/components/shop/FadeIn";
 import BookStage from "@/components/shop/BookStage";
-import type { BookOrigin, BookshopItem } from "@/components/shop/OpenBookModal";
+import { preloadProduct } from "@/lib/preloadProduct";
+import {
+  SHELF_KINDS,
+  SHELF_SUBJECTS,
+  shelfCover,
+  shelfModel,
+  type ProductOpenSpec,
+} from "@/components/shop/shelfBooks";
+import type { BookOrigin } from "@/components/shop/bookScene";
 
-const COVERS = ["/images/covers/physics.jpg", "/images/covers/english.jpg", "/images/covers/urdu.jpg"];
-const SUBJECTS = ["Physics", "Chemistry", "Biology", "Computer Science", "Pak Studies"];
+/**
+ * Shelf by shelf: one shelf per study-material type, one 3D book per subject.
+ * A book opens the real per-subject product (same page, same price, same variants as /products),
+ * with that subject already chosen.
+ */
+export default function BookShelves({ onOpenProduct }: { onOpenProduct: (spec: ProductOpenSpec) => void }) {
+  // live prices of the three per-subject products (also warms the cache the book opens from)
+  const [prices, setPrices] = useState<Record<string, number>>({});
+  useEffect(() => {
+    let live = true;
+    SHELF_KINDS.forEach((k) =>
+      preloadProduct(k.slug).then((p) => {
+        if (!live || !p) return;
+        const price = Number(p.data?.salePrice ?? p.data?.regularPrice);
+        if (price) setPrices((m) => ({ ...m, [k.slug]: price }));
+      })
+    );
+    return () => { live = false; };
+  }, []);
 
-// NOTE: prices below are placeholders — replace with real catalogue prices / product slugs.
-const SHELVES = [
-  { id: "papers", eyebrow: "Shelf one", lead: "Past", tail: "Papers", blurb: "Every past question, sorted by year and subject.", kind: "Past Papers", price: 650, offset: 0 },
-  { id: "notes", eyebrow: "Shelf two", lead: "", tail: "Notes", blurb: "Clean chapter-wise notes, written for how the board asks.", kind: "Notes", price: 650, offset: 1 },
-  { id: "slos", eyebrow: "Shelf three", lead: "", tail: "SLOs", blurb: "Every student learning outcome, explained and checked off.", kind: "SLOs", price: 650, offset: 2 },
-];
-
-function toItem(kind: string, subject: string, i: number, cover: string, price: number): BookshopItem {
-  return {
-    id: `shelf-${kind}-${subject}`.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
-    title: `${subject} — ${kind}`,
-    subtitle: kind,
-    board: "AKU-EB · Grade IX–XII",
-    price,
-    spineColor: ["#4A3D33", "#3F4B57", "#5F6B56", "#7C5D43", "#9C4A2F"][i % 5],
-    image: cover,
-    pages: 190,
-    excerpt: `${kind} for ${subject}, printed and bound for the AKU-EB board.`,
-    toc: ["Chapter-wise sections", "Year-wise sets", "Exam-style practice", "Quick revision pages"],
-  };
-}
-
-export default function BookShelves({ onOpenBook }: { onOpenBook: (b: BookshopItem, origin?: BookOrigin) => void }) {
   const rows = useMemo(
     () =>
-      SHELVES.map((s) => {
-        const books = SUBJECTS.map((sub, i) => toItem(s.kind, sub, i, COVERS[(i + s.offset) % 3], s.price));
-        return { ...s, books, items: books.map((b) => ({ cover: b.image })) };
+      SHELF_KINDS.map((k) => {
+        const books = SHELF_SUBJECTS.map((s) => ({
+          subject: s,
+          title: `${s.label} — ${k.name}`,
+          model: shelfModel(k.file, s.key),
+          cover: shelfCover(k.file, s.key),
+        }));
+        return { ...k, books, items: books.map((b) => ({ cover: b.cover, model: b.model })) };
       }),
     []
   );
@@ -62,8 +69,22 @@ export default function BookShelves({ onOpenBook }: { onOpenBook: (b: BookshopIt
               mode="shelf"
               items={r.items}
               labels={r.books.map((b) => b.title)}
-              tips={r.books.map((b) => ({ eyebrow: b.board, title: b.title, meta: `Rs ${b.price.toLocaleString()}` }))}
-              onPick={(i, origin) => onOpenBook(r.books[i], origin)}
+              tips={r.books.map((b) => ({
+                eyebrow: "AKU-EB · Grade IX–XII",
+                title: b.title,
+                meta: prices[r.slug] ? `Rs ${prices[r.slug].toLocaleString()}` : "",
+              }))}
+              onPick={(i: number, origin: BookOrigin) => {
+                const b = r.books[i];
+                onOpenProduct({
+                  slug: r.slug,
+                  title: b.title,
+                  cover: b.cover,
+                  model: b.model,
+                  origin,
+                  preselect: { Subject: b.subject.variant },
+                });
+              }}
             />
           </div>
         ))}

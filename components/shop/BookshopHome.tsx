@@ -1,7 +1,13 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import ProductBook from "@/components/catalog/ProductBook";
+import { coverOf, modelOf } from "@/components/catalog/modelViewer";
+import { preloadProduct } from "@/lib/preloadProduct";
+import { warmImage, type ProductOpenSpec } from "@/components/shop/shelfBooks";
+import "@/components/catalog/catalog.css";
 import BookCardGrid from "@/components/shop/BookCardGrid";
 import { coverFor } from "@/components/shop/shelfCovers";
 import BookArcHero from "@/components/shop/BookArcHero";
@@ -243,8 +249,59 @@ function mapProductToBook(product: ApiProduct, idx: number): BookshopItem {
   };
 }
 
+interface ApiBundle {
+  id: string;
+  name: string;
+  slug: string;
+  shortDescription?: string | null;
+  regularPrice: number;
+  salePrice?: number | null;
+  modelUrl?: string | null;
+  media?: { url: string; type?: string }[];
+}
+
+/** A bundle product from /api/products?isBundleDeal=true as a hero book: its own 3D model, opens its own product page. */
+function bundleToHeroBook(p: ApiBundle, idx: number): BookshopItem {
+  const slug: string = p.slug;
+  const media = Array.isArray(p.media) ? p.media : [];
+  const price = Number(p.salePrice ?? p.regularPrice) || 0;
+  return {
+    id: p.id,
+    slug,
+    title: p.name,
+    subtitle: p.shortDescription || "Study bundle",
+    board: "AKU-EB · Grade IX–XII",
+    price,
+    spineColor: SPINE_PALETTE[idx % SPINE_PALETTE.length],
+    image: coverOf({ slug, media }),
+    model: p.modelUrl || modelOf({ slug, media }),
+    pages: 190,
+    excerpt: p.shortDescription || "",
+    toc: [],
+  };
+}
+
 export default function BookshopHome() {
+  const router = useRouter();
   const [products, setProducts] = useState<ApiProduct[]>([]);
+  // Hero books = the live bundle products (they change when bundles are added, removed or re-ordered).
+  const [heroBooks, setHeroBooks] = useState<BookshopItem[]>([]);
+  // The catalogue's own product book (same opening/closing animation and product page as /products).
+  const [productReader, setProductReader] = useState<ProductOpenSpec | null>(null);
+  const openProduct = useCallback(
+    (spec: ProductOpenSpec) => {
+      if (productReader) return;
+      // load the product and its cover first, so the book never opens with an empty cover
+      Promise.all([preloadProduct(spec.slug), warmImage(spec.cover)]).then(([pre]) => {
+        if (!pre) {
+          router.push(`/products?open=${encodeURIComponent(spec.slug)}`);
+          return;
+        }
+        setProductReader(spec);
+      });
+    },
+    [productReader, router]
+  );
   const [, setCategories] = useState<ApiCategory[]>([]);
   const [reader, setReader] = useState<{ book: BookshopItem; origin: BookOrigin | null } | null>(null);
   const openReader = (book: BookshopItem, origin?: BookOrigin) => setReader({ book, origin: origin ?? null });
@@ -279,8 +336,19 @@ export default function BookshopHome() {
     };
   }, []);
 
-  // The three covers on the arc (artwork lives in /public/images/covers)
-  const heroBooks = HERO_BOOKS;
+  useEffect(() => {
+    let live = true;
+    fetch("/api/products?isBundleDeal=true&limit=12")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (!live) return;
+        const list: ApiBundle[] = d?.success && Array.isArray(d.data) ? d.data : [];
+        // no bundles (or the request failed): keep the old three-cover arc so the hero is never empty
+        setHeroBooks(list.length ? list.map(bundleToHeroBook) : HERO_BOOKS);
+      })
+      .catch(() => live && setHeroBooks(HERO_BOOKS));
+    return () => { live = false; };
+  }, []);
 
   const shelfProducts = useMemo(() => {
     const list = products.length > 0 ? products.slice(0, 8).map(mapProductToBook) : CURATED_FALLBACK_BOOKS.slice(0, 8);
@@ -316,16 +384,23 @@ export default function BookshopHome() {
   return (
     <>
       {/* 1. Interactive 3D Book Arc Hero */}
-      <BookArcHero books={heroBooks} onOpenBook={openReader} />
+      <BookArcHero
+        books={heroBooks}
+        onOpenBook={(book, origin) =>
+          book.slug
+            ? openProduct({ slug: book.slug, title: book.title, cover: book.image, model: book.model, origin })
+            : openReader(book, origin)
+        }
+      />
 
       {/* Oak shelf ledge */}
       <div className="oak-ledge" aria-hidden="true" />
 
       {/* 2. Shelf by shelf: Past Papers, Notes, SLOs (3D books) */}
-      <BookShelves onOpenBook={openReader} />
+      <BookShelves onOpenProduct={openProduct} />
 
       {/* 2b. Customer review pick */}
-      <CustomerPick onOpenBook={openReader} />
+      <CustomerPick onOpenProduct={openProduct} />
 
       {/* 3. Selected Editions Grid */}
       <section
@@ -419,6 +494,24 @@ export default function BookshopHome() {
 
       {/* Open Book Reader Modal */}
       <OpenBookModal book={reader?.book ?? null} origin={reader?.origin} onClose={() => setReader(null)} />
+
+      {/* The catalogue's product book. Zero-size wrapper: it only supplies the catalogue's CSS variables. */}
+      {productReader && (
+        <div className="cg-root" style={{ minHeight: 0, height: 0, overflow: "visible", background: "none" }}>
+          <div className="bk" style={{ padding: 0, margin: 0, maxWidth: "none" }}>
+            <ProductBook
+              key={productReader.slug + (productReader.preselect ? JSON.stringify(productReader.preselect) : "")}
+              slug={productReader.slug}
+              title={productReader.title}
+              cover={productReader.cover}
+              model={productReader.model}
+              origin={productReader.origin}
+              preselect={productReader.preselect}
+              onClose={() => setProductReader(null)}
+            />
+          </div>
+        </div>
+      )}
     </>
   );
 }

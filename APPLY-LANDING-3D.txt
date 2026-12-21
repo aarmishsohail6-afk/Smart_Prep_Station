@@ -1,0 +1,14 @@
+SmartPrep Station: landing page 3D models
+=========================================
+1) Stop the dev server, extract this zip over the project root (overwrite).
+2) npm run dev   (no database change, no new packages)
+
+- Hero arc: the live bundle products, each with its own 3D model (changes when bundles change)
+- Shelves: 5 subject models on each of Past Papers / Notes / SLOs; click opens the real
+  per-subject product (same book animation, page, price, variants as /products) with the
+  subject already chosen
+- Testimonial: Physics Notes model, opens Expert Notes (Subject) with Physics chosen
+- Models live in public/models/shelf/<type>-<subject>.glb (+ .jpg cover extracted from each)
+
+NOTE: expert-notes-pak-studies.glb is identical to past-papers-pak-studies.glb (cover says
+"Past Papers"). Replace public/models/shelf/expert-notes-pak-studies.glb and .jpg with the right one.

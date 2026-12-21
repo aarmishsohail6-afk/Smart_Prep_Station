@@ -50,6 +50,17 @@ export default function BookArcHero({ books, onOpenBook }: BookArcHeroProps) {
     setActiveIndex(idx);
   }, []);
 
+  // The books arrive from the API after the first paint: start on the middle one whenever the set changes.
+  const setKey = books.map((b) => b.id).join("|");
+  useEffect(() => {
+    if (!books.length) return;
+    const mid = Math.floor((books.length - 1) / 2);
+    targetFloat.current = mid;
+    targetIndexRef.current = mid;
+    setActiveIndex(mid);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [setKey]);
+
   // Background photo drifts slightly in the same direction as the cursor
   useEffect(() => {
     const section = sectionRef.current;
@@ -206,28 +217,43 @@ export default function BookArcHero({ books, onOpenBook }: BookArcHeroProps) {
           return g;
         });
 
-        let hgt = 1;
-        const gltf = await loadBookGltf(new GLTFLoader());
+        // The standard book wears a cover texture; a book with its own .glb (cover art baked in) keeps its real shape.
+        type Prep = { scene: import("three").Object3D; ctr: import("three").Vector3; h: number; t: number; own: boolean };
+        const prep = (sc: import("three").Object3D, own: boolean): Prep => {
+          const bx = new THREE.Box3().setFromObject(sc);
+          const sz = bx.getSize(new THREE.Vector3());
+          const h = sz.y || 1;
+          return { scene: sc, ctr: bx.getCenter(new THREE.Vector3()), h, t: sz.z || h * 0.05, own };
+        };
+        const baseP = prep((await loadBookGltf(new GLTFLoader())).scene, false);
+        const customLoader = new GLTFLoader();
+        const customP = new Map<string, Promise<Prep>>();
+        const modelFor = (url?: string): Promise<Prep> => {
+          if (!url) return Promise.resolve(baseP);
+          let pr = customP.get(url);
+          if (!pr) {
+            pr = customLoader.loadAsync(url).then((g) => prep(g.scene, true)).catch(() => baseP);
+            customP.set(url, pr);
+          }
+          return pr;
+        };
+        const preps = await Promise.all(books.map((b) => modelFor(b.model)));
         if (disposed) {
           renderer.dispose();
           return;
         }
-        const model = gltf.scene;
-        const box = new THREE.Box3().setFromObject(model);
-        const ctr = box.getCenter(new THREE.Vector3());
-        const bsize = box.getSize(new THREE.Vector3());
-        hgt = bsize.y || 1;
-        const zScale = (MT * hgt) / (bsize.z || hgt * 0.05); // stretch the raw model to 12% thickness
+        const hs = preps.map((P) => P.h);
 
         const texLoader = new THREE.TextureLoader();
         books.forEach((b, i) => {
-          const m = model.clone(true);
-          m.position.sub(ctr);
+          const P = preps[i];
+          const m = P.scene.clone(true);
+          m.position.sub(P.ctr);
           const inner = new THREE.Group();
-          inner.scale.z = zScale;
+          if (!P.own) inner.scale.z = (MT * P.h) / P.t; // stretch the raw model to 12% thickness
           inner.add(m);
           groups[i].add(inner);
-          m.traverse((o) => {
+          if (!P.own) m.traverse((o) => {
             const mesh = o as import("three").Mesh;
             if (!mesh.isMesh || Array.isArray(mesh.material)) return;
             if (mesh.material.name === "Cover_Print" && b.image) {
@@ -408,7 +434,7 @@ export default function BookArcHero({ books, onOpenBook }: BookArcHeroProps) {
             const g = groups[i];
             g.position.set(px, Hh * 0.42 - (Hh / 2 + py), pz);
             g.rotation.y = (rot * Math.PI) / 180;
-            g.scale.setScalar((BH * info[i].s) / hgt);
+            g.scale.setScalar((BH * info[i].s) / hs[i]);
             g.visible = !hidden[i];
           });
           const ni = clamp(Math.round(f), 0, N - 1);

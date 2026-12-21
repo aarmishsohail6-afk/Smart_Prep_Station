@@ -24,7 +24,7 @@ interface BookStageProps {
   className?: string;
 }
 
-/** A canvas that draws /models/book.glb copies; keyboard users get hidden buttons. */
+/** A canvas that draws book models (the standard book.glb wearing a cover, or each item's own .glb); keyboard users get hidden buttons. */
 export default function BookStage({ items, mode, labels, tips, onPick, getProgress, controllerRef, className }: BookStageProps) {
   const stageRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -63,7 +63,7 @@ export default function BookStage({ items, mode, labels, tips, onPick, getProgre
       if (controllerRef) controllerRef.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mode, items.map((i) => i.cover).join("|")]);
+  }, [mode, items.map((i) => `${i.cover}~${i.model ?? ""}`).join("|")]);
 
   const t = tip && tips ? tips[tip.index] : null;
 

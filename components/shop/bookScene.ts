@@ -13,6 +13,8 @@ import { loadBookGltf } from "@/lib/bookModel";
 
 export interface SceneItem {
   cover?: string;
+  /** the book's own .glb (cover art baked in). Without it the standard book.glb wears `cover`. */
+  model?: string;
 }
 
 /** Where a 3D book is on screen, and a way to hide the real one while a flying copy is shown. */
@@ -80,21 +82,39 @@ export async function mountBooks(o: MountOpts): Promise<SceneController> {
   cam.position.z = PERSP;
   cam.updateMatrixWorld();
 
-  const gltf = await loadBookGltf(new GLTFLoader());
-  const model = gltf.scene;
-  const box = new THREE.Box3().setFromObject(model);
-  const ctr = box.getCenter(new THREE.Vector3());
-  const msize = box.getSize(new THREE.Vector3());
-  const hgt = msize.y || 1;
-  const MR = msize.x / hgt || 0.708; // cover width / height
-  const modelT = msize.z || hgt * 0.05; // raw model thickness
+  // The standard book (wears a cover texture) plus any per-item models (cover art baked in, true shape kept).
+  const BOOK = "/models/book.glb";
+  const defGltf = await loadBookGltf(new GLTFLoader());
+  type Prep = { scene: import("three").Object3D; ctr: import("three").Vector3; h: number; mr: number; t: number; own: boolean };
+  const prep = (sc: import("three").Object3D, own: boolean): Prep => {
+    const bx = new THREE.Box3().setFromObject(sc);
+    const sz = bx.getSize(new THREE.Vector3());
+    const h = sz.y || 1;
+    return { scene: sc, ctr: bx.getCenter(new THREE.Vector3()), h, mr: sz.x / h || 0.708, t: sz.z || h * 0.05, own };
+  };
+  const baseP = prep(defGltf.scene, false);
+  const customLoader = new GLTFLoader();
+  const customP = new Map<string, Promise<Prep>>();
+  const modelFor = (url?: string): Promise<Prep> => {
+    if (!url || url === BOOK) return Promise.resolve(baseP);
+    let pr = customP.get(url);
+    if (!pr) {
+      pr = customLoader.loadAsync(url).then((g) => prep(g.scene, true)).catch(() => baseP); // missing file: standard book
+      customP.set(url, pr);
+    }
+    return pr;
+  };
+  const preps = await Promise.all(items.map((it) => modelFor(it.model)));
+  const MR0 = preps[0]?.mr ?? baseP.mr;
   // deterministic per-book variation (same hash as the reference build): 0.105 .. 0.155
   const variance = (key: string) => {
     let h = 37;
     for (const ch of key) h = (31 * h + ch.charCodeAt(0)) % 997;
     return (0.105 + (h % 11) / 220) * THIN; // reference variation, slimmed down
   };
-  const thick = items.map((it, i) => (mode === "shelf" ? variance(`${it.cover || ""}${i}`) : 0.12 * THIN));
+  const thick = items.map((it, i) =>
+    preps[i].own ? preps[i].t / preps[i].h : mode === "shelf" ? variance(`${it.cover || ""}${i}`) : 0.12 * THIN
+  );
   const hash01 = (key: string) => {
     let h = 7;
     for (const ch of key) h = (29 * h + ch.charCodeAt(0)) % 991;
@@ -106,17 +126,19 @@ export async function mountBooks(o: MountOpts): Promise<SceneController> {
   const texCache = new Map<string, import("three").Texture>();
   const hidden: boolean[] = new Array(N).fill(false);
   const groups = items.map((it, gi) => {
+    const P = preps[gi];
     const g = new THREE.Group();
     g.rotation.order = "ZYX"; // spin about the vertical first, then lean in the screen plane
-    const m = model.clone(true);
+    const m = P.scene.clone(true);
     // shelf books pivot on their bottom edge so they always stand on the board
-    m.position.set(-ctr.x, mode === "shelf" ? -(ctr.y - hgt / 2) : -ctr.y, -ctr.z);
-    // thicker spine than the raw model so tilted books show a proper spine edge
+    m.position.set(-P.ctr.x, mode === "shelf" ? -(P.ctr.y - P.h / 2) : -P.ctr.y, -P.ctr.z);
+    // standard book: thicker spine than the raw model so tilted books show a proper spine edge.
+    // A book's own model keeps its real thickness.
     const inner = new THREE.Group();
-    inner.scale.z = (thick[gi] * hgt) / modelT; // real book thickness (see header)
+    if (!P.own) inner.scale.z = (thick[gi] * P.h) / P.t; // real book thickness (see header)
     inner.add(m);
     g.add(inner);
-    m.traverse((obj) => {
+    if (!P.own) m.traverse((obj) => {
       const mesh = obj as import("three").Mesh;
       if (!mesh.isMesh || Array.isArray(mesh.material)) return;
       if (mesh.material.name === "Cover_Print" && it.cover) {
@@ -134,7 +156,7 @@ export async function mountBooks(o: MountOpts): Promise<SceneController> {
             t.flipY = false;
             t.anisotropy = 8;
             const img = t.image as HTMLImageElement;
-            const k = Math.min(1, img.width / img.height / MR);
+            const k = Math.min(1, img.width / img.height / P.mr);
             t.repeat.set(k, 1);
             t.offset.set((1 - k) / 2, 0);
             texCache.set(it.cover as string, t);
@@ -310,9 +332,9 @@ export async function mountBooks(o: MountOpts): Promise<SceneController> {
       const g = groups[0];
       g.position.set(0, bob, 0);
       g.rotation.set(rad(breathe), rad(a), 0);
-      g.scale.setScalar(BH / hgt);
+      g.scale.setScalar(BH / preps[0].h);
       g.visible = !hidden[0];
-      const bw = BH * MR, t = BH * thick[0];
+      const bw = BH * MR0, t = BH * thick[0];
       const foot = bw * Math.abs(Math.cos(rad(a))) + t * Math.abs(Math.sin(rad(a)));
       placeShadow(0, BH, foot, -BH / 2, 0);
     } else {
@@ -321,7 +343,7 @@ export async function mountBooks(o: MountOpts): Promise<SceneController> {
       const gap = BH * 0.04;
       const footAt = (i: number, ang: number) => {
         const bhs = BH * sizeK[i];
-        return bhs * MR * Math.abs(Math.cos(rad(ang))) + bhs * thick[i] * Math.abs(Math.sin(rad(ang)));
+        return bhs * preps[i].mr * Math.abs(Math.cos(rad(ang))) + bhs * thick[i] * Math.abs(Math.sin(rad(ang)));
       };
       const widths: number[] = [];
       groups.forEach((_, i) => {
@@ -339,9 +361,9 @@ export async function mountBooks(o: MountOpts): Promise<SceneController> {
         acc += widths[i];
         const leaning = false; // every book stands the same (no tilted last book)
         // pull-out: up 12% of its height, forward 32%, turned to 14deg (see header)
-        g.position.set(cx - W / 2 + (leaning ? -0.04 * bhs * MR * (1 - e) : 0), floorY + e * 0.12 * bhs, e * 0.32 * bhs);
+        g.position.set(cx - W / 2 + (leaning ? -0.04 * bhs * preps[i].mr * (1 - e) : 0), floorY + e * 0.12 * bhs, e * 0.32 * bhs);
         g.rotation.set(0, rad(lerp(REST, OUT, e)), leaning ? rad(-5) * (1 - e) : 0);
-        g.scale.setScalar(bhs / hgt);
+        g.scale.setScalar(bhs / preps[i].h);
         g.visible = !hidden[i];
         placeShadow(i, bhs, footAt(i, lerp(REST, OUT, e)), floorY, e);
       });

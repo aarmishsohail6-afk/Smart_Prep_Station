@@ -108,7 +108,7 @@ export async function GET(req: NextRequest) {
             where: { OR: [{ isMain: true }, { type: "MODEL_3D" as const }] },
             orderBy: { sortOrder: "asc" as const },
             take: 3,
-            select: { url: true, alt: true, type: true },
+            select: { url: true, alt: true, type: true, isMain: true },
           },
           variants: {
             select: { price: true, options: { select: { id: true } } },

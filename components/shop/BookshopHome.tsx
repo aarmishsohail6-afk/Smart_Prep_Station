@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import ProductBook from "@/components/catalog/ProductBook";
@@ -8,35 +8,16 @@ import { coverOf, modelOf } from "@/components/catalog/modelViewer";
 import { preloadProduct } from "@/lib/preloadProduct";
 import { warmImage, type ProductOpenSpec } from "@/components/shop/shelfBooks";
 import "@/components/catalog/catalog.css";
-import BookCardGrid from "@/components/shop/BookCardGrid";
-import { coverFor } from "@/components/shop/shelfCovers";
+import CatalogGrid, { type GridHandle } from "@/components/catalog/CatalogGrid";
+import type { CardProduct } from "@/components/catalog/CatalogCard";
+import { productTypeRank } from "@/lib/productOrder";
 import BookArcHero from "@/components/shop/BookArcHero";
 import OpenBookModal, { type BookOrigin, type BookshopItem } from "@/components/shop/OpenBookModal";
 import BookShelves from "@/components/shop/BookShelves";
 import CustomerPick from "@/components/shop/CustomerPick";
 import VisitSection from "@/components/shop/VisitSection";
 import { toast } from "sonner";
-
-interface ApiProduct {
-  id: string;
-  name: string;
-  slug: string;
-  price: number;
-  compareAtPrice?: number | null;
-  images: string[];
-  description?: string | null;
-  isFeatured?: boolean;
-  isBestSeller?: boolean;
-  isBundleDeal?: boolean;
-  category?: { name: string; slug: string } | null;
-}
-
-interface ApiCategory {
-  id: string;
-  name: string;
-  slug: string;
-  _count?: { products: number };
-}
+import type { LandingCfg } from "@/lib/landing-config";
 
 const SPINE_PALETTE = [
   "#9C4A2F", // Terracotta accent
@@ -46,128 +27,6 @@ const SPINE_PALETTE = [
   "#7C5D43", // Warm umber
   "#3F4B57", // Slate ink
   "#8A6B4A", // Antique oak
-];
-
-const CURATED_FALLBACK_BOOKS: BookshopItem[] = [
-  {
-    id: "sps-pak-studies-2059",
-    title: "Pakistan Studies 2059 — Annotated Edition",
-    subtitle: "Paper 1 & 2 · Examiner Commentary & Source Maps",
-    board: "Cambridge O-Level",
-    price: 1850,
-    spineColor: "#9C4A2F",
-    pages: 312,
-    excerpt:
-      "Every fourteen-mark response broken into structured historical judgements, paired with clear topographical plates.",
-    toc: [
-      "1857–1947 Constitutional Milestones",
-      "Ideology & Early Ministries (1947–1958)",
-      "Topography, Climate & Water Resources",
-      "10-Year Solved Past Papers (2015–2025)",
-    ],
-  },
-  {
-    id: "sps-islamiyat-2058",
-    title: "Islamiyat 2058 — Primary Texts & Notes",
-    subtitle: "Surah Passages, Hadith Chains & Thematic Guides",
-    board: "Cambridge O-Level",
-    price: 1650,
-    spineColor: "#B9A68A",
-    pages: 276,
-    excerpt:
-      "Side-by-side Arabic passages, crisp contextual commentary, and marking-scheme anchors for rapid revision.",
-    toc: [
-      "Major Themes of the Quran (Passages 1–15)",
-      "Life & Importance of the Prophet (PBUH)",
-      "Rightly Guided Caliphs — Comparative Tables",
-      "Examiner Pitfalls & High-Scoring Structures",
-    ],
-  },
-  {
-    id: "sps-physics-9702",
-    title: "A-Level Physics 9702 — Mechanics & Fields",
-    subtitle: "Worked Derivations & Paper 4 Long-Form Drills",
-    board: "Cambridge A-Level",
-    price: 2250,
-    spineColor: "#4A3D33",
-    pages: 348,
-    excerpt:
-      "Built for late-night desk work: uncluttered free-body diagrams, sign conventions, and uncertainty propagation.",
-    toc: [
-      "Kinematics, Dynamics & Conservation Laws",
-      "Gravitational & Electric Field Potential",
-      "Electromagnetic Induction & Alternating Currents",
-      "Paper 5 Planning & Error Analysis Workbook",
-    ],
-  },
-  {
-    id: "sps-mdcat-bio",
-    title: "MDCAT Biology — High-Yield Atlas",
-    subtitle: "PMDC Syllabus · Line-by-Line Textbook Synthesis",
-    board: "Medical Entry Test",
-    price: 1950,
-    spineColor: "#5F6B56",
-    pages: 290,
-    excerpt:
-      "Distills federal and provincial textbook paragraphs into comparative tables, pathways, and 1,200 timed stems.",
-    toc: [
-      "Cell Biology & Bioenergetics Pathways",
-      "Human Physiology & Neural Coordination",
-      "Genetics, Inheritance & Biotechnology",
-      "Full-Length Simulated Mock Papers",
-    ],
-  },
-  {
-    id: "sps-math-4024",
-    title: "Mathematics 4024 — Non-Calculator Companion",
-    subtitle: "Paper 1 Mastery · Geometry, Vectors & Number",
-    board: "Cambridge O-Level",
-    price: 1550,
-    spineColor: "#7C5D43",
-    pages: 234,
-    excerpt:
-      "Clean, generous margin space for working out every algebraic manipulation without reaching for a calculator.",
-    toc: [
-      "Number Sense, Indices & Standard Form",
-      "Circle Theorems & Geometric Constructions",
-      "Vectors, Matrices & Transformations",
-      "Timed 60-Minute Drill Sets",
-    ],
-  },
-  {
-    id: "sps-urdu-3248",
-    title: "Urdu Second Language 3248 — Comprehension",
-    subtitle: "Summary Craft, Idioms & Translation Drills",
-    board: "Cambridge O-Level",
-    price: 1450,
-    spineColor: "#3F4B57",
-    pages: 208,
-    excerpt:
-      "Practical vocabulary registers and model translations written in clear, contemporary Nastaliq prose.",
-    toc: [
-      "Structured Passage Comprehension",
-      "Note-Making & 100-Word Summary Templates",
-      "Idiomatic Expressions in Context",
-      "English-to-Urdu Prose Passages",
-    ],
-  },
-  {
-    id: "sps-ecat-chem",
-    title: "ECAT & NET Chemistry — Physical & Organic",
-    subtitle: "Stoichiometry, Mechanisms & Rapid Recall Cards",
-    board: "Engineering Entry",
-    price: 1750,
-    spineColor: "#8A6B4A",
-    pages: 264,
-    excerpt:
-      "Reaction mechanisms laid out cleanly with reagent conditions and shortcut stoichiometry checks.",
-    toc: [
-      "Thermochemistry & Chemical Equilibrium",
-      "s, p & d-Block Periodic Trends",
-      "Hydrocarbons, Carbonyls & Synthesis Maps",
-      "NUST & UET Past Question Banks",
-    ],
-  },
 ];
 
 const HERO_BOOKS: BookshopItem[] = [
@@ -224,31 +83,6 @@ const HERO_BOOKS: BookshopItem[] = [
   },
 ];
 
-function mapProductToBook(product: ApiProduct, idx: number): BookshopItem {
-  return {
-    id: product.id,
-    slug: product.slug,
-    title: product.name,
-    subtitle: product.category?.name
-      ? `${product.category.name} · 90 gsm Print Edition`
-      : "Annotated Study Edition",
-    board: product.category?.name || "Smart Prep Edition",
-    price: Number(product.price) || 1500,
-    spineColor: SPINE_PALETTE[idx % SPINE_PALETTE.length],
-    image: product.images?.[0],
-    pages: 240 + (idx % 5) * 24,
-    excerpt:
-      product.description?.slice(0, 175) ||
-      "Carefully typeset study guide with examiner-checked answers, clear margins, and durable thread-sewn binding.",
-    toc: [
-      "Core Syllabus Foundations",
-      "Annotated Worked Examples",
-      "Examiner Commentary & Common Traps",
-      "Timed Past-Paper Practice Sets",
-    ],
-  };
-}
-
 interface ApiBundle {
   id: string;
   name: string;
@@ -281,9 +115,11 @@ function bundleToHeroBook(p: ApiBundle, idx: number): BookshopItem {
   };
 }
 
-export default function BookshopHome() {
+export default function BookshopHome({ config }: { config: LandingCfg }) {
   const router = useRouter();
-  const [products, setProducts] = useState<ApiProduct[]>([]);
+  // "Our Products": real products from the same API the All Products page uses (/api/products).
+  const [products, setProducts] = useState<CardProduct[]>([]);
+  const productsGrid = useRef<GridHandle | null>(null);
   // Hero books = the live bundle products (they change when bundles are added, removed or re-ordered).
   const [heroBooks, setHeroBooks] = useState<BookshopItem[]>([]);
   // The catalogue's own product book (same opening/closing animation and product page as /products).
@@ -302,7 +138,6 @@ export default function BookshopHome() {
     },
     [productReader, router]
   );
-  const [, setCategories] = useState<ApiCategory[]>([]);
   const [reader, setReader] = useState<{ book: BookshopItem; origin: BookOrigin | null } | null>(null);
   const openReader = (book: BookshopItem, origin?: BookOrigin) => setReader({ book, origin: origin ?? null });
   const [email, setEmail] = useState("");
@@ -310,33 +145,46 @@ export default function BookshopHome() {
 
   useEffect(() => {
     let active = true;
-    Promise.all([
-      fetch("/api/products?limit=12")
-        .then((r) => (r.ok ? r.json() : null))
-        .catch(() => null),
-      fetch("/api/categories")
-        .then((r) => (r.ok ? r.json() : null))
-        .catch(() => null),
-    ]).then(([prodData, catData]) => {
-      if (!active) return;
-      if (prodData?.products && Array.isArray(prodData.products)) {
-        setProducts(prodData.products);
-      } else if (Array.isArray(prodData)) {
-        setProducts(prodData);
-      }
-      if (catData?.categories && Array.isArray(catData.categories)) {
-        setCategories(catData.categories);
-      } else if (Array.isArray(catData)) {
-        setCategories(catData);
-      }
-    });
-
+    fetch("/api/products?limit=24&sort=newest")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (!active) return;
+        const list: CardProduct[] = d?.success && Array.isArray(d.data) ? d.data : [];
+        setProducts(list);
+      })
+      .catch(() => {});
     return () => {
       active = false;
     };
   }, []);
 
+  // Admin-chosen hero books (Admin > Landing page). Without any, the live bundle products are used.
+  const customHero = useMemo<BookshopItem[]>(
+    () =>
+      config.hero.mode === "custom"
+        ? config.hero.books
+            .filter((b) => b.title && (b.model || b.cover))
+            .map((b, i) => ({
+              id: b.id,
+              slug: b.slug || undefined,
+              title: b.title,
+              subtitle: "",
+              board: "",
+              price: 0,
+              spineColor: SPINE_PALETTE[i % SPINE_PALETTE.length],
+              image: b.cover || undefined,
+              model: b.model || undefined,
+              pages: 190,
+              excerpt: "",
+              toc: [],
+            }))
+        : [],
+    [config.hero]
+  );
+  const useCustomHero = customHero.length > 0;
+
   useEffect(() => {
+    if (useCustomHero) return;
     let live = true;
     fetch("/api/products?isBundleDeal=true&limit=12")
       .then((r) => (r.ok ? r.json() : null))
@@ -348,12 +196,26 @@ export default function BookshopHome() {
       })
       .catch(() => live && setHeroBooks(HERO_BOOKS));
     return () => { live = false; };
-  }, []);
+  }, [useCustomHero]);
 
+  // The All Products page lists bundles first, then Past Papers, Notes, Model Papers, SLOs. Here the same
+  // products are shown in a different order: one of each type in turn (Past Papers, Notes, Model Papers, SLOs,
+  // other), non-bundles before bundles, so the landing page shows a mix. Eight are shown.
   const shelfProducts = useMemo(() => {
-    const list = products.length > 0 ? products.slice(0, 8).map(mapProductToBook) : CURATED_FALLBACK_BOOKS.slice(0, 8);
-    // a book with no cover of its own borrows a shelf cover, so the reader never opens a blank book
-    return list.map((b) => (b.image ? b : { ...b, image: coverFor(b.id) }));
+    const groups = new Map<number, CardProduct[]>();
+    for (const p of products) {
+      const k = productTypeRank(p) + (p.isBundleDeal ? 10 : 0);
+      groups.set(k, [...(groups.get(k) ?? []), p]);
+    }
+    const queues = Array.from(groups.entries()).sort((a, b) => a[0] - b[0]).map(([, v]) => v);
+    const out: CardProduct[] = [];
+    while (out.length < 8 && queues.some((q) => q.length)) {
+      for (const q of queues) {
+        const next = q.shift();
+        if (next && out.length < 8) out.push(next);
+      }
+    }
+    return out;
   }, [products]);
 
   const handleNewsletter = async (e: React.FormEvent) => {
@@ -385,10 +247,13 @@ export default function BookshopHome() {
     <>
       {/* 1. Interactive 3D Book Arc Hero */}
       <BookArcHero
-        books={heroBooks}
+        books={useCustomHero ? customHero : heroBooks}
+        text={config.hero}
         onOpenBook={(book, origin) =>
           book.slug
             ? openProduct({ slug: book.slug, title: book.title, cover: book.image, model: book.model, origin })
+            : useCustomHero
+            ? undefined
             : openReader(book, origin)
         }
       />
@@ -397,10 +262,12 @@ export default function BookshopHome() {
       <div className="oak-ledge" aria-hidden="true" />
 
       {/* 2. Shelf by shelf: Past Papers, Notes, SLOs (3D books) */}
-      <BookShelves onOpenProduct={openProduct} />
+      <BookShelves config={config.shelves} onOpenProduct={openProduct} />
 
       {/* 2b. Customer review pick */}
-      <CustomerPick onOpenProduct={openProduct} />
+      {config.testimonials.map((t) => (
+        <CustomerPick key={t.id} t={t} onOpenProduct={openProduct} />
+      ))}
 
       {/* 3. Selected Editions Grid */}
       <section
@@ -411,7 +278,7 @@ export default function BookshopHome() {
         <div className="max-w-[1360px] mx-auto">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
             <div>
-              <p className="eyebrow">Current Printings</p>
+              <p className="eyebrow">From the Shelves</p>
               <h2
                 id="editions-heading"
                 className="serif mt-2"
@@ -424,12 +291,28 @@ export default function BookshopHome() {
                 Our <em>Products</em>
               </h2>
             </div>
-            <Link href="/products?isFeatured=true" className="uline self-start sm:self-auto">
-              Browse featured →
+            <Link href="/products" className="uline self-start sm:self-auto">
+              Browse all products →
             </Link>
           </div>
 
-          <BookCardGrid books={shelfProducts} onPreview={openReader} />
+          {shelfProducts.length > 0 && (
+            <div className="cg-root" style={{ minHeight: 0, background: "none" }}>
+              <CatalogGrid
+                products={shelfProducts}
+                handleRef={productsGrid}
+                onOpen={(p) =>
+                  openProduct({
+                    slug: p.slug,
+                    title: p.name,
+                    cover: coverOf(p),
+                    model: modelOf(p),
+                    origin: productsGrid.current?.originFor(p.slug) ?? null,
+                  })
+                }
+              />
+            </div>
+          )}
         </div>
       </section>
 

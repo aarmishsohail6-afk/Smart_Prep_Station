@@ -796,8 +796,8 @@
 /* ---- Hero foot: thin arrows either side of the caption, numbered timeline underneath ---- */
 @keyframes ah-rise { 0% { opacity: 0; filter: blur(5px); transform: translateY(14px); } 100% { opacity: 1; filter: none; transform: none; } }
 .shop-bookshop .ah-foot { position: relative; z-index: 12; padding-top: 6px; }
-.shop-bookshop .ah-capline { display: flex; align-items: flex-start; justify-content: center; gap: clamp(24px, 9vw, 150px); }
-.shop-bookshop .ah-capin { width: min(560px, 62vw); text-align: center; animation: ah-rise 0.6s var(--ease); }
+.shop-bookshop .ah-capline { display: flex; align-items: flex-start; justify-content: center; gap: clamp(40px, 14vw, 240px); }
+.shop-bookshop .ah-capin { width: min(520px, 56vw); padding-top: clamp(18px, 2vw, 30px); text-align: center; animation: ah-rise 0.6s var(--ease); }
 .shop-bookshop .ah-cap-t { font-family: var(--font-serif); font-weight: 400; color: var(--accent); font-size: clamp(28px, 2.9vw, 44px); line-height: 1.05; letter-spacing: -0.02em; }
 .shop-bookshop .ah-cap-a { margin-top: 14px; font-size: 11px; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; color: var(--dim); }
 .shop-bookshop .ah-cap-rule { display: block; width: 16px; height: 1px; background: var(--i25); margin: 14px auto; }

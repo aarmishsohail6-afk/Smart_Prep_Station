@@ -1,0 +1,15 @@
+SmartPrep Station: landing page fixes
+=====================================
+1) Extract this zip over the project root (overwrite). No database change, no new packages.
+2) Restart the dev server (npm run dev) and hard-refresh the landing page.
+
+What changed
+- public/models/shelf/expert-notes-pak-studies.glb + .jpg: now the real "Expert Notes - Pak Studies" cover
+  (the Notes shelf's last book was a copy of the Past Papers one).
+- components/shop/BookshopHome.tsx, "Our Products" section:
+  * The old code read the wrong fields from /api/products, so it always fell back to hard-coded sample books.
+    It now loads the real products (same API and 3D cards as the All Products page).
+  * Shows 8 of them in a different order from /products: one of each type in turn (Past Papers, Notes,
+    Model Papers, SLOs...), single-subject products before bundles.
+  * Eyebrow "Current Printings" -> "From the Shelves"; link "Browse featured" -> "Browse all products".
+  * Clicking a card opens the same product book as on /products; Add / Share work as there.

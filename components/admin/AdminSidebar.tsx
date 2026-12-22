@@ -19,12 +19,14 @@ import {
   Activity,
   Send,
   Network,
+  LayoutTemplate,
 } from "lucide-react";
 
 const links = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard, exact: true },
   { href: "/admin/products", label: "Products", icon: Package },
   { href: "/admin/categories", label: "Categories", icon: FolderTree },
+  { href: "/admin/landing", label: "Landing Page", icon: LayoutTemplate },
   { href: "/admin/orders", label: "Orders", icon: ShoppingCart },
   { href: "/admin/customers", label: "Customers", icon: Users },
   { href: "/admin/affiliates", label: "Affiliates", icon: Network },

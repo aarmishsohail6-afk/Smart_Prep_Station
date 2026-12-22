@@ -8,13 +8,15 @@ import type { BookOrigin, BookshopItem } from "@/components/shop/OpenBookModal";
 interface BookArcHeroProps {
   books: BookshopItem[];
   onOpenBook: (book: BookshopItem, origin?: BookOrigin) => void;
+  /** heading texts (Admin > Landing page) */
+  text: { eyebrow: string; headline: string; headlineEm: string; asideTitle: string; asideText: string };
 }
 
 // Centre book ends up about 320 x 455px on a 1900px-wide screen (the size you marked).
 // 1 = the big size from two versions ago, 0.5 = half of that.
 const HERO_SCALE = 0.69;
 
-export default function BookArcHero({ books, onOpenBook }: BookArcHeroProps) {
+export default function BookArcHero({ books, onOpenBook, text }: BookArcHeroProps) {
   const [activeIndex, setActiveIndex] = useState(Math.floor((books.length - 1) / 2));
   const [webglReady, setWebglReady] = useState(false);
   const [webglFailed, setWebglFailed] = useState(false);
@@ -484,19 +486,15 @@ export default function BookArcHero({ books, onOpenBook }: BookArcHeroProps) {
       {/* Top editorial heading */}
       <div className="ah-top">
         <div>
-          <p className="eyebrow">Your Trusted Study Store · Pakistan</p>
+          <p className="eyebrow">{text.eyebrow}</p>
           <h1 className="ah-h1">
-            Everything you need for <em>better grades.</em>
+            {text.headline} <em>{text.headlineEm}</em>
           </h1>
         </div>
 
         <div className="ah-aside">
-          <p className="cap">Quality You Can Study With</p>
-          <p>
-            Past papers, comprehensive subject notes, and carefully prepared
-            revision booklets designed to make exam preparation easier, more
-            organised, and effective.
-          </p>
+          <p className="cap">{text.asideTitle}</p>
+          <p>{text.asideText}</p>
         </div>
       </div>
 
@@ -541,11 +539,6 @@ export default function BookArcHero({ books, onOpenBook }: BookArcHeroProps) {
             </button>
             <div key={activeBook.id} className="ah-capin" aria-live="polite">
               <h2 className="ah-cap-t">{activeBook.title}</h2>
-              <p className="ah-cap-a">{activeBook.subtitle}</p>
-              <span className="ah-cap-rule" aria-hidden="true" />
-              <p className="ah-cap-p">
-                {activeBook.board} — Rs {activeBook.price.toLocaleString()}
-              </p>
             </div>
             <button type="button" onClick={() => stepBook(1)} className="ah-ar" aria-label="Next book on shelf" disabled={activeIndex === count - 1}>
               <svg width="30" height="12" viewBox="0 0 30 12" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M1 6h28M24 1l5 5-5 5" /></svg>

@@ -1,0 +1,19 @@
+SmartPrep Station: landing page admin + hero captions
+=====================================================
+1) Extract this zip over the project root (overwrite). It needs NO database change and NO new packages
+   (the layout is saved in the existing site_settings table).
+   Do this AFTER applying the previous zip (APPLY-LANDING-FIXES): BookshopHome.tsx here includes those changes.
+2) Restart the dev server. Log in as admin -> sidebar -> "Landing Page".
+
+Hero captions
+- Under the hero books only the book's name is shown (no subtitle / line / price), with more space between the arrows.
+
+Admin > Landing Page (/admin/landing)
+- Hero: edit the heading texts; "Automatic" (current bundle products, as before) or "Custom" (you choose the books:
+  name, 3D model, cover, product it opens; add / remove / reorder; "Fill from current bundles" as a starting point).
+- Shelves: edit the section heading; add / remove / reorder shelves; per shelf the texts, link, product the books open,
+  and the books (add / remove / reorder, name, 3D model, cover, variant it preselects e.g. Subject = Physics).
+- Testimonials: add / remove / reorder; quote, name, book title, line, button + link texts, product it opens, 3D model.
+- Uploading a .glb also takes the cover picture from inside the file. Save changes -> live within ~1 minute
+  (cache is cleared on save). "Restore original" brings back the built-in layout.
+- Until you save, the page looks exactly as before.

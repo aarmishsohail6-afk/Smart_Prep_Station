@@ -3,6 +3,8 @@ import { Inter, Sora, Space_Mono, Newsreader } from "next/font/google";
 import "./globals.css";
 import SessionProvider from "@/components/shared/SessionProvider";
 import ToastProvider from "@/components/layout/ToastProvider";
+import SitePreloader from "@/components/shop/SitePreloader";
+import { PRELOADER_HEAD_SCRIPT } from "@/lib/preloader/head-script";
 import { SITE_NAME, SITE_DESCRIPTION, SITE_URL, DEFAULT_OG_IMAGE } from "@/lib/seo";
 
 const inter = Inter({
@@ -93,8 +95,12 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${sora.variable} ${spaceMono.variable} ${newsreader.variable}`}>
+    <html lang="en" suppressHydrationWarning className={`${inter.variable} ${sora.variable} ${spaceMono.variable} ${newsreader.variable}`}>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: PRELOADER_HEAD_SCRIPT }} />
+      </head>
       <body className={inter.className}>
+        <SitePreloader />
         <SessionProvider>
           <ToastProvider />
           {children}

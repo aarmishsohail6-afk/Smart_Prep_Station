@@ -1,0 +1,26 @@
+/* Intro preloader. Hidden unless the inline script in <head> set data-sps-pre (first visit, or cache older than 7 days). */
+#sps-preloader { display: none; }
+html[data-sps-pre] { overflow: hidden; }
+html[data-sps-pre] #sps-preloader {
+  position: fixed; inset: 0; z-index: 99999; display: flex; align-items: center; justify-content: center;
+  background: #f2ece2; transition: opacity .7s ease;
+}
+html[data-sps-pre] #sps-preloader.is-leaving { opacity: 0; pointer-events: none; }
+#sps-preloader video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; background: #f2ece2; }
+/* the header's own logo waits for the animated one to land on it */
+html[data-sps-pre] .brand-logo { opacity: 0 !important; }
+
+
+.sps-pre-skip {
+  position: absolute; right: 22px; bottom: 24px; z-index: 2; cursor: pointer;
+  padding: 9px 16px 9px 18px; border-radius: 999px; border: 1px solid rgba(42,37,33,.28);
+  background: rgba(251,248,241,.78); backdrop-filter: blur(6px); color: #2a2521;
+  font: 500 13px/1 var(--font-inter, Inter, system-ui, sans-serif); letter-spacing: .02em;
+  opacity: 0; transform: translateX(10px); pointer-events: none; transition: opacity .4s ease, transform .4s ease, background .2s;
+}
+.sps-pre-skip.is-on { opacity: 1; transform: none; pointer-events: auto; }
+.sps-pre-skip:hover { background: #2a2521; color: #fbf8f1; }
+.sps-pre-skip:focus-visible { outline: 2px solid #9c4a2f; outline-offset: 3px; }
+
+/* the logo that flies from the centre of the screen to the header */
+.sps-fly-logo { position: fixed; z-index: 100000; margin: 0; transform-origin: 0 0; pointer-events: none; will-change: transform; overflow: visible; }

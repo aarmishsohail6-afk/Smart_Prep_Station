@@ -74,6 +74,14 @@ const nextConfig = {
         ],
       },
       {
+        // 3b. 3D models + intro-animation files: browsers keep them for 7 days (the preloader relies on this).
+        //     If you replace a model, give the new file a new name so visitors get it straight away.
+        source: "/(models|preloader)/:path*",
+        headers: [
+          { key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=86400" },
+        ],
+      },
+      {
         // 4. Global Security Headers for performance and safety
         source: "/:path*",
         headers: [

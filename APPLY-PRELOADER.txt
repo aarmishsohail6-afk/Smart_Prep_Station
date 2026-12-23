@@ -1,0 +1,21 @@
+SMART PREP STATION - INTRO PRELOADER
+
+Copy every file in this folder over your project (same paths), then:
+
+  node scripts/gen-preload-manifest.mjs     (also runs automatically on `npm run dev` / `npm run build`)
+  npm run dev
+
+New files
+  public/preloader/intro-laptop.mp4, intro-phone.mp4, logo.js, manifest.json                the intro video + logo outline for the flight to the header
+  components/shop/SitePreloader.tsx + site-preloader.css            overlay, progress, skip button, logo flight
+  lib/preloader/assets.ts, head-script.ts                           download + cache + 7-day stamp logic
+  app/api/preload-assets/route.ts                                   product / landing media from the database
+  scripts/gen-preload-manifest.mjs                                  lists every model and image to preload
+
+Edited files
+  app/layout.tsx       head script + <SitePreloader />
+  next.config.mjs      7-day browser cache for /models and /preloader
+  package.json         predev / prebuild run the manifest script
+
+To test again as a first-time visitor: DevTools > Application > Clear site data.
+To change the 7 days: WEEK_MS in lib/preloader/assets.ts.

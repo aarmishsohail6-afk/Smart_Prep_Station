@@ -23,6 +23,16 @@ export async function PUT(req: NextRequest) {
   try {
     const body = await req.json();
 
+    // Validate + normalise the free shipping threshold before it is stored.
+    if (body?.shipping && typeof body.shipping === "object") {
+      const raw = (body.shipping as any).freeShippingThreshold;
+      const n = Number(raw);
+      if (raw === "" || raw === null || raw === undefined || !Number.isFinite(n) || n < 0) {
+        return errorResponse("Free Shipping Threshold must be a number of 0 or more (0 = no free shipping).", 400);
+      }
+      body.shipping = { ...body.shipping, freeShippingThreshold: Math.round(n) };
+    }
+
     for (const [key, value] of Object.entries(body)) {
       await prisma.siteSettings.upsert({
         where: { key },

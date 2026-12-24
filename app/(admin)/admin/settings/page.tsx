@@ -46,7 +46,6 @@ export default function SettingsPage() {
   });
 
   const [shipping, setShipping] = useState({
-    defaultShippingCost: 150,
     freeShippingThreshold: 5000,
     supportedCountries: "Pakistan",
     codFee: 0,
@@ -90,7 +89,13 @@ export default function SettingsPage() {
     const payload: Record<string, any> = {};
     if (activeTab === "general") payload.general = general;
     if (activeTab === "homepage") payload.homepage = homepage;
-    if (activeTab === "shipping") payload.shipping = shipping;
+    if (activeTab === "shipping") {
+      const { defaultShippingCost: _unused, ...rest } = shipping as typeof shipping & { defaultShippingCost?: number };
+      payload.shipping = {
+        ...rest,
+        freeShippingThreshold: Math.max(0, Math.round(Number(shipping.freeShippingThreshold) || 0)),
+      };
+    }
     if (activeTab === "email") payload.email = email;
     if (activeTab === "seo") payload.seo = seo;
 
@@ -100,7 +105,16 @@ export default function SettingsPage() {
       body: JSON.stringify(payload),
     });
 
-    if (res.ok) setSavedMessage("Settings saved successfully!");
+    if (res.ok) {
+      setSavedMessage("Settings saved successfully!");
+    } else {
+      let msg = "Could not save settings.";
+      try {
+        const d = await res.json();
+        if (d?.error) msg = d.error;
+      } catch {}
+      setSavedMessage(msg);
+    }
     setIsSaving(false);
     setTimeout(() => setSavedMessage(""), 5000);
   }
@@ -332,13 +346,30 @@ function NumberField({
   value: number;
   onChange: (v: number) => void;
 }) {
+  // Keep what the admin is typing as text so the box can be cleared and retyped
+  // (a plain numeric value snapped back to 0 and produced "05"-style input).
+  const [text, setText] = useState(String(value));
+
+  useEffect(() => {
+    // Sync when the value changes from outside (e.g. settings finished loading).
+    if (Number(text) !== value) setText(String(value));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [value]);
+
   return (
     <div>
       <label className="block text-sm font-medium text-[#2a2521] mb-1.5">{label}</label>
       <input
         type="number"
-        value={value}
-        onChange={(e) => onChange(parseFloat(e.target.value) || 0)}
+        min={0}
+        step={1}
+        inputMode="numeric"
+        value={text}
+        onChange={(e) => {
+          setText(e.target.value);
+          const n = parseFloat(e.target.value);
+          onChange(Number.isFinite(n) && n >= 0 ? n : 0);
+        }}
         className="w-full bg-[#fbf8f1] border border-[rgba(42,37,33,0.14)] rounded-lg px-4 py-2.5 text-[#2a2521] text-sm focus:outline-none focus:border-[#9c4a2f] transition-colors"
       />
     </div>

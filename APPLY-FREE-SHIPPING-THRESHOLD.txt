@@ -1,0 +1,30 @@
+FREE SHIPPING THRESHOLD FIX - apply guide
+==========================================
+
+1. Unzip this folder over your project root (it keeps the folder structure and
+   overwrites the 5 files listed below).
+2. NO database migration needed. No new packages.
+3. Restart `npm run dev` / redeploy.
+4. Test: Admin > Settings > Shipping > set "Free Shipping Threshold (PKR)" (e.g. 3000)
+   > click "Save Settings" (top right). Then reload the storefront:
+   - cart drawer / order summary / banners / hero slide show the new amount
+   - an order with subtotal >= the threshold gets shipping "Free"
+   - 0 = free shipping switched off everywhere
+
+WHAT WAS WRONG
+- /api/shipping-config had no `dynamic` export. On Next.js 14 that makes the route
+  static at build time, so in production the storefront never saw the saved value.
+- Shipping settings were read through the 1-hour in-memory settings cache. That cache
+  is per server instance, so after a save other instances (including the one pricing
+  the order) kept the old threshold. They now read the setting straight from the DB.
+- The threshold input snapped to 0 when cleared (typing gave "05"-style values).
+- Save showed no error on failure and the API accepted invalid values.
+- The default hero slide still said "PKR 5,000" regardless of the setting.
+
+FILES CHANGED
+- app/api/shipping-config/route.ts         force-dynamic, no CDN caching
+- lib/shipping-method-server.ts            reads threshold + method from the DB directly
+- app/api/admin/settings/route.ts          validates freeShippingThreshold (>= 0, rounded)
+- app/(admin)/admin/settings/page.tsx      working number field, error message on failed save,
+                                           removed the dead "defaultShippingCost" value
+- components/shop/HeroSection.tsx          default "Free Delivery Above ..." slide follows the setting

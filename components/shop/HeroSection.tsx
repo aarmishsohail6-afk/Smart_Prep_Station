@@ -4,6 +4,8 @@ import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { ArrowRight, BookOpen, Check, ChevronLeft, ChevronRight } from "lucide-react";
 import FreeShippingText from "@/components/shared/FreeShippingText";
+import { useFreeShippingThreshold } from "@/lib/useFreeShippingThreshold";
+import { formatThreshold } from "@/lib/free-shipping";
 
 interface Banner {
   id: string;
@@ -85,7 +87,20 @@ export default function HeroSection() {
     return () => clearInterval(timer);
   }, [isHovered, next, banners.length]);
 
-  const banner = banners[current] || DEFAULT_BANNERS[0];
+  const freeThreshold = useFreeShippingThreshold();
+  const baseBanner = banners[current] || DEFAULT_BANNERS[0];
+  // The built-in "Free Delivery Above ..." slide follows the admin's Free Shipping Threshold.
+  // Banners the admin wrote themselves are shown exactly as written.
+  const isDefaultFreeShipBanner = baseBanner.title === DEFAULT_BANNERS[2].title;
+  const banner: Banner = isDefaultFreeShipBanner
+    ? freeThreshold > 0
+      ? { ...baseBanner, title: `Free Delivery Above ${formatThreshold(freeThreshold)}` }
+      : {
+          ...baseBanner,
+          title: "Study Materials Delivered Across Pakistan",
+          subtitle: "Order your study packs and desk essentials today, delivered across Pakistan.",
+        }
+    : baseBanner;
 
   return (
     <section

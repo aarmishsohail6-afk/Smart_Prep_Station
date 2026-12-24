@@ -11,6 +11,10 @@ for (const name of [
 
 const nextConfig = {
   env: mapsKeyEnv,
+  experimental: {
+    // The cover-PDF route reads these files at runtime; make sure they ship with the deployment.
+    outputFileTracingIncludes: { "/api/admin/orders/[id]/covers": ["./assets/covers/**/*"] },
+  },
   eslint: {
     ignoreDuringBuilds: true,
   },

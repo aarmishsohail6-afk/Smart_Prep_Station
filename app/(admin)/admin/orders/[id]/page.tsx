@@ -15,6 +15,7 @@ import {
   Save,
   FileText,
   Download,
+  BookOpen,
 } from "lucide-react";
 import { formatPrice, formatDate } from "@/lib/utils";
 import { formatShippingAddress } from "@/lib/formatAddress";
@@ -91,6 +92,8 @@ export default function AdminOrderDetailPage() {
   const [adminNotes, setAdminNotes] = useState("");
   const [isSavingNotes, setIsSavingNotes] = useState(false);
   const [message, setMessage] = useState("");
+  const [isMakingCovers, setIsMakingCovers] = useState(false);
+  const [coverError, setCoverError] = useState("");
 
   useEffect(() => {
     fetchOrder();
@@ -141,6 +144,37 @@ export default function AdminOrderDetailPage() {
     setIsSavingNotes(false);
   }
 
+  async function downloadCovers() {
+    if (!order) return;
+    setIsMakingCovers(true);
+    setCoverError("");
+    try {
+      const res = await fetch(`/api/admin/orders/${order.id}/covers`);
+      if (!res.ok) {
+        let msg = "Couldn't generate the covers.";
+        try {
+          const data = await res.json();
+          if (data?.error) msg = data.error;
+        } catch {}
+        setCoverError(msg);
+        return;
+      }
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `covers-${order.orderNumber}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+    } catch {
+      setCoverError("Couldn't reach the server to generate the covers. Please try again.");
+    } finally {
+      setIsMakingCovers(false);
+    }
+  }
+
   if (isLoading) {
     return (
       <div className="flex items-center justify-center h-64">
@@ -183,6 +217,14 @@ export default function AdminOrderDetailPage() {
             <Download className="w-4 h-4" />
             Download Invoice
           </button>
+          <button
+            onClick={downloadCovers}
+            disabled={isMakingCovers}
+            className="flex items-center gap-2 border border-[rgba(42,37,33,0.14)] hover:border-[#2a2521]/40 text-[#2a2521] hover:text-[#2a2521] font-medium py-1.5 px-4 rounded-xl text-sm transition-colors disabled:opacity-50"
+          >
+            {isMakingCovers ? <Loader2 className="w-4 h-4 animate-spin" /> : <BookOpen className="w-4 h-4" />}
+            Download Covers
+          </button>
           <span
             className={`text-sm font-medium px-3 py-1.5 rounded-full ${
               STATUS_STYLES[order.status] || "bg-[#f3ede3] text-[#2a2521]"
@@ -192,6 +234,13 @@ export default function AdminOrderDetailPage() {
           </span>
         </div>
       </div>
+
+      {coverError && (
+        <div role="alert" className="flex items-start justify-between gap-3 bg-red-500/10 border border-red-500/30 text-red-700 rounded-xl px-4 py-3 text-sm">
+          <p><span className="font-bold">Covers couldn&apos;t be made: </span>{coverError}</p>
+          <button onClick={() => setCoverError("")} className="text-red-700/70 hover:text-red-700 font-bold leading-none" aria-label="Dismiss">×</button>
+        </div>
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Main column */}

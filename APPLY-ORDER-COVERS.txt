@@ -1,0 +1,26 @@
+SmartPrep Station - "Download Covers" on admin order page
+
+1. Unzip into the project root (overwrite when asked).
+2. Install the two PDF libraries:   npm install pdf-lib @pdf-lib/fontkit
+3. Restart:  npm run dev
+4. Expert Notes (Subject) now has a Group step (Grade > Group > Subject). Rebuild just its variants
+   (price, text, images and reviews are kept; existing order and cart lines move to the matching variant):
+   PowerShell:  $env:TS_NODE_COMPILER_OPTIONS='{"module":"CommonJS"}'; npx ts-node prisma/seed-study-subjects.ts --rebuild-variants=expert-notes-subject
+5. Admin > Orders > open an order > "Download Covers".
+
+Per-subject product  -> 1 cover for the chosen subject.
+Bundle product       -> the bundle's Grade / Group / Islamiyat Medium are applied to the matching
+                        subject product; one cover per subject variant that is available.
+If a bundle has no medium (e.g. Grade X) Islamiyat is printed once as plain "ISLAMIYAT".
+Anything that doesn't line up (deleted variant, no subjects for that combination, Islamiyat
+subject product missing) shows a red error on the order page.
+
+Files:  prisma/seed-study-subjects.ts   (Expert Notes groups + --rebuild-variants option)
+        assets/covers/*.pdf + Newsreader36pt-Regular.ttf   (blank cover art + font)
+        lib/covers/config.ts      slugs, quantity rule, text size/position
+        lib/covers/resolve.ts     variant matching + errors
+        lib/covers/render.ts      draws the PDF
+        app/api/admin/orders/[id]/covers/route.ts
+        app/(admin)/admin/orders/[id]/page.tsx   (button + error banner)
+        next.config.mjs           (ships assets/covers with the deployment)
+        scripts/test-covers.ts    npx tsx scripts/test-covers.ts   (optional self-test, writes a sample PDF)

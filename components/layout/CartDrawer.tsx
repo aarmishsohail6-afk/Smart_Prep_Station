@@ -16,13 +16,15 @@ import {
   Sparkles,
 } from "lucide-react";
 import { formatPrice } from "@/lib/utils";
-import { FREE_SHIPPING_THRESHOLD, DEFAULT_SHIPPING_COST } from "@/lib/constants";
+import { useFreeShippingThreshold } from "@/lib/useFreeShippingThreshold";
+import { qualifiesForFreeShipping } from "@/lib/free-shipping";
 import { useCheckoutStore } from "@/store/checkout";
 
 export default function CartDrawer() {
   const { isCartOpen, closeCart } = useUIStore();
   const { items, removeItem, updateQuantity, total, totalPriceItems, setBuyNowItem } = useCartStore();
   const { deliveryFee, areaName } = useCheckoutStore();
+  const freeThreshold = useFreeShippingThreshold();
   const pathname = usePathname();
 
   // the paper-style bag drawer handles /shop
@@ -30,10 +32,11 @@ export default function CartDrawer() {
 
   const subtotal = total();
   const isShippingCalculated = !!areaName;
-  const actualShippingCost = subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : (isShippingCalculated ? deliveryFee : 0);
+  const isFreeByAmount = qualifiesForFreeShipping(subtotal, freeThreshold);
+  const actualShippingCost = isFreeByAmount ? 0 : (isShippingCalculated ? deliveryFee : 0);
   
-  const amountToFreeShipping = FREE_SHIPPING_THRESHOLD - subtotal;
-  const shippingProgress = Math.min((subtotal / FREE_SHIPPING_THRESHOLD) * 100, 100);
+  const amountToFreeShipping = freeThreshold - subtotal;
+  const shippingProgress = freeThreshold > 0 ? Math.min((subtotal / freeThreshold) * 100, 100) : 0;
 
   return (
     <>
@@ -69,7 +72,7 @@ export default function CartDrawer() {
         </div>
 
         {/* Free Shipping Progress */}
-        {items.length > 0 && (
+        {items.length > 0 && freeThreshold > 0 && (
           <div className="bg-[#fbf8f1] p-4 border-b border-[rgba(42, 37, 33, 0.13)]">
             {amountToFreeShipping > 0 ? (
               <p className="text-sm text-[#2a2521] mb-2 font-medium">
@@ -205,12 +208,12 @@ export default function CartDrawer() {
                 <span className="text-[#2a2521]">Shipping</span>
                 <span
                   className={
-                    subtotal >= FREE_SHIPPING_THRESHOLD
+                    isFreeByAmount
                       ? "text-[#9c4a2f] font-medium"
                       : "text-[#2a2521] font-medium"
                   }
                 >
-                  {subtotal >= FREE_SHIPPING_THRESHOLD ? "Free" : (isShippingCalculated ? formatPrice(actualShippingCost) : "-")}
+                  {isFreeByAmount ? "Free" : (isShippingCalculated ? formatPrice(actualShippingCost) : "-")}
                 </span>
               </div>
               <div className="hidden md:flex items-center justify-between pt-2 border-t border-[rgba(42, 37, 33, 0.13)]">

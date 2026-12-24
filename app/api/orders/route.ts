@@ -7,7 +7,9 @@ import { formatShippingAddress } from "@/lib/formatAddress";
 import { createOrderSchema } from "@/lib/validations/order";
 import { calculateOrdertotalPrice, formatPrice } from "@/lib/utils";
 import { generateOrderNumber } from "@/lib/order-number";
-import { FREE_SHIPPING_THRESHOLD, DEFAULT_SHIPPING_COST } from "@/lib/constants";
+import { DEFAULT_SHIPPING_COST } from "@/lib/constants";
+import { getShippingMethod, getFreeShippingThreshold } from "@/lib/shipping-method-server";
+import { qualifiesForFreeShipping } from "@/lib/free-shipping";
 import { processPayment } from "@/lib/payments/paymentFactory";
 import { sendOrderConfirmationEmail, sendAdminNewOrderNotification } from "@/lib/email-templates";
 import { createAdminNotification, createCustomerNotification } from "@/lib/notifications";
@@ -29,7 +31,7 @@ export async function POST(req: NextRequest) {
       return errorResponse(result.error.issues[0]?.message ?? "Invalid data.", 400);
     }
 
-    const { items, contact, shipping, areaName, deliveryFee, mapLocation, paymentMethod, couponCode, notes } = result.data;
+    const { items, contact, shipping, areaName, deliveryFee, isExpress: isExpressRaw, mapLocation, paymentMethod, couponCode, notes } = result.data;
 
     // 1. Validate each item (products are unlimited, so there is no availability limit)
     const productIds = items.map((i) => i.productId);
@@ -146,9 +148,20 @@ export async function POST(req: NextRequest) {
 
     // 3. Calculate shipping & total
     const isShippingCalculated = !!areaName;
-    const actualDeliveryFee = isShippingCalculated ? (deliveryFee ?? 0) : DEFAULT_SHIPPING_COST;
-    const baseShipping = subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : actualDeliveryFee;
-    const shippingCost = freeShippingFromCoupon ? 0 : baseShipping;
+    const shippingMethod = await getShippingMethod();
+    // Express only counts if the admin has it switched on; its fee is the admin's current setting
+    const isExpress = isExpressRaw === true && shippingMethod.expressEnabled;
+    // FIXED mode: the server decides the fee (the browser value is ignored).
+    const actualDeliveryFee =
+      shippingMethod.mode === "FIXED"
+        ? shippingMethod.fixedFee
+        : isShippingCalculated
+          ? (deliveryFee ?? 0)
+          : DEFAULT_SHIPPING_COST;
+    const freeShippingThreshold = await getFreeShippingThreshold();
+    const baseShipping = qualifiesForFreeShipping(subtotal, freeShippingThreshold) ? 0 : actualDeliveryFee;
+    // Express delivery adds a flat fee on top (even when standard shipping is free)
+    const shippingCost = (freeShippingFromCoupon ? 0 : baseShipping) + (isExpress ? shippingMethod.expressFee : 0);
     const tax = 0;
     const total = Math.max(subtotal + shippingCost + tax - discount, 0);
 
@@ -165,6 +178,7 @@ export async function POST(req: NextRequest) {
           guestPhone: session?.user ? null : contact.phone,
           subtotal,
           shippingCost,
+          isExpress,
           tax,
           discount,
           total,
@@ -305,6 +319,7 @@ export async function POST(req: NextRequest) {
           total,
           subtotal,
           shippingCost,
+          isExpress,
           discount,
           address: addressText,
         }).catch((err) => console.error("Email send failed:", err));

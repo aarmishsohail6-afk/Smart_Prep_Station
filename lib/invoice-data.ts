@@ -42,6 +42,7 @@ export function orderToInvoice(order: any): InvoiceProps {
     })),
     subtotal: order.subtotal,
     shippingCost: order.shippingCost,
+    isExpress: (order as any).isExpress ?? false,
     discount: order.discount,
     total: order.total,
     notes: order.notes,

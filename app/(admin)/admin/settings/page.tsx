@@ -12,6 +12,7 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import DeliveryAreasUpload from "@/components/admin/DeliveryAreasUpload";
+import ShippingMethodSelector from "@/components/admin/ShippingMethodSelector";
 
 type Tab = "general" | "homepage" | "shipping" | "email" | "seo";
 
@@ -227,12 +228,7 @@ export default function SettingsPage() {
           <>
             <h2 className="text-[#2a2521] font-bold">Shipping Settings</h2>
             <NumberField
-              label="Default Shipping Cost (PKR)"
-              value={shipping.defaultShippingCost}
-              onChange={(v) => setShipping({ ...shipping, defaultShippingCost: v })}
-            />
-            <NumberField
-              label="Free Shipping Threshold (PKR)"
+              label="Free Shipping Threshold (PKR, 0 = no free shipping)"
               value={shipping.freeShippingThreshold}
               onChange={(v) => setShipping({ ...shipping, freeShippingThreshold: v })}
             />
@@ -247,6 +243,7 @@ export default function SettingsPage() {
               onChange={(v) => setShipping({ ...shipping, supportedCountries: v })}
               placeholder="Pakistan, UAE, UK"
             />
+            <ShippingMethodSelector />
             <DeliveryAreasUpload />
           </>
         )}

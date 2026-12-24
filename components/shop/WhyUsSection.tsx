@@ -1,9 +1,10 @@
 import { Truck, Shield, BookOpen, Star, Headphones, Package } from "lucide-react";
+import FreeShippingText from "@/components/shared/FreeShippingText";
 
 const FEATURES = [
   {
     icon: Truck,
-    title: "Free Delivery Above PKR 5,000",
+    title: "FREE_SHIPPING",
     description: "Nationwide courier shipping on physical study packs and orders.",
   },
   {
@@ -51,7 +52,13 @@ export default function WhyUsSection() {
             >
               <Icon className="w-5 h-5 text-[#9c4a2f] shrink-0 mt-0.5" strokeWidth={1.5} />
               <div>
-                <h3 className="text-[#2a2521] font-semibold text-base leading-snug">{title}</h3>
+                <h3 className="text-[#2a2521] font-semibold text-base leading-snug">
+                  {title === "FREE_SHIPPING" ? (
+                    <FreeShippingText template="Free Delivery Above {amount}" fallback="Nationwide Delivery" />
+                  ) : (
+                    title
+                  )}
+                </h3>
                 <p className="text-[#2a2521] text-sm leading-relaxed mt-1">{description}</p>
               </div>
             </div>

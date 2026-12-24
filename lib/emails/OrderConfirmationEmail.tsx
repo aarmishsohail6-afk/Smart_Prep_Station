@@ -18,6 +18,7 @@ export default function OrderConfirmationEmail({
   items,
   subtotal,
   shippingCost,
+  isExpress,
   discount,
   total,
   address,
@@ -28,6 +29,7 @@ export default function OrderConfirmationEmail({
   items: OrderItem[];
   subtotal: number;
   shippingCost: number;
+  isExpress?: boolean;
   discount: number;
   total: number;
   address: string;
@@ -83,6 +85,13 @@ export default function OrderConfirmationEmail({
           </Text>
         </Column>
       </Row>
+      {isExpress && (
+        <Row style={totalsRow}>
+          <Column>
+            <Text style={{ ...totalsLabel, fontSize: "12px", marginTop: 0 }}>Express Delivery · estimated within 5 days</Text>
+          </Column>
+        </Row>
+      )}
       {discount > 0 && (
         <Row style={totalsRow}>
           <Column>

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ArrowRight, ShoppingBag } from "lucide-react";
 import { useUIStore } from "@/store/ui";
 import { useCartStore, type CartItem } from "@/store/cart";
-import { FREE_SHIPPING_THRESHOLD } from "@/lib/constants";
+import { useFreeShippingThreshold } from "@/lib/useFreeShippingThreshold";
 import { formatPrice } from "@/lib/utils";
 import { useHydrated } from "@/components/shop/useHydrated";
 
@@ -50,8 +50,9 @@ export default function BookshopCartDrawer() {
   const list: CartItem[] = hydrated ? items : [];
   const count = list.reduce((n, i) => n + i.quantity, 0);
   const subtotal = list.reduce((n, i) => n + i.unitPrice * i.quantity, 0);
-  const toFree = FREE_SHIPPING_THRESHOLD - subtotal;
-  const progress = Math.min(100, (subtotal / FREE_SHIPPING_THRESHOLD) * 100);
+  const freeThreshold = useFreeShippingThreshold();
+  const toFree = freeThreshold - subtotal;
+  const progress = freeThreshold > 0 ? Math.min(100, (subtotal / freeThreshold) * 100) : 0;
 
   // one spine per copy, remembered in the order it was added: the newest book always goes on top
   const copies = list.flatMap((it) =>
@@ -162,18 +163,22 @@ export default function BookshopCartDrawer() {
             </div>
 
             <div className="bd-foot">
-              <p className="bd-free">
-                {toFree > 0 ? (
-                  <>
-                    Add <b>{formatPrice(toFree)}</b> more for free delivery
-                  </>
-                ) : (
-                  "Free delivery on this order"
-                )}
-              </p>
-              <div className="bd-bar">
-                <i style={{ width: `${progress}%` }} />
-              </div>
+              {freeThreshold > 0 && (
+                <>
+                  <p className="bd-free">
+                    {toFree > 0 ? (
+                      <>
+                        Add <b>{formatPrice(toFree)}</b> more for free delivery
+                      </>
+                    ) : (
+                      "Free delivery on this order"
+                    )}
+                  </p>
+                  <div className="bd-bar">
+                    <i style={{ width: `${progress}%` }} />
+                  </div>
+                </>
+              )}
               <div className="bd-sub">
                 <span>Subtotal</span>
                 <span>{formatPrice(subtotal)}</span>

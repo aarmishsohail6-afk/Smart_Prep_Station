@@ -8,14 +8,20 @@ import { useSession } from "next-auth/react";
 import { Search, ShoppingBag, Menu, X, User } from "lucide-react";
 import { useUIStore } from "@/store/ui";
 import { useCartStore } from "@/store/cart";
+import { useFreeShippingThreshold } from "@/lib/useFreeShippingThreshold";
 
 export function BookshopAnnouncement() {
+  const threshold = useFreeShippingThreshold();
   return (
     <div className="ann" role="region" aria-label="Bookshop notice">
-      <span>
-        Free delivery on orders over{" "}
-        <span className="ann-b">Rs 5,000</span>
-      </span>
+      {threshold > 0 ? (
+        <span>
+          Free delivery on orders over{" "}
+          <span className="ann-b">Rs {Math.round(threshold).toLocaleString("en-US")}</span>
+        </span>
+      ) : (
+        <span>Cash on delivery across Pakistan</span>
+      )}
     </div>
   );
 }

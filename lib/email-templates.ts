@@ -55,6 +55,7 @@ export async function sendOrderConfirmationEmail({
   total,
   subtotal,
   shippingCost,
+  isExpress,
   discount,
   address,
 }: {
@@ -65,6 +66,7 @@ export async function sendOrderConfirmationEmail({
   total: number;
   subtotal?: number;
   shippingCost?: number;
+  isExpress?: boolean;
   discount?: number;
   address?: string;
 }) {
@@ -77,6 +79,7 @@ export async function sendOrderConfirmationEmail({
       items,
       subtotal: subtotal ?? total,
       shippingCost: shippingCost ?? 0,
+      isExpress: isExpress ?? false,
       discount: discount ?? 0,
       total,
       address: address ?? "N/A",

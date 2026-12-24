@@ -39,6 +39,7 @@ interface Order {
   paymentStatus: string;
   subtotal: number;
   shippingCost: number;
+  isExpress?: boolean;
   discount: number;
   total: number;
   createdAt: string;
@@ -225,6 +226,11 @@ export default function OrderDetailPage() {
                 {order.shippingCost === 0 ? "Free" : formatPrice(order.shippingCost)}
               </span>
             </div>
+            {order.isExpress && (
+              <div className="acct-line">
+                <span style={{ color: "var(--dim)", fontSize: "0.85em" }}>Express Delivery</span>
+              </div>
+            )}
             {order.discount > 0 && (
               <div className="acct-line">
                 <span style={{ color: "var(--dim)" }}>Discount</span>

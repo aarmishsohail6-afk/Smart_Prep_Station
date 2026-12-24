@@ -13,6 +13,7 @@ import { getPreloadedProduct } from "@/lib/preloadProduct";
 import { coverOf, modelOf } from "./modelViewer";
 import type { BookOrigin } from "@/components/shop/bookScene";
 import "./catalog.css";
+import { sortVariantGroups } from "@/lib/variant-sort";
 
 type Opt = { id: string; value: string; colorHex?: string | null };
 type Group = { id: string; name: string; options: Opt[] };
@@ -278,7 +279,7 @@ export default function ProductBook({ slug, title, cover, model, origin, presele
   }, [ddOpen]);
 
   /* ---------- variants: groups appear one after another and only when they apply ---------- */
-  const groups = useMemo(() => p?.variantGroups ?? [], [p]);
+  const groups = useMemo(() => sortVariantGroups(p?.variantGroups ?? []), [p]);
   const variants = useMemo(() => p?.variants ?? [], [p]);
   const optGroup = useMemo(() => {
     const m: Record<string, string> = {};

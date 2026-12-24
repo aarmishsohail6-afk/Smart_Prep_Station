@@ -13,6 +13,8 @@ export interface ReceiptData {
   lines: ReceiptLine[];
   subtotal: number;
   shipping: number;
+  /** express delivery chosen (shipping already includes its fee) */
+  express?: boolean;
   discount: number;
   tax: number;
   total: number;
@@ -58,7 +60,7 @@ export function receiptHtml(d: ReceiptData) {
         <p class="r-rule ln" aria-hidden="true">----------------------------------------------</p>
         <dl class="r-tot">
           ${tot("SUBTOTAL", d.fmt(d.subtotal))}
-          ${tot("SHIPPING", d.shipping ? d.fmt(d.shipping) : "FREE")}
+          ${tot(d.express ? "SHIPPING (EXPRESS)" : "SHIPPING", d.shipping ? d.fmt(d.shipping) : "FREE")}
           ${d.tax ? tot("TAX", d.fmt(d.tax)) : ""}
           ${d.discount ? tot("DISCOUNT", "-" + d.fmt(d.discount)) : ""}
         </dl>

@@ -4,13 +4,15 @@ import { useState } from "react";
 import { useCartStore } from "@/store/cart";
 import { useCheckoutStore } from "@/store/checkout";
 import { formatPrice } from "@/lib/utils";
-import { FREE_SHIPPING_THRESHOLD, DEFAULT_SHIPPING_COST } from "@/lib/constants";
+import { useFreeShippingThreshold } from "@/lib/useFreeShippingThreshold";
+import { qualifiesForFreeShipping } from "@/lib/free-shipping";
+import { EXPRESS_DELIVERY_NAME } from "@/lib/delivery";
 import { ChevronDown, ShoppingBag, Tag, Loader2, X, CheckCircle2 } from "lucide-react";
 
 export default function OrderSummary() {
   const { items: cartItems, buyNowItem } = useCartStore();
   const items = buyNowItem ? [buyNowItem] : cartItems;
-  const { couponCode, discount, setCouponCode, setDiscount, areaName, deliveryFee } = useCheckoutStore();
+  const { couponCode, discount, setCouponCode, setDiscount, areaName, deliveryFee, isExpress, expressFee } = useCheckoutStore();
   const [isExpanded, setIsExpanded] = useState(false);
   const [inputCode, setInputCode] = useState("");
   const [isApplying, setIsApplying] = useState(false);
@@ -18,9 +20,11 @@ export default function OrderSummary() {
   const [freeShippingCoupon, setFreeShippingCoupon] = useState(false);
 
   const subtotal = items.reduce((acc, i) => acc + i.unitPrice * i.quantity, 0);
+  const freeThreshold = useFreeShippingThreshold();
+  const isFreeByAmount = qualifiesForFreeShipping(subtotal, freeThreshold);
   const isShippingCalculated = !!areaName;
-  const baseShipping = subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : (isShippingCalculated ? deliveryFee : 0);
-  const shippingCost = freeShippingCoupon ? 0 : baseShipping;
+  const baseShipping = isFreeByAmount ? 0 : (isShippingCalculated ? deliveryFee : 0);
+  const shippingCost = (freeShippingCoupon ? 0 : baseShipping) + (isExpress ? expressFee : 0);
   const totalPrice = Math.max(subtotal + shippingCost - discount, 0);
 
   async function applyCoupon() {
@@ -166,10 +170,13 @@ export default function OrderSummary() {
             </div>
               <div className="flex items-center justify-between text-sm">
                 <span className="text-[var(--ink)]">Shipping</span>
-                <span className={shippingCost === 0 && (isShippingCalculated || subtotal >= FREE_SHIPPING_THRESHOLD || freeShippingCoupon) ? "text-[var(--accent)]" : "text-[var(--ink)]"}>
-                  {shippingCost === 0 && (isShippingCalculated || subtotal >= FREE_SHIPPING_THRESHOLD || freeShippingCoupon) ? "Free" : (!isShippingCalculated ? "-" : formatPrice(shippingCost))}
+                <span className={shippingCost === 0 && (isShippingCalculated || isFreeByAmount || freeShippingCoupon) ? "text-[var(--accent)]" : "text-[var(--ink)]"}>
+                  {shippingCost === 0 && (isShippingCalculated || isFreeByAmount || freeShippingCoupon) ? "Free" : (!isShippingCalculated && !isExpress ? "-" : formatPrice(shippingCost))}
                 </span>
               </div>
+              {isExpress && (
+                <p className="text-[var(--dim)] text-xs -mt-1">{EXPRESS_DELIVERY_NAME} (+{formatPrice(expressFee)})</p>
+              )}
             {discount > 0 && (
               <div className="flex items-center justify-between text-sm">
                 <span className="text-[var(--ink)] flex items-center gap-1">

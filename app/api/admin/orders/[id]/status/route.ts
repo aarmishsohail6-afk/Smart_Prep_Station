@@ -1,4 +1,4 @@
-import { DELIVERY_ETA_LABEL } from "@/lib/delivery";
+import { deliveryEtaLabel } from "@/lib/delivery";
 import { NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { successResponse, errorResponse } from "@/lib/api-response";
@@ -140,7 +140,7 @@ export async function PUT(
           to: recipientEmail,
           customerName: recipientName,
           orderNumber: order.orderNumber,
-          estimatedDelivery: DELIVERY_ETA_LABEL,
+          estimatedDelivery: deliveryEtaLabel((order as any).isExpress),
         }).catch((err) => console.error("Shipping email failed:", err));
       } else {
         sendOrderStatusEmail({

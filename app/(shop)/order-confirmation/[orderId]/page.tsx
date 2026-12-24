@@ -1,6 +1,6 @@
 "use client";
 
-import { estimatedDeliveryDate, DELIVERY_ETA_LABEL } from "@/lib/delivery";
+import { estimatedDeliveryDate, deliveryEtaLabel, EXPRESS_DELIVERY_NAME } from "@/lib/delivery";
 import { formatShippingAddress } from "@/lib/formatAddress";
 import { useEffect, useState, useRef } from "react";
 import { useParams } from "next/navigation";
@@ -32,6 +32,7 @@ interface Order {
   status: string;
   subtotal: number;
   shippingCost: number;
+  isExpress?: boolean;
   discount: number;
   total: number;
   paymentMethod: string;
@@ -180,7 +181,7 @@ export default function OrderConfirmationPage() {
     }
   }
 
-  const estimatedDelivery = estimatedDeliveryDate(order?.createdAt ?? new Date());
+  const estimatedDelivery = estimatedDeliveryDate(order?.createdAt ?? new Date(), order?.isExpress);
 
   if (isLoading && !order) {
     return (
@@ -255,6 +256,12 @@ export default function OrderConfirmationPage() {
                   {order.shippingCost === 0 ? "Free" : formatPrice(order.shippingCost)}
                 </dd>
               </div>
+              {order.isExpress && (
+                <div>
+                  <dt className="ck-dim text-xs">{EXPRESS_DELIVERY_NAME}</dt>
+                  <dd />
+                </div>
+              )}
               {order.discount > 0 && (
                 <div>
                   <dt>Discount</dt>
@@ -281,7 +288,7 @@ export default function OrderConfirmationPage() {
               <span className="ck-ico"><Truck className="w-5 h-5" /></span>
               <div>
                 <p className="font-medium text-sm">Estimated Delivery</p>
-                <p className="ck-dim">{formatDate(estimatedDelivery)} ({DELIVERY_ETA_LABEL})</p>
+                <p className="ck-dim">{formatDate(estimatedDelivery)} ({deliveryEtaLabel(order.isExpress)})</p>
               </div>
             </div>
 

@@ -16,6 +16,7 @@ interface OrderResult {
   total: number;
   subtotal: number;
   shippingCost: number;
+  isExpress?: boolean;
   discount: number;
   createdAt: string;
   items: { id: string; productName: string; variantSnapshot?: any; quantity: number; totalPrice: number }[];
@@ -175,6 +176,12 @@ export default function TrackOrderPage() {
                 <span>Shipping</span>
                 <span>{(order.shippingCost || 0) === 0 ? "Free" : formatPrice(order.shippingCost)}</span>
               </div>
+              {order.isExpress && (
+                <div className="sp-row" style={{ color: "var(--dim)", fontSize: "0.85em", marginTop: -4 }}>
+                  <span>Express Delivery</span>
+                  <span />
+                </div>
+              )}
               {(order.discount || 0) > 0 && (
                 <div className="sp-row" style={{ color: "#8c2a1b" }}>
                   <span>Discount</span>

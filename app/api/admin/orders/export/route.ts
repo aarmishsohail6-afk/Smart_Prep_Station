@@ -118,7 +118,7 @@ export async function GET(req: NextRequest) {
     "Order Number", "Date (PKT)", "Status", "Payment Method", "Payment Status",
     "Customer Name", "Customer Email", "Customer Phone",
     "Ship To Name", "Ship To Phone", "Address", "City", "Postal Code", "Country",
-    "Items Count", "Items", "Subtotal", "Shipping", "Tax", "Discount", "Total",
+    "Items Count", "Items", "Subtotal", "Shipping", "Delivery Type", "Tax", "Discount", "Total",
     "Coupon Code", "Notes",
   ];
 
@@ -146,6 +146,7 @@ export async function GET(req: NextRequest) {
         itemsText,
         o.subtotal,
         o.shippingCost,
+        (o as any).isExpress ? "Express" : "Standard",
         o.tax,
         o.discount,
         o.total,

@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import { useSession } from "next-auth/react";
 import { useCheckoutStore } from "@/store/checkout";
 import { checkoutContactSchema } from "@/lib/validations/order";
-import { Mail, Phone, User, Lock } from "lucide-react";
+import { Mail, Phone, User } from "lucide-react";
 
 export default function ContactStep({ onNext }: { onNext: () => void }) {
   const { data: session } = useSession();
@@ -111,39 +111,11 @@ export default function ContactStep({ onNext }: { onNext: () => void }) {
         </div>
       </div>
 
-      {/* Guest: optional create account */}
+      {/* Guest: advice only (no account is created at checkout) */}
       {!session?.user && (
-        <div className="pt-2">
-          <label className="flex items-center gap-2 cursor-pointer">
-            <input
-              type="checkbox"
-              checked={formData.createAccount}
-              onChange={(e) => handleChange("createAccount", e.target.checked)}
-              className="ck-check"
-            />
-            <span className="text-[var(--ink)] text-sm">
-              Create an account for faster checkout next time
-            </span>
-          </label>
-
-          {formData.createAccount && (
-            <div className="mt-3">
-              <label className="ck-label">
-                <Lock className="w-3.5 h-3.5" /> Create Password
-              </label>
-              <input
-                type="password"
-                value={formData.password}
-                onChange={(e) => handleChange("password", e.target.value)}
-                placeholder="Minimum 6 characters"
-                className={`ck-input${errors.password ? " is-bad" : ""}`}
-              />
-              {errors.password && (
-                <p className="ck-err text-xs mt-1">{errors.password}</p>
-              )}
-            </div>
-          )}
-        </div>
+        <p className="pt-2 text-[var(--dim)] text-sm">
+          Tip: create an account for faster checkout next time.
+        </p>
       )}
 
       <button

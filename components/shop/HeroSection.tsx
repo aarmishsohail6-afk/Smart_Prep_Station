@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { ArrowRight, BookOpen, Check, ChevronLeft, ChevronRight } from "lucide-react";
+import FreeShippingText from "@/components/shared/FreeShippingText";
 
 interface Banner {
   id: string;
@@ -189,7 +190,7 @@ export default function HeroSection() {
                     <Check className="w-3.5 h-3.5 text-[#9c4a2f]" strokeWidth={2} />
                     Cash on delivery nationwide
                   </span>
-                  <span>Free delivery over PKR 5,000</span>
+                  <span><FreeShippingText template="Free delivery over {amount}" /></span>
                 </div>
               </div>
             )}

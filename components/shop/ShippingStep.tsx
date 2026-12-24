@@ -9,7 +9,8 @@ import AreaNotFound from "@/components/shop/AreaNotFound";
 import { isCoordinateText } from "@/lib/mapLinks";
 import { useGoogleMaps } from "@/lib/googleMapsProvider";
 import { formatShippingAddress } from "@/lib/formatAddress";
-import { MapPin, Phone, User, Check, Plus, Loader2, Package } from "lucide-react";
+import { MapPin, Phone, User, Check, Plus, Loader2, Package, Rocket } from "lucide-react";
+import { EXPRESS_DELIVERY_NAME } from "@/lib/delivery";
 
 
 interface SavedAddress {
@@ -193,6 +194,8 @@ export default function ShippingStep({
     selectedAddressId, setSelectedAddressId,
     areaName, setAreaName,
     deliveryFee, setDeliveryFee,
+    isExpress, setIsExpress,
+    expressFee, setExpressFee,
     mapLocation, setMapLocation,
     contact,
   } = useCheckoutStore();
@@ -206,6 +209,43 @@ export default function ShippingStep({
   const [mapError, setMapError] = useState("");
   const { status: mapsStatus } = useGoogleMaps();
 
+  // Shipping method comes from Admin > Settings > Shipping.
+  //  AREA_BASED: each area has its own fee (original behaviour)
+  //  FIXED: one flat fee; area is still required but prices are not shown in the list
+  const [areas, setAreas] = useState<{ name: string; fee: number }[]>(KARACHI_AREAS);
+  const [shippingMode, setShippingMode] = useState<"AREA_BASED" | "FIXED">("AREA_BASED");
+  const [fixedFee, setFixedFee] = useState(350);
+  const [expressEnabled, setExpressEnabled] = useState(true);
+  const isFixed = shippingMode === "FIXED";
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch("/api/delivery-areas");
+        const data = await res.json();
+        if (cancelled || !data.success) return;
+        if (Array.isArray(data.data.areas) && data.data.areas.length > 0) setAreas(data.data.areas);
+        setShippingMode(data.data.mode === "FIXED" ? "FIXED" : "AREA_BASED");
+        if (typeof data.data.fixedFee === "number") setFixedFee(data.data.fixedFee);
+        const enabled = data.data.expressEnabled !== false;
+        setExpressEnabled(enabled);
+        if (typeof data.data.expressFee === "number") setExpressFee(data.data.expressFee);
+        if (!enabled) setIsExpress(false);
+      } catch {
+        // keep the built-in list + area-based fees if the request fails
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // Keep the fee in sync with the method (e.g. admin switched modes, or area chosen before config loaded)
+  useEffect(() => {
+    if (isFixed && areaName) setDeliveryFee(fixedFee);
+  }, [isFixed, fixedFee, areaName, setDeliveryFee]);
+
   const [formData, setFormData] = useState({
     fullName: shipping.fullName || contact.fullName || "",
     phone: shipping.phone || contact.phone || "",
@@ -217,7 +257,7 @@ export default function ShippingStep({
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   const showInputFields = !isLoadingAddresses && (savedAddresses.length === 0 || showNewForm);
-  const filteredAreas = KARACHI_AREAS.filter((a) =>
+  const filteredAreas = areas.filter((a) =>
     a.name.toLowerCase().includes((areaSearch || "").toLowerCase())
   );
 
@@ -247,7 +287,7 @@ export default function ShippingStep({
 
   function selectArea(area: { name: string; fee: number }) {
     setAreaName(area.name);
-    setDeliveryFee(area.fee);
+    setDeliveryFee(isFixed ? fixedFee : area.fee);
     setAreaSearch(area.name);
     setShowAreaDropdown(false);
     setAreaError("");
@@ -267,9 +307,9 @@ export default function ShippingStep({
 
     // Preferred path: area was stored explicitly when the address was saved.
     // Exact lookup, no guessing.
-    if (addr.areaName && addr.deliveryFee) {
+    if (addr.areaName && (isFixed || addr.deliveryFee)) {
       setAreaName(addr.areaName);
-      setDeliveryFee(addr.deliveryFee);
+      setDeliveryFee(isFixed ? fixedFee : (addr.deliveryFee as number));
       setAreaSearch(addr.areaName);
       setAreaError("");
       return;
@@ -281,13 +321,13 @@ export default function ShippingStep({
     // boundaries so "Block 1" can't falsely match inside "Block 10", etc.
     const escapeRegex = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     const searchText = `${addr.city} ${addr.address}`;
-    const matchedArea = [...KARACHI_AREAS]
+    const matchedArea = [...areas]
       .sort((a, b) => b.name.length - a.name.length)
       .find((a) => new RegExp(`\\b${escapeRegex(a.name)}\\b`, "i").test(searchText));
 
     if (matchedArea) {
       setAreaName(matchedArea.name);
-      setDeliveryFee(matchedArea.fee);
+      setDeliveryFee(isFixed ? fixedFee : matchedArea.fee);
       setAreaSearch(matchedArea.name);
       setAreaError("");
     } else {
@@ -398,9 +438,11 @@ export default function ShippingStep({
                   className="w-full flex items-center justify-between px-4 py-2.5 hover:bg-[var(--paper-2)] text-left transition-colors"
                 >
                   <span className="text-[var(--ink)] text-sm">{area.name}</span>
-                  <span className="text-[var(--accent)] text-xs font-bold">
-                    Rs. {area.fee}
-                  </span>
+                  {!isFixed && (
+                    <span className="text-[var(--accent)] text-xs font-bold">
+                      Rs. {area.fee}
+                    </span>
+                  )}
                 </button>
               ))}
             </div>
@@ -418,6 +460,12 @@ export default function ShippingStep({
         )}
 
         {areaError && <p className="ck-err text-xs mt-1">{areaError}</p>}
+
+        {isFixed && !areaName && (
+          <p className="text-[var(--dim)] text-xs mt-1">
+            Flat delivery fee: Rs. {fixedFee} on every order.
+          </p>
+        )}
 
         {areaName && deliveryFee > 0 && (
           <div className="ck-tag">
@@ -527,7 +575,7 @@ export default function ShippingStep({
                     className="w-full flex items-center justify-between px-4 py-2.5 hover:bg-[var(--paper-2)] text-left transition-colors"
                   >
                     <span className="text-[var(--ink)] text-sm">{area.name}</span>
-                    <span className="text-[var(--accent)] text-xs font-bold">Rs. {area.fee}</span>
+                    {!isFixed && <span className="text-[var(--accent)] text-xs font-bold">Rs. {area.fee}</span>}
                   </button>
                 ))}
               </div>
@@ -656,6 +704,32 @@ export default function ShippingStep({
             </label>
           )}
         </div>
+      )}
+
+      {/* -- EXPRESS DELIVERY (optional; admin can switch it off) -- */}
+      {expressEnabled && (
+      <button
+        type="button"
+        role="checkbox"
+        aria-checked={isExpress}
+        onClick={() => setIsExpress(!isExpress)}
+        className={`ck-choice w-full flex items-center gap-3 text-left ${isExpress ? "is-on" : ""}`}
+      >
+        <span
+          className={`shrink-0 w-5 h-5 rounded-full border flex items-center justify-center ${
+            isExpress ? "bg-[var(--accent)] border-[var(--accent)]" : "border-[var(--i15)]"
+          }`}
+          aria-hidden="true"
+        >
+          {isExpress && <Check className="w-3 h-3 text-white" strokeWidth={3} />}
+        </span>
+        <Rocket className="w-5 h-5 shrink-0 text-[var(--accent)]" />
+        <span className="flex-1">
+          <span className="block text-[var(--ink)] text-sm font-medium">{EXPRESS_DELIVERY_NAME}</span>
+          <span className="block text-[var(--dim)] text-xs">Faster than standard delivery</span>
+        </span>
+        <span className="text-[var(--accent)] text-xs font-bold">+ Rs. {expressFee}</span>
+      </button>
       )}
 
       <div className="ck-actions">

@@ -1,6 +1,6 @@
 "use client";
 
-import { estimatedDeliveryDate } from "@/lib/delivery";
+import { estimatedDeliveryDate, deliveryEtaLabel, EXPRESS_DELIVERY_NAME } from "@/lib/delivery";
 import { formatShippingAddress } from "@/lib/formatAddress";
 import { useState } from "react";
 import { useSession } from "next-auth/react";
@@ -21,7 +21,7 @@ export default function ReviewStep({ onBack, onOrderPlaced, onPack }: {
   const { data: session } = useSession();
   const { items: cartItems, buyNowItem, clearCart, setBuyNowItem } = useCartStore();
   const items = buyNowItem ? [buyNowItem] : cartItems;
-  const { contact, shipping, paymentMethod, couponCode, notes, areaName, deliveryFee, mapLocation, reset } = useCheckoutStore();
+  const { contact, shipping, paymentMethod, couponCode, notes, areaName, deliveryFee, isExpress, mapLocation, reset } = useCheckoutStore();
 
   const { addToast } = useUIStore();
   const [isPlacing, setIsPlacing] = useState(false);
@@ -45,6 +45,7 @@ export default function ReviewStep({ onBack, onOrderPlaced, onPack }: {
           shipping,
           areaName,
           deliveryFee,
+          isExpress,
           mapLocation,
           paymentMethod,
           couponCode: couponCode || null,
@@ -77,13 +78,14 @@ export default function ReviewStep({ onBack, onOrderPlaced, onPack }: {
         const tax = Number(o.tax ?? 0);
         const orderNumber = String(data.data?.orderNumber ?? o.orderNumber ?? "");
         const placed = o.createdAt ? new Date(o.createdAt) : new Date();
-        const eta = estimatedDeliveryDate(placed);
+        const express = Boolean(o.isExpress ?? isExpress);
+        const eta = estimatedDeliveryDate(placed, express);
         onPack(
           packItems,
           {
             orderNumber,
             lines: items.map((i) => ({ qty: i.quantity, name: i.name, amt: i.unitPrice * i.quantity, variant: i.variant ?? null })),
-            subtotal, shipping: shippingCost, discount, tax, fmt: formatPrice,
+            subtotal, shipping: shippingCost, express, discount, tax, fmt: formatPrice,
             payment: paymentMethod === "CASH_ON_DELIVERY" ? "Cash on Delivery" : String(paymentMethod).replace(/_/g, " "),
             total: Number(o.total ?? Math.max(subtotal + shippingCost + tax - discount, 0)),
           },
@@ -92,6 +94,7 @@ export default function ReviewStep({ onBack, onOrderPlaced, onPack }: {
             orderNumber,
             placedOn: formatDate(placed),
             estimatedDelivery: formatDate(eta),
+            etaLabel: deliveryEtaLabel(express),
             addressName: shipping.fullName,
             addressLine: formatShippingAddress({ address: shipping.address, areaName, city: shipping.city, country: shipping.country }),
           }
@@ -148,6 +151,7 @@ export default function ReviewStep({ onBack, onOrderPlaced, onPack }: {
           {formatShippingAddress({ address: shipping.address, areaName, city: shipping.city, country: shipping.country })}
         </p>
         <p className="text-[var(--ink)] text-sm">{shipping.phone}</p>
+        {isExpress && (<p className="text-[var(--accent)] text-xs font-medium mt-2">{EXPRESS_DELIVERY_NAME} · {deliveryEtaLabel(true)}</p>)}
       </div>
 
       {/* Payment */}

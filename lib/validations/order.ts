@@ -93,6 +93,7 @@ export const createOrderSchema = z.object({
   }),
   areaName: z.string().optional(),
   deliveryFee: z.number().optional(),
+  isExpress: z.boolean().optional(),
   mapLocation: z
     .object({
       latitude: z.number().min(-90).max(90),

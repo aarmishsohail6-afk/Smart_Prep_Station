@@ -1,5 +1,6 @@
 "use client";
 
+import { sortVariantGroups } from "@/lib/variant-sort";
 import ProductStars from "@/components/shop/ProductStars";
 import { useState, useEffect, useCallback } from "react";
 import { useUIStore } from "@/store/ui";
@@ -109,7 +110,7 @@ export default function QuickViewModal() {
     const res = await fetch(`/api/products/${slug}`);
     const data = await res.json();
     if (data.success) {
-      const p: Product = data.data;
+      const p: Product = { ...data.data, variantGroups: sortVariantGroups(data.data.variantGroups ?? []) };
       setProduct(p);
 
       const defaults: Record<string, string> = {};

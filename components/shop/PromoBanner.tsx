@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import FreeShippingText from "@/components/shared/FreeShippingText";
 
 export default function PromoBanner() {
   return (
@@ -8,7 +9,7 @@ export default function PromoBanner() {
         <div className="bg-[#2a2521] border-l-4 border-l-[#9c4a2f] rounded-xl p-6 md:p-10 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
           <div className="max-w-xl">
             <h2 className="text-2xl md:text-3xl font-bold text-[#fbf8f1] tracking-[-0.01em] mb-2">
-              Free Delivery on Orders Above PKR 5,000
+              <FreeShippingText template="Free Delivery on Orders Above {amount}" fallback="Study Materials Delivered Across Pakistan" />
             </h2>
             <p className="text-[#fbf8f1] text-sm md:text-base leading-relaxed">
               Order AKU-EB past papers, SLO study notes, or desk accessories and receive free shipping across Pakistan.

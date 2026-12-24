@@ -61,6 +61,7 @@ export interface InvoiceProps {
   items: InvoiceItem[];
   subtotal: number;
   shippingCost: number;
+  isExpress?: boolean;
   discount: number;
   total: number;
   notes?: string | null;
@@ -163,7 +164,7 @@ function fitItems(items: InvoiceItem[], budget: number, max: number) {
 
 /** Extra vertical space taken by optional blocks (map pin, discount line, long address). */
 function extrasHeight(p: InvoiceProps) {
-  return (p.mapPin ? 22 : 0) + (p.discount > 0 ? 14 : 0) + (p.shippingAddress.length > 70 ? 15 : 0);
+  return (p.mapPin ? 22 : 0) + (p.discount > 0 ? 14 : 0) + (p.isExpress ? 10 : 0) + (p.shippingAddress.length > 70 ? 15 : 0);
 }
 
 /** Full-page mode: the same design drawn at `scale` (2x for short orders, a bit less for long ones). */
@@ -261,6 +262,9 @@ function Invoice({ p, assets, scale }: { p: InvoiceProps; assets: InvoiceAssets;
             <Text style={{ fontSize: 7.5 }}>Shipping</Text>
             <Text style={{ fontSize: 7.5 }}>{p.shippingCost === 0 ? "Free" : rs(p.shippingCost)}</Text>
           </View>
+          {p.isExpress && (
+            <Text style={{ fontSize: 6.5, color: "#7b7166", marginTop: -1.5, marginBottom: 2.5 }}>Express Delivery</Text>
+          )}
           {p.discount > 0 && (
             <View style={[s.row, { justifyContent: "space-between", marginBottom: 2.5 }]}>
               <Text style={{ fontSize: 7.5 }}>Discount</Text>

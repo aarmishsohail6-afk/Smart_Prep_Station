@@ -48,6 +48,7 @@ interface OrderDetail {
   paymentStatus: string;
   subtotal: number;
   shippingCost: number;
+  isExpress?: boolean;
   tax: number;
   discount: number;
   total: number;
@@ -292,6 +293,9 @@ export default function AdminOrderDetailPage() {
                 <span className="text-[#2a2521]">Shipping</span>
                 <span className="text-[#2a2521]">{formatPrice(order.shippingCost)}</span>
               </div>
+              {order.isExpress && (
+                <p className="text-xs text-[#9c4a2f] font-medium -mt-1">Express Delivery (within 5 days)</p>
+              )}
               <div className="flex items-center justify-between text-sm">
                 <span className="text-[#2a2521]">Tax</span>
                 <span className="text-[#2a2521]">{formatPrice(order.tax)}</span>

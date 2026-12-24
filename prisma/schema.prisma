@@ -241,6 +241,7 @@ model Order {
   status        OrderStatus          @default(PENDING)
   subtotal      Float
   shippingCost  Float                @default(0)
+  isExpress     Boolean              @default(false)
   tax           Float                @default(0)
   discount      Float                @default(0)
   total         Float

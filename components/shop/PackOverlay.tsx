@@ -28,6 +28,8 @@ export interface ConfirmInfo {
   orderNumber: string;
   placedOn: string;
   estimatedDelivery: string;
+  /** e.g. "Within 5 days" (express) - defaults to the standard label */
+  etaLabel?: string;
   addressName: string;
   addressLine: string;
   trackHref?: string;
@@ -150,7 +152,7 @@ export default function PackOverlay({
             <div>
               <p className="pk-label">Estimated delivery</p>
               <p className="pk-val">{confirm.estimatedDelivery}</p>
-              <p className="pk-sub">{DELIVERY_ETA_LABEL}</p>
+              <p className="pk-sub">{confirm.etaLabel ?? DELIVERY_ETA_LABEL}</p>
             </div>
           </section>
 

@@ -73,6 +73,8 @@ export default function ProductBook({ slug, title, cover, model, origin, presele
   const [shareOpen, setShareOpen] = useState(false);
   const [showSpin, setShowSpin] = useState(false); // the 3D book is only drawn while the pages are open
   const [ddOpen, setDdOpen] = useState<string | null>(null); // id of the variant dropdown that is open
+  const [ddDir, setDdDir] = useState<"up" | "down">("up"); // which way the open dropdown unfolds
+  const [ddMax, setDdMax] = useState(232); // px the open list may use before it scrolls
   const desk = useDesktop();
   const addItem = useCartStore((s) => s.addItem);
 
@@ -248,6 +250,23 @@ export default function ProductBook({ slug, title, cover, model, origin, presele
   }, [requestClose]);
   useEffect(() => () => clearTimers(), []);
 
+  // Opens a variant dropdown upwards (it floats over the page, so nothing below is pushed down).
+  // It unfolds downwards instead when there is not enough room above it inside the page.
+  function toggleDd(id: string, optionCount: number, btn: HTMLElement) {
+    if (ddOpen === id) { setDdOpen(null); return; }
+    const page = btn.closest(".cb-right")?.getBoundingClientRect();
+    const r = btn.getBoundingClientRect();
+    const top = Math.max(page?.top ?? 0, 0);
+    const bottom = Math.min(page?.bottom ?? window.innerHeight, window.innerHeight);
+    const above = r.top - top - 12;
+    const below = bottom - r.bottom - 12;
+    const need = Math.min(232, optionCount * 40 + 12);
+    const up = above >= need || (below < need && above > below);
+    setDdDir(up ? "up" : "down");
+    setDdMax(Math.max(120, Math.min(232, up ? above : below)));
+    setDdOpen(id);
+  }
+
   // An open variant dropdown closes on an outside click or Escape (Escape then does not also close the book).
   useEffect(() => {
     if (!ddOpen) return;
@@ -407,7 +426,7 @@ export default function ProductBook({ slug, title, cover, model, origin, presele
                   </div>
                 )}
 
-                <div className="cb-opts-wrap">
+                <div className={"cb-opts-wrap" + (ddOpen ? " dd-open" : "")}>
                   {state.visible.map((g, i) => (
                     <div key={g.id} className="cb-up" style={up(0.62 + i * 0.1)}>
                       <p className="cb-cap">{g.name}</p>
@@ -418,12 +437,12 @@ export default function ProductBook({ slug, title, cover, model, origin, presele
                             className={"cb-dd-btn" + (state.kept[g.id] ? " has" : "")}
                             aria-haspopup="listbox"
                             aria-expanded={ddOpen === g.id}
-                            onClick={() => setDdOpen((c) => (c === g.id ? null : g.id))}
+                            onClick={(e) => toggleDd(g.id, g.options.filter((o) => optionExists(g, o)).length, e.currentTarget)}
                           >
                             <span>{g.options.find((o) => o.id === state.kept[g.id])?.value ?? `Select ${g.name}`}</span>
                             <ChevronDown aria-hidden="true" />
                           </button>
-                          <div className={"cb-dd-menu" + (ddOpen === g.id ? " open" : "")}>
+                          <div className={"cb-dd-menu " + ddDir + (ddOpen === g.id ? " open" : "")} style={{ "--dd-max": `${ddMax}px` } as React.CSSProperties}>
                             <div className="cb-dd-list" role="listbox" aria-label={g.name}>
                               {g.options.filter((o) => optionExists(g, o)).map((o) => (
                                 <button
